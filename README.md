@@ -22,8 +22,8 @@ On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Open [JobRada
 ## Live mode
 
 1. Copy `.env.example` to `.env`, set `JOBRADAR_MODE=live`, and paste your TinyFish API key into `TINYFISH_API_KEY`. Restart FastAPI.
-2. Open **Watchlist** and add a permitted public careers or recruitment listings URL. The three evaluated sources are in [sources.json](docs/evaluation/sources.json).
-3. Set keywords, location, and seniority in **Preferences**. Leaving all three blank requests the first 20 default-order jobs from the initial board view.
+2. Open **Watchlist** and add a permitted public careers or recruitment listings URL, or use a popular preset for Bosch Vietnam, VNG, or TinyFish. Presets are starting URLs; some boards may redirect or need a more specific listings page.
+3. In **Preferences**, choose a title search or JD matching, add desired titles/role examples, and set a Vietnam city or remote filter. JD mode checks responsibilities and required skills, so a Developer role can match an AI Engineer target when its actual description supports the fit. Add responsibilities or paste a JD; each result shows its evidence-based match explanation. Location matching recognizes common Vietnamese and English city aliases.
 4. Select **Sync source** or **Sync sources** and watch **Sync history**. Discover shows source provenance and links back to the posting. **Saved**, **Applied**, and **Manual import** work in both modes.
 
 Use a single Uvicorn worker bound to loopback. Live and Demo use separate database files by default. Set `JOBRADAR_DB` to override the file location. Agent runs may incur charges. If a run times out, use its remote ID to check the provider before launching another run. Only public listings are in scope. LinkedIn listings can be added manually.

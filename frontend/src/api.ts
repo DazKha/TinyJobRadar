@@ -5,6 +5,9 @@ export interface Job {
   location: string | null
   employment_type: string | null
   posted_at: string | null
+  description: string | null
+  match_reason: string | null
+  match_profile: string | null
   sources: string | null
   saved: number
   applied: number
@@ -36,11 +39,15 @@ export interface Preferences {
   keywords: string
   location: string
   seniority: string
+  search_mode: 'title' | 'jd'
+  desired_jd: string
 }
 
 export interface State {
   mode: 'live' | 'demo'
   configured: boolean
+  company_presets: {name:string;url:string;kind:'company'|'board';note:string}[]
+  search_profile: string
   jobs: Job[]
   sources: Source[]
   runs: Run[]

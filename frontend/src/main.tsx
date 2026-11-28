@@ -36,7 +36,7 @@ function Empty({ title, detail }: { title: string; detail: string }) {
   return <div className="empty"><Compass size={26} /><h3>{title}</h3><p>{detail}</p></div>
 }
 
-function JobCard({ job, change, disabled }: { job: Job; change: (flag: Flag) => void; disabled: boolean }) {
+function JobCard({ job, change, disabled, profile }: { job: Job; change: (flag: Flag) => void; disabled: boolean; profile: string }) {
   return <article className="job-card">
     <div className="job-top">
       <div className="avatar">{job.company.slice(0, 2).toUpperCase()}</div>
@@ -47,6 +47,7 @@ function JobCard({ job, change, disabled }: { job: Job; change: (flag: Flag) => 
     <h3><ExternalLink url={job.url}>{job.title} <ArrowUpRight size={15} /></ExternalLink></h3>
     <div className="job-meta"><span><MapPin size={14} />{job.location || 'Location unspecified'}</span>
       {job.employment_type && <span><BriefcaseBusiness size={14} />{job.employment_type}</span>}</div>
+    {job.match_reason && job.match_profile === profile && <p className="match-reason"><b>Why it may fit</b>{job.match_reason}</p>}
     <div className="job-footer">
       <small title={job.sources || 'Manual import'}>{job.sources || 'Manual import'}</small>
       <div><button className="text-button" disabled={disabled} aria-pressed={!!job.applied} onClick={() => change('applied')}>
@@ -63,7 +64,13 @@ function EditableForm({ children, action, mutate, success, method = 'POST', disa
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    if (await mutate(() => request(action, method, Object.fromEntries(new FormData(form))), success) && reset) form.reset()
+    const data = new FormData(form)
+    if (action === 'preferences') {
+      const levels = data.getAll('seniority_level').map(String)
+      data.delete('seniority_level')
+      data.set('seniority', levels.join(', '))
+    }
+    if (await mutate(() => request(action, method, Object.fromEntries(data)), success) && reset) form.reset()
   }
   return <form className="panel form" onSubmit={submit}>
     {children}<button className="primary" disabled={disabled}>{button}</button>
@@ -73,11 +80,17 @@ function EditableForm({ children, action, mutate, success, method = 'POST', disa
 function PreferencesForm({ preferences, mutate, disabled }: {
   preferences: Preferences; mutate: Mutate; disabled: boolean
 }) {
+  const locations = ['', 'Ho Chi Minh City', 'Hanoi', 'Da Nang', 'Remote (Vietnam)', 'Ho Chi Minh City, Remote (Vietnam)']
+  const levels = Array.from(new Set(['Intern', 'Fresher', 'Junior', 'Mid-level', 'Senior', ...preferences.seniority.split(',').map(item => item.trim()).filter(Boolean)]))
   return <EditableForm action="preferences" method="PUT" mutate={mutate} success="Preferences saved."
     disabled={disabled} reset={false} button="Save preferences">
-    <label>Keywords<input name="keywords" maxLength={300} defaultValue={preferences.keywords} /></label>
-    <label>Location<input name="location" maxLength={150} defaultValue={preferences.location} /></label>
-    <label>Seniority<input name="seniority" maxLength={150} defaultValue={preferences.seniority} /></label>
+    <label>Search by<select name="search_mode" defaultValue={preferences.search_mode || 'title'}><option value="title">Job title</option><option value="jd">Desired responsibilities / JD</option></select></label>
+    <label>Titles or role examples<input name="keywords" maxLength={300} defaultValue={preferences.keywords} placeholder="AI Engineer, Developer, Data Engineer" /></label>
+    <label>What locations work for you?<input name="location" list="location-options" maxLength={150} defaultValue={preferences.location} placeholder="Any location, or enter a city" /><datalist id="location-options">{locations.filter(Boolean).map(location => <option key={location} value={location} />)}</datalist></label>
+    <label>Describe your desired work<textarea name="desired_jd" maxLength={5000} rows={6} defaultValue={preferences.desired_jd} placeholder="Paste a job description or describe responsibilities and skills you want, e.g. build LLM/RAG applications, agent workflows, Python APIs…" /></label>
+    <fieldset className="level-options"><legend>Experience level <span>(choose all that fit)</span></legend>
+      {levels.map(level => <label key={level}><input type="checkbox" name="seniority_level" value={level} defaultChecked={preferences.seniority.split(',').map(item => item.trim().toLowerCase()).includes(level.toLowerCase())} />{level}</label>)}
+    </fieldset>
     <p className="muted">Preferences apply to future syncs. Leave all fields blank to discover roles without filters.</p>
   </EditableForm>
 }
@@ -154,7 +167,7 @@ function App() {
   const jobs = state?.jobs.filter(job =>
     (page === 'Discover' || (page === 'Saved' ? job.saved : job.applied)) &&
     (!newOnly || job.is_new) &&
-    [job.title, job.company, job.location, job.employment_type].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+    [job.title, job.company, job.location, job.employment_type, job.description, job.match_reason].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   ) ?? []
 
   function navigate(next: Page) {
@@ -192,15 +205,16 @@ function App() {
           </div>}
           <div className="toolbar">
             <label className="search"><Search size={18} /><input aria-label="Search jobs" value={query} onChange={event => setQuery(event.target.value)}
-              placeholder="Search title, company or location" /></label>
+              placeholder="Filter collected jobs by title, company, location or JD" /></label>
             <label className="check"><input type="checkbox" checked={newOnly} onChange={event => setNewOnly(event.target.checked)} /> New only</label>
           </div>
-          <p className="result-count">{jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}</p>
-          {jobs.length ? <div className="job-grid">{jobs.map(job => <JobCard key={job.url} job={job} change={flag => change(job, flag)} disabled={writing} />)}</div>
+          <p className="result-count">{jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}{page === 'Discover' ? ` · ${state.preferences.search_mode === 'jd' ? 'Next sync: desired JD' : 'Next sync: title search'} · ${state.preferences.location || 'anywhere'}` : ''}</p>
+          {jobs.length ? <div className="job-grid">{jobs.map(job => <JobCard key={job.url} job={job} change={flag => change(job, flag)} disabled={writing} profile={state.search_profile} />)}</div>
             : <Empty title="No jobs to show" detail={query || newOnly ? 'Try a different search or remove the filter.'
               : page === 'Discover' ? 'Add a source to your watchlist and run a sync.' : 'Track roles from your Discover feed.'} />}
         </>}
         {state && page === 'Watchlist' && <>
+          <section className="preset-section"><h2>Popular career pages</h2><p className="muted">Add a starting point. Each page may require its own search settings.</p><div className="preset-grid">{state.company_presets?.map(preset => <article className="panel" key={preset.name}><h3>{preset.name}</h3><p className="muted">{preset.note}</p><button className="secondary" disabled={writing || state.sources.some(source => source.url === preset.url)} onClick={() => void mutate(() => request('sources','POST',{name:preset.name,url:preset.url,kind:preset.kind}),`${preset.name} added to watchlist.`)}>{state.sources.some(source => source.url === preset.url) ? 'Added' : 'Add source'}</button></article>)}</div></section>
           <EditableForm action="sources" mutate={mutate} success="Source added." disabled={writing} button="Add source">
             <h2>Add a source</h2>
             <label>Name<input name="name" required maxLength={100} placeholder="Company or job board" /></label>
@@ -235,7 +249,7 @@ function App() {
           <label>Company<input name="company" maxLength={200} required /></label>
           <label>Location<input name="location" maxLength={200} /></label>
         </EditableForm>}
-      </div>
+    </div>
     </main>
   </div>
 }
