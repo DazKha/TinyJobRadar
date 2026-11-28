@@ -1,0 +1,14 @@
+{
+  "source": "https://www.mozilla.org/en-US/careers/listings/",
+  "currency": "USD",
+  "wallet_delta_samples": [
+    "0.048",
+    "0.048",
+    "0.048",
+    "0.048",
+    "0.048"
+  ],
+  "sample_interval_seconds": 5,
+  "run_exit_code": 0,
+  "method": "Account-level available balance difference; excludes any unposted charge and cannot attribute other account activity."
+}

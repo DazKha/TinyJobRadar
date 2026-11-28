@@ -1,0 +1,5 @@
+[
+  {"id":"cloudflare","name":"Cloudflare","kind":"company","url":"https://www.cloudflare.com/careers/jobs/","detail_pattern":"^https://boards\\.greenhouse\\.io/cloudflare/jobs/[0-9]+","search":"site:job-boards.greenhouse.io/cloudflare/jobs Cloudflare careers"},
+  {"id":"mozilla","name":"Mozilla","kind":"company","url":"https://www.mozilla.org/en-US/careers/listings/","detail_pattern":"^https://www\\.mozilla\\.org/en-US/careers/position/gh/[0-9]+/","search":"site:www.mozilla.org/en-US/careers/position/gh Mozilla careers"},
+  {"id":"linear","name":"Linear via Ashby","kind":"board","url":"https://jobs.ashbyhq.com/linear","detail_pattern":"^https://jobs\\.ashbyhq\\.com/linear/[0-9a-f-]{36}$","search":"site:jobs.ashbyhq.com/linear Linear open jobs"}
+]

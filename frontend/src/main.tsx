@@ -1,0 +1,243 @@
+import { StrictMode, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  Activity, ArrowUpRight, Bookmark, BriefcaseBusiness, Building2, CircleCheck,
+  Compass, MapPin, Radar, RefreshCw, Search, Settings2, Upload,
+} from 'lucide-react'
+import { pending, request, safeLink, type Job, type Preferences, type State } from './api'
+import './style.css'
+
+const menu = [
+  { title: 'Discover', icon: Compass },
+  { title: 'Saved', icon: Bookmark },
+  { title: 'Applied', icon: CircleCheck },
+  { title: 'Watchlist', icon: Building2 },
+  { title: 'Sync history', icon: Activity },
+  { title: 'Preferences', icon: Settings2 },
+  { title: 'Manual import', icon: Upload },
+] as const
+
+type Page = typeof menu[number]['title']
+type Flag = 'saved' | 'applied' | 'is_new'
+type Mutate = (operation: () => Promise<unknown>, success: string) => Promise<boolean>
+const feed = new Set<Page>(['Discover', 'Saved', 'Applied'])
+const titles: Record<Page, string> = {
+  Discover: 'Discover jobs', Saved: 'Saved jobs', Applied: 'Applications',
+  Watchlist: 'Company watchlist', 'Sync history': 'Sync history',
+  Preferences: 'Preferences', 'Manual import': 'Import a job',
+}
+
+function ExternalLink({ url, children }: { url: string; children: ReactNode }) {
+  const href = safeLink(url)
+  return href ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <span>{children}</span>
+}
+
+function Empty({ title, detail }: { title: string; detail: string }) {
+  return <div className="empty"><Compass size={26} /><h3>{title}</h3><p>{detail}</p></div>
+}
+
+function JobCard({ job, change, disabled }: { job: Job; change: (flag: Flag) => void; disabled: boolean }) {
+  return <article className="job-card">
+    <div className="job-top">
+      <div className="avatar">{job.company.slice(0, 2).toUpperCase()}</div>
+      <button className="bookmark" aria-label={job.saved ? 'Remove saved job' : 'Save job'} aria-pressed={!!job.saved}
+        disabled={disabled} onClick={() => change('saved')}><Bookmark size={19} fill={job.saved ? 'currentColor' : 'none'} /></button>
+    </div>
+    <div className="job-company">{job.company}{job.is_new ? <span className="badge green">New</span> : null}</div>
+    <h3><ExternalLink url={job.url}>{job.title} <ArrowUpRight size={15} /></ExternalLink></h3>
+    <div className="job-meta"><span><MapPin size={14} />{job.location || 'Location unspecified'}</span>
+      {job.employment_type && <span><BriefcaseBusiness size={14} />{job.employment_type}</span>}</div>
+    <div className="job-footer">
+      <small title={job.sources || 'Manual import'}>{job.sources || 'Manual import'}</small>
+      <div><button className="text-button" disabled={disabled} aria-pressed={!!job.applied} onClick={() => change('applied')}>
+        {job.applied ? '✓ Applied' : 'Mark applied'}</button>
+      {job.is_new ? <button className="text-button" disabled={disabled} onClick={() => change('is_new')}>Mark read</button> : null}</div>
+    </div>
+  </article>
+}
+
+function EditableForm({ children, action, mutate, success, method = 'POST', disabled, reset = true, button }: {
+  children: ReactNode; action: string; mutate: Mutate; success: string;
+  method?: string; disabled: boolean; reset?: boolean; button: string
+}) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    if (await mutate(() => request(action, method, Object.fromEntries(new FormData(form))), success) && reset) form.reset()
+  }
+  return <form className="panel form" onSubmit={submit}>
+    {children}<button className="primary" disabled={disabled}>{button}</button>
+  </form>
+}
+
+function PreferencesForm({ preferences, mutate, disabled }: {
+  preferences: Preferences; mutate: Mutate; disabled: boolean
+}) {
+  return <EditableForm action="preferences" method="PUT" mutate={mutate} success="Preferences saved."
+    disabled={disabled} reset={false} button="Save preferences">
+    <label>Keywords<input name="keywords" maxLength={300} defaultValue={preferences.keywords} /></label>
+    <label>Location<input name="location" maxLength={150} defaultValue={preferences.location} /></label>
+    <label>Seniority<input name="seniority" maxLength={150} defaultValue={preferences.seniority} /></label>
+    <p className="muted">Preferences apply to future syncs. Leave all fields blank to discover roles without filters.</p>
+  </EditableForm>
+}
+
+function App() {
+  const [page, setPage] = useState<Page>('Discover')
+  const [state, setState] = useState<State>()
+  const [loadError, setLoadError] = useState('')
+  const [message, setMessage] = useState<{ text: string; error?: boolean }>()
+  const [query, setQuery] = useState('')
+  const [newOnly, setNewOnly] = useState(false)
+  const [writing, setWriting] = useState(false)
+  const mutationVersion = useRef(0)
+  const mutationPending = useRef(false)
+
+  useEffect(() => {
+    let active = true
+    let timer: ReturnType<typeof setTimeout>
+    async function refresh() {
+      const version = mutationVersion.current
+      try {
+        if (mutationPending.current) return
+        const value = await request<State>('state')
+        if (active && version === mutationVersion.current) { setState(value); setLoadError('') }
+      } catch (error) {
+        if (active && version === mutationVersion.current) setLoadError(error instanceof Error ? error.message : 'Could not connect to JobRadar.')
+      } finally {
+        if (active) timer = setTimeout(refresh, 1800)
+      }
+    }
+    void refresh()
+    return () => { active = false; clearTimeout(timer) }
+  }, [])
+
+  const mutate: Mutate = async (operation, success) => {
+    if (mutationPending.current) return false
+    mutationPending.current = true
+    mutationVersion.current++
+    setWriting(true)
+    setMessage(undefined)
+    try {
+      await operation()
+      setState(await request<State>('state'))
+      setMessage({ text: success })
+      return true
+    } catch (error) {
+      setMessage({ text: error instanceof Error ? error.message : 'Request failed.', error: true })
+      return false
+    } finally {
+      mutationPending.current = false
+      setWriting(false)
+    }
+  }
+
+  async function sync(id?: string) {
+    if (await mutate(() => request(id ? 'sync?source_id=' + encodeURIComponent(id) : 'sync', 'POST'), 'Sync started.')) {
+      setPage('Sync history')
+    }
+  }
+
+  function change(job: Job, flag: Flag) {
+    const payload = { url: job.url, [flag]: !job[flag] }
+    const success = {
+      saved: job.saved ? 'Job removed from saved.' : 'Job saved.',
+      applied: job.applied ? 'Application status cleared.' : 'Job marked applied.',
+      is_new: 'Job marked read.',
+    }
+    void mutate(() => request('jobs/state', 'POST', payload), success[flag])
+  }
+
+  const syncing = state?.runs.some(pending) ?? false
+  const activeSources = state?.sources.filter(source => source.active).length ?? 0
+  const canSync = !!state && (state.mode === 'demo' || state.configured) && !writing && !syncing
+  const jobs = state?.jobs.filter(job =>
+    (page === 'Discover' || (page === 'Saved' ? job.saved : job.applied)) &&
+    (!newOnly || job.is_new) &&
+    [job.title, job.company, job.location, job.employment_type].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  ) ?? []
+
+  function navigate(next: Page) {
+    setPage(next)
+    setMessage(undefined)
+    setQuery('')
+    setNewOnly(false)
+  }
+
+  return <div className="shell">
+    <aside className="sidebar">
+      <button className="brand" onClick={() => navigate('Discover')}><span><Radar size={24} /></span>JobRadar</button>
+      <nav aria-label="Workspace">
+        {menu.map(({ title, icon: Icon }) => <button key={title} className={page === title ? 'selected' : ''}
+          aria-current={page === title ? 'page' : undefined} onClick={() => navigate(title)}><Icon size={18} />{title}</button>)}
+      </nav>
+      <div className="sidebar-foot"><i />{state?.mode === 'demo' ? 'Demo · simulated data' : state?.mode === 'live' ? 'Live · TinyFish' : 'Connecting'}</div>
+    </aside>
+    <main>
+      <header className="topbar"><span>Workspace <b>/</b> {page}</span><button className="primary" disabled={!canSync || !activeSources}
+        onClick={() => void sync()}><RefreshCw size={16} className={syncing ? 'spin' : ''} />{syncing ? 'Sync in progress' : 'Sync sources'}</button></header>
+      <div className="content">
+        <h1>{titles[page]}</h1>
+        {message && <div role={message.error ? 'alert' : 'status'} className={message.error ? 'notice error' : 'notice'}>{message.text}</div>}
+        {loadError && <div role="alert" className="notice error">{loadError}</div>}
+        {!state && !loadError && <p role="status" className="muted">Loading workspace…</p>}
+        {state?.mode === 'live' && !state.configured && <p role="alert" className="notice error">Set TINYFISH_API_KEY in .env and restart to enable sync.</p>}
+        {state && feed.has(page) && <>
+          {page === 'Discover' && <div className="stats">
+            {[
+              { icon: BriefcaseBusiness, label: 'Discovered', value: state.jobs.length },
+              { icon: Compass, label: 'Unread', value: state.jobs.filter(job => job.is_new).length },
+              { icon: Building2, label: 'Active sources', value: activeSources },
+            ].map(({ icon: Icon, label, value }) => <div className="stat" key={label}><span><Icon size={19} /></span><div><small>{label}</small><strong>{value}</strong></div></div>)}
+          </div>}
+          <div className="toolbar">
+            <label className="search"><Search size={18} /><input aria-label="Search jobs" value={query} onChange={event => setQuery(event.target.value)}
+              placeholder="Search title, company or location" /></label>
+            <label className="check"><input type="checkbox" checked={newOnly} onChange={event => setNewOnly(event.target.checked)} /> New only</label>
+          </div>
+          <p className="result-count">{jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}</p>
+          {jobs.length ? <div className="job-grid">{jobs.map(job => <JobCard key={job.url} job={job} change={flag => change(job, flag)} disabled={writing} />)}</div>
+            : <Empty title="No jobs to show" detail={query || newOnly ? 'Try a different search or remove the filter.'
+              : page === 'Discover' ? 'Add a source to your watchlist and run a sync.' : 'Track roles from your Discover feed.'} />}
+        </>}
+        {state && page === 'Watchlist' && <>
+          <EditableForm action="sources" mutate={mutate} success="Source added." disabled={writing} button="Add source">
+            <h2>Add a source</h2>
+            <label>Name<input name="name" required maxLength={100} placeholder="Company or job board" /></label>
+            <label>Public career or listings URL<input name="url" type="url" maxLength={2000} placeholder="https://…" required /></label>
+            <label>Source type<select name="kind"><option value="company">Company career page</option><option value="board">Recruitment platform</option></select></label>
+          </EditableForm>
+          <section className="stack" aria-label="Sources">
+            {state.sources.map(source => <article className="panel line-item" key={source.id}>
+              <div><h3>{source.name}</h3><small>{source.kind === 'company' ? 'Company careers' : 'Recruitment platform'} · <ExternalLink url={source.url}>Open source <ArrowUpRight size={13} /></ExternalLink></small></div>
+              <div className="flex flex-wrap gap-2"><button className="secondary" disabled={!canSync || !source.active} onClick={() => void sync(source.id)}>Sync source</button>
+                <button className="secondary" disabled={writing} onClick={() => void mutate(
+                  () => request('sources/' + encodeURIComponent(source.id) + '/toggle', 'POST'), source.active ? 'Source paused.' : 'Source followed.'
+                )}>{source.active ? 'Pause' : 'Follow'}</button></div>
+            </article>)}
+            {!state.sources.length && <Empty title="No sources yet" detail="Add a public careers page or recruitment board." />}
+          </section>
+        </>}
+        {state && page === 'Sync history' && (state.runs.length ? <section className="stack" aria-label="Recent runs">
+          {state.runs.map(run => <article className="panel run" key={run.id}>
+            <div className="run-heading"><h3>{run.name}</h3><span className={'badge ' + (run.status === 'completed' ? 'green' : run.status === 'failed' ? 'red' : 'neutral')}>{run.status}</span></div>
+            <p>{run.progress}</p>
+            {pending(run) && <progress aria-label={run.name + ' progress'} />}
+            <small>{run.found} found · {run.added} new{run.elapsed_seconds != null ? ' · ' + run.elapsed_seconds + ' s' : ''} · {new Date(run.started).toLocaleString()}</small>
+            {run.remote_id && <small className="run-id">Remote run {run.remote_id}</small>}
+            {run.error && <p className="run-error">{run.error}</p>}
+          </article>)}
+        </section> : <Empty title="No sync runs yet" detail="Run a sync to see source progress and results." />)}
+        {state && page === 'Preferences' && <PreferencesForm preferences={state.preferences} mutate={mutate} disabled={writing} />}
+        {state && page === 'Manual import' && <EditableForm action="jobs/import" mutate={mutate} success="Job imported." disabled={writing} button="Import job">
+          <label>Job URL<input name="job_url" type="url" maxLength={2000} required /></label>
+          <label>Title<input name="title" maxLength={300} required /></label>
+          <label>Company<input name="company" maxLength={200} required /></label>
+          <label>Location<input name="location" maxLength={200} /></label>
+        </EditableForm>}
+      </div>
+    </main>
+  </div>
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

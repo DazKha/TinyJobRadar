@@ -1,0 +1,1896 @@
+[
+  {
+    "source": "cloudflare",
+    "truth_count": 20,
+    "methods": {
+      "search": {
+        "records": [
+          {
+            "position": 1,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "Browse open positions at Cloudflare and help us build a better Internet. We invest in curious, mission-minded people committed to solving the Internet's ...",
+            "title": "Careers at Cloudflare — Open Positions",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8052785",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 2,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "we\n\n### Initial Conversations\nConnect with a recruiter to discuss your background, interests, and the role. We want to understand what excites you and make sure there's a strong mutual fit.",
+            "title": "Cloudflare Careers | Cloudflare",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8282783",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 3,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "Cloudflare is proud to be an equal opportunity employer. We are committed to providing equal employment opportunity for all people and place great value in both ...",
+            "title": "Systems Engineer, Data Intelligence & Analytics Team",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8050813",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 4,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "Your technical expertise in Cloudflare's global distributed network and technology will allow you to find best-fit solutions for prospects, to train and onboard ...",
+            "title": "Senior Customer Engineer, Public Sector Federal",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/7530475",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 5,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "Extensive experience as a Senior or Lead ML Engineer, with a proven track record of architecting and operating production-grade ML platforms, services and ...",
+            "title": "Job Application for Senior Machine Learning Engineer at Cloudflare",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8042034",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 6,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "Cloudflare is proud to be an equal opportunity employer. We are committed to providing equal employment opportunity for all people and place great value in both ...",
+            "title": "Senior Software Engineer, Agentic Commerce",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8312254",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 7,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "Cloudflare is proud to be an equal opportunity employer. We are committed to providing equal employment opportunity for all people and place great value in both ...",
+            "title": "Senior Customer Engineer, Majors, Raleigh, NC",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/7864156",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 8,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "We are looking for a Workday Integration Specialist to join our People & Payroll Systems team, an energetic team focused on building resilient and efficient ...",
+            "title": "Job Application for Workday Integration Specialist at Cloudflare",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8158104?gh_jid=8158104",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 9,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "and are a standout colleague? Cloudflare is seeking a Technical Customer Support Engineer to join our team. You will work with our customers on a variety of technical support issues as well as the",
+            "title": "Job Application for Technical Support Engineer",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8245501",
+            "company": "Cloudflare"
+          },
+          {
+            "position": 10,
+            "site_name": "job-boards.greenhouse.io",
+            "snippet": "You will treat operational challenges as software problems, developing clean services and developer platforms that make managing our global infrastructure ...",
+            "title": "Job Application for Software Engineer at Cloudflare",
+            "url": "https://job-boards.greenhouse.io/cloudflare/jobs/8212060?gh_jid=8212060",
+            "company": "Cloudflare"
+          }
+        ],
+        "seconds": 1.87,
+        "found": 10,
+        "correct": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fields_present": {
+          "url": 10,
+          "title": 10,
+          "company": 10,
+          "location": 0,
+          "employment_type": 0,
+          "posted_at": 0
+        },
+        "field_completeness": 0.5,
+        "url_validity": {
+          "reachable": 8,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 2
+        },
+        "cost_usd": null
+      },
+      "http": {
+        "records": [],
+        "seconds": 0.19,
+        "found": 0,
+        "correct": 0,
+        "precision": null,
+        "recall": 0.0,
+        "fields_present": {
+          "url": 0,
+          "title": 0,
+          "company": 0,
+          "location": 0,
+          "employment_type": 0,
+          "posted_at": 0
+        },
+        "field_completeness": null,
+        "url_validity": {
+          "reachable": 0,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": 0
+      },
+      "browser": {
+        "id": "cloudflare",
+        "seconds": 4.45,
+        "records": [
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417031?gh_jid=8417031",
+            "title": "Business Development Representative - Russian Speaking",
+            "company": "Cloudflare",
+            "location": "Lisbon, Portugal · London, UK",
+            "employment_type": null,
+            "posted_at": "November 27, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8414208?gh_jid=8414208",
+            "title": "Named Account Executive, Norway & Finland",
+            "company": "Cloudflare",
+            "location": "Sweden",
+            "employment_type": null,
+            "posted_at": "November 27, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8414193?gh_jid=8414193",
+            "title": "Senior Named Account Executive, Denmark",
+            "company": "Cloudflare",
+            "location": "Denmark",
+            "employment_type": null,
+            "posted_at": "November 27, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8405066?gh_jid=8405066",
+            "title": "Senior Territory Account Executive (Based in Sydney)",
+            "company": "Cloudflare",
+            "location": "Sydney, Australia",
+            "employment_type": null,
+            "posted_at": "November 27, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8413294?gh_jid=8413294",
+            "title": "Senior Account Executive, FedCiv",
+            "company": "Cloudflare",
+            "location": "Washington DC, US",
+            "employment_type": null,
+            "posted_at": "November 27, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8411146?gh_jid=8411146",
+            "title": "Senior Sales Manager, Digital Native, Nordics & Benelux",
+            "company": "Cloudflare",
+            "location": "Sweden",
+            "employment_type": null,
+            "posted_at": "November 26, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8416549?gh_jid=8416549",
+            "title": "Senior GCC Government Relations Manager",
+            "company": "Cloudflare",
+            "location": "Bengaluru, India",
+            "employment_type": null,
+            "posted_at": "November 26, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8416739?gh_jid=8416739",
+            "title": "Contract Negotiator",
+            "company": "Cloudflare",
+            "location": "Bengaluru, India",
+            "employment_type": null,
+            "posted_at": "November 26, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8336447?gh_jid=8336447",
+            "title": "Senior Named Account Executive - Digital Natives and Startups, Benelux",
+            "company": "Cloudflare",
+            "location": "Amsterdam, Netherlands",
+            "employment_type": null,
+            "posted_at": "November 26, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8405433?gh_jid=8405433",
+            "title": "Senior Manager, Customer Engineering - Digital Natives",
+            "company": "Cloudflare",
+            "location": "London, UK",
+            "employment_type": null,
+            "posted_at": "November 26, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8376042?gh_jid=8376042",
+            "title": "Strategic Account Director, Developer Platform",
+            "company": "Cloudflare",
+            "location": "London, UK",
+            "employment_type": null,
+            "posted_at": "November 26, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8414218?gh_jid=8414218",
+            "title": "Senior Strategic Account Executive, Central Eastern Europe",
+            "company": "Cloudflare",
+            "location": "Amsterdam, Netherlands · London, UK · Munich, Germany",
+            "employment_type": null,
+            "posted_at": "November 26, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417984?gh_jid=8417984",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Nashville, TN",
+            "employment_type": null,
+            "posted_at": "November 25, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417981?gh_jid=8417981",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Atlanta, GA",
+            "employment_type": null,
+            "posted_at": "November 25, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417970?gh_jid=8417970",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Chicago, US",
+            "employment_type": null,
+            "posted_at": "November 25, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417977?gh_jid=8417977",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Minneapolis, MN",
+            "employment_type": null,
+            "posted_at": "November 25, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417979?gh_jid=8417979",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Madison, WI",
+            "employment_type": null,
+            "posted_at": "November 25, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417967?gh_jid=8417967",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Phoenix, AZ",
+            "employment_type": null,
+            "posted_at": "November 25, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417964?gh_jid=8417964",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Detroit, MI",
+            "employment_type": null,
+            "posted_at": "November 25, 2026"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8407666?gh_jid=8407666",
+            "title": "Network Engineer",
+            "company": "Cloudflare",
+            "location": "Austin, TX",
+            "employment_type": null,
+            "posted_at": "November 25, 2026"
+          }
+        ],
+        "found": 20,
+        "correct": 20,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fields_present": {
+          "url": 20,
+          "title": 20,
+          "company": 20,
+          "location": 20,
+          "employment_type": 0,
+          "posted_at": 20
+        },
+        "field_completeness": 0.8333333333333334,
+        "url_validity": {
+          "reachable": 20,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": 0
+      },
+      "tinyfish": {
+        "records": [
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8407666?gh_jid=8407666",
+            "title": "Network Engineer",
+            "company": "Cloudflare",
+            "location": "Austin, TX",
+            "employment_type": null,
+            "posted_at": "November 25, 2026",
+            "first_seen": "2026-11-28T12:38:40.588628+00:00",
+            "last_seen": "2026-11-28T12:38:40.588628+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417964?gh_jid=8417964",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Detroit, MI",
+            "employment_type": null,
+            "posted_at": "November 25, 2026",
+            "first_seen": "2026-11-28T12:38:40.588505+00:00",
+            "last_seen": "2026-11-28T12:38:40.588505+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417967?gh_jid=8417967",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Phoenix, AZ",
+            "employment_type": null,
+            "posted_at": "November 25, 2026",
+            "first_seen": "2026-11-28T12:38:40.588377+00:00",
+            "last_seen": "2026-11-28T12:38:40.588377+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417979?gh_jid=8417979",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Madison, WI",
+            "employment_type": null,
+            "posted_at": "November 25, 2026",
+            "first_seen": "2026-11-28T12:38:40.588306+00:00",
+            "last_seen": "2026-11-28T12:38:40.588306+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417977?gh_jid=8417977",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Minneapolis, MN",
+            "employment_type": null,
+            "posted_at": "November 25, 2026",
+            "first_seen": "2026-11-28T12:38:40.585916+00:00",
+            "last_seen": "2026-11-28T12:38:40.585916+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417970?gh_jid=8417970",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Chicago, US",
+            "employment_type": null,
+            "posted_at": "November 25, 2026",
+            "first_seen": "2026-11-28T12:38:40.585893+00:00",
+            "last_seen": "2026-11-28T12:38:40.585893+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417981?gh_jid=8417981",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Atlanta, GA",
+            "employment_type": null,
+            "posted_at": "November 25, 2026",
+            "first_seen": "2026-11-28T12:38:40.585870+00:00",
+            "last_seen": "2026-11-28T12:38:40.585870+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417984?gh_jid=8417984",
+            "title": "Enterprise Account Executive",
+            "company": "Cloudflare",
+            "location": "Nashville, TN",
+            "employment_type": null,
+            "posted_at": "November 25, 2026",
+            "first_seen": "2026-11-28T12:38:40.585848+00:00",
+            "last_seen": "2026-11-28T12:38:40.585848+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8414218?gh_jid=8414218",
+            "title": "Senior Strategic Account Executive, Central Eastern Europe",
+            "company": "Cloudflare",
+            "location": "Amsterdam, Netherlands; London, UK; Munich, Germany",
+            "employment_type": null,
+            "posted_at": "November 26, 2026",
+            "first_seen": "2026-11-28T12:38:40.585828+00:00",
+            "last_seen": "2026-11-28T12:38:40.585828+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8376042?gh_jid=8376042",
+            "title": "Strategic Account Director, Developer Platform",
+            "company": "Cloudflare",
+            "location": "London, UK",
+            "employment_type": null,
+            "posted_at": "November 26, 2026",
+            "first_seen": "2026-11-28T12:38:40.585805+00:00",
+            "last_seen": "2026-11-28T12:38:40.585805+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8405433?gh_jid=8405433",
+            "title": "Senior Manager, Customer Engineering - Digital Natives",
+            "company": "Cloudflare",
+            "location": "London, UK",
+            "employment_type": null,
+            "posted_at": "November 26, 2026",
+            "first_seen": "2026-11-28T12:38:40.585782+00:00",
+            "last_seen": "2026-11-28T12:38:40.585782+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8336447?gh_jid=8336447",
+            "title": "Senior Named Account Executive - Digital Natives and Startups, Benelux",
+            "company": "Cloudflare",
+            "location": "Amsterdam, Netherlands",
+            "employment_type": null,
+            "posted_at": "November 26, 2026",
+            "first_seen": "2026-11-28T12:38:40.585752+00:00",
+            "last_seen": "2026-11-28T12:38:40.585752+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8416739?gh_jid=8416739",
+            "title": "Contract Negotiator",
+            "company": "Cloudflare",
+            "location": "Bengaluru, India",
+            "employment_type": null,
+            "posted_at": "November 26, 2026",
+            "first_seen": "2026-11-28T12:38:40.585726+00:00",
+            "last_seen": "2026-11-28T12:38:40.585726+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8416549?gh_jid=8416549",
+            "title": "Senior GCC Government Relations Manager",
+            "company": "Cloudflare",
+            "location": "Bengaluru, India",
+            "employment_type": null,
+            "posted_at": "November 26, 2026",
+            "first_seen": "2026-11-28T12:38:40.585699+00:00",
+            "last_seen": "2026-11-28T12:38:40.585699+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8411146?gh_jid=8411146",
+            "title": "Senior Sales Manager, Digital Native, Nordics & Benelux",
+            "company": "Cloudflare",
+            "location": "Sweden",
+            "employment_type": null,
+            "posted_at": "November 26, 2026",
+            "first_seen": "2026-11-28T12:38:40.585669+00:00",
+            "last_seen": "2026-11-28T12:38:40.585669+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8413294?gh_jid=8413294",
+            "title": "Senior Account Executive, FedCiv",
+            "company": "Cloudflare",
+            "location": "Washington DC, US",
+            "employment_type": null,
+            "posted_at": "November 27, 2026",
+            "first_seen": "2026-11-28T12:38:40.585640+00:00",
+            "last_seen": "2026-11-28T12:38:40.585640+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8405066?gh_jid=8405066",
+            "title": "Senior Territory Account Executive (Based in Sydney)",
+            "company": "Cloudflare",
+            "location": "Sydney, Australia",
+            "employment_type": null,
+            "posted_at": "November 27, 2026",
+            "first_seen": "2026-11-28T12:38:40.585606+00:00",
+            "last_seen": "2026-11-28T12:38:40.585606+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8414193?gh_jid=8414193",
+            "title": "Senior Named Account Executive, Denmark",
+            "company": "Cloudflare",
+            "location": "Denmark",
+            "employment_type": null,
+            "posted_at": "November 27, 2026",
+            "first_seen": "2026-11-28T12:38:40.585563+00:00",
+            "last_seen": "2026-11-28T12:38:40.585563+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8414208?gh_jid=8414208",
+            "title": "Named Account Executive, Norway & Finland",
+            "company": "Cloudflare",
+            "location": "Sweden",
+            "employment_type": null,
+            "posted_at": "November 27, 2026",
+            "first_seen": "2026-11-28T12:38:40.585400+00:00",
+            "last_seen": "2026-11-28T12:38:40.585400+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          },
+          {
+            "url": "https://boards.greenhouse.io/cloudflare/jobs/8417031?gh_jid=8417031",
+            "title": "Business Development Representative - Russian Speaking",
+            "company": "Cloudflare",
+            "location": "Lisbon, Portugal; London, UK",
+            "employment_type": null,
+            "posted_at": "November 27, 2026",
+            "first_seen": "2026-11-28T12:38:40.584903+00:00",
+            "last_seen": "2026-11-28T12:38:40.584903+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Cloudflare"
+          }
+        ],
+        "seconds": 49.77,
+        "status": "completed",
+        "found": 20,
+        "correct": 20,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fields_present": {
+          "url": 20,
+          "title": 20,
+          "company": 20,
+          "location": 20,
+          "employment_type": 0,
+          "posted_at": 20
+        },
+        "field_completeness": 0.8333333333333334,
+        "url_validity": {
+          "reachable": 20,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": null
+      }
+    }
+  },
+  {
+    "source": "mozilla",
+    "truth_count": 20,
+    "methods": {
+      "search": {
+        "records": [
+          {
+            "position": 1,
+            "site_name": "www.mozilla.org",
+            "snippet": "Mozilla is hiring a Senior Software Engineer, Add-Ons in Remote Canada.",
+            "title": "Mozilla Careers — Senior Software Engineer, Add-Ons — Open Positions",
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7583557/",
+            "company": "Mozilla"
+          },
+          {
+            "position": 3,
+            "site_name": "www.mozilla.org",
+            "snippet": "Mozilla is hiring a Staff Operations Engineer in Remote US. 6+ years of experience in systems engineering or infrastructure roles",
+            "title": "Mozilla Careers — Staff Operations Engineer — Open Positions",
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7974328/",
+            "company": "Mozilla"
+          },
+          {
+            "position": 4,
+            "site_name": "www.mozilla.org",
+            "snippet": "Mozilla is hiring a Staff Product Manager, Search Experiences in Remote Canada, Core Services, Firefox, New Products, Firefox, Infrastructure, Firefox, ...",
+            "title": "Mozilla Careers — Staff Product Manager, Search Experiences",
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8155198/",
+            "company": "Mozilla"
+          },
+          {
+            "position": 7,
+            "site_name": "www.mozilla.org",
+            "snippet": "Mozilla is hiring a Senior Software Engineer, Firefox Security in Remote Germany. Design, build and implement security (up to $3,000/year)",
+            "title": "Senior Software Engineer, Firefox Security — Open Positions - Mozilla",
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8259797/",
+            "company": "Mozilla"
+          }
+        ],
+        "seconds": 1.02,
+        "found": 4,
+        "correct": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "fields_present": {
+          "url": 4,
+          "title": 4,
+          "company": 4,
+          "location": 0,
+          "employment_type": 0,
+          "posted_at": 0
+        },
+        "field_completeness": 0.5,
+        "url_validity": {
+          "reachable": 2,
+          "invalid": 2,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": null
+      },
+      "http": {
+        "records": [
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7137777/",
+            "title": "Staff Data Scientist, Ads",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7921645/",
+            "title": "Senior Solutions Engineer (DACH), Firefox Enterprise",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7961363/",
+            "title": "Creative Designer (Fixed Term Contract)",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7997152/",
+            "title": "Staff Operations Engineer",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8419405/",
+            "title": "Senior Security GRC Engineer",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8106006/",
+            "title": "Senior Account Executive",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8155077/",
+            "title": "Strategic Account Manager, Firefox Enterprise",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8351060/",
+            "title": "Staff Software Engineer, Firefox Enterprise",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8265116/",
+            "title": "Sr. Staff Software Engineer, Browser (New Products)",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8220780/",
+            "title": "Staff Technical Support Manager, Enterprise",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8237816/",
+            "title": "Senior Security Engineer - SecOps",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8191511/",
+            "title": "Staff Application Engineer, Salesforce",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202652/",
+            "title": "Staff Solutions Engineer",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202762/",
+            "title": "Senior Strategic Account Executive, Firefox Enterprise (DACH)",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202797/",
+            "title": "Strategic Account Manager, Firefox Enterprise (DACH)",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8220545/",
+            "title": "Contract Staff Software Engineer - Performance Graphics (C++,Rust, WebGL)",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8287979/",
+            "title": "Contract Senior Software Engineer, Firefox",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8324476/",
+            "title": "Contract Senior Data Analyst, Firefox",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8324517/",
+            "title": "Contract Staff Software Engineer, Firefox",
+            "company": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8248212/",
+            "title": "Policy Communications Lead, Europe",
+            "company": "Mozilla"
+          }
+        ],
+        "seconds": 0.57,
+        "found": 20,
+        "correct": 20,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fields_present": {
+          "url": 20,
+          "title": 20,
+          "company": 20,
+          "location": 0,
+          "employment_type": 0,
+          "posted_at": 0
+        },
+        "field_completeness": 0.5,
+        "url_validity": {
+          "reachable": 20,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": 0
+      },
+      "browser": {
+        "id": "mozilla",
+        "seconds": 2.84,
+        "records": [
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7137777/",
+            "title": "Staff Data Scientist, Ads",
+            "company": "Mozilla",
+            "location": "Remote US",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7921645/",
+            "title": "Senior Solutions Engineer (DACH), Firefox Enterprise",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7961363/",
+            "title": "Creative Designer (Fixed Term Contract)",
+            "company": "Mozilla",
+            "location": "Remote UK",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7997152/",
+            "title": "Staff Operations Engineer",
+            "company": "Mozilla",
+            "location": "Remote Germany, Remote US, Remote Canada",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8419405/",
+            "title": "Senior Security GRC Engineer",
+            "company": "Mozilla",
+            "location": "Remote Spain, Remote Sweden, Remote UK, Remote US, Remote Netherlands, Remote Canada, Remote Belgium, Remote Germany, Remote Finland, Remote France",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8106006/",
+            "title": "Senior Account Executive",
+            "company": "Mozilla",
+            "location": "Remote UK",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8155077/",
+            "title": "Strategic Account Manager, Firefox Enterprise",
+            "company": "Mozilla",
+            "location": "Remote France",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8351060/",
+            "title": "Staff Software Engineer, Firefox Enterprise",
+            "company": "Mozilla",
+            "location": "Remote France, Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8265116/",
+            "title": "Sr. Staff Software Engineer, Browser (New Products)",
+            "company": "Mozilla",
+            "location": "Remote US, Remote Canada, Remote US, Remote Canada",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8220780/",
+            "title": "Staff Technical Support Manager, Enterprise",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8237816/",
+            "title": "Senior Security Engineer - SecOps",
+            "company": "Mozilla",
+            "location": "Remote Spain, Remote Netherlands, Remote Belgium, Remote UK, Remote Germany, Remote Finland, Remote Sweden",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8191511/",
+            "title": "Staff Application Engineer, Salesforce",
+            "company": "Mozilla",
+            "location": "Remote US",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202652/",
+            "title": "Staff Solutions Engineer",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202762/",
+            "title": "Senior Strategic Account Executive, Firefox Enterprise (DACH)",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202797/",
+            "title": "Strategic Account Manager, Firefox Enterprise (DACH)",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8220545/",
+            "title": "Contract Staff Software Engineer - Performance Graphics (C++,Rust, WebGL)",
+            "company": "Mozilla",
+            "location": "Remote Canada",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8287979/",
+            "title": "Contract Senior Software Engineer, Firefox",
+            "company": "Mozilla",
+            "location": "Remote France, Remote UK, Remote Belgium, Remote Denmark, Remote Finland, Remote France, Remote Netherlands, Remote Poland, Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8324476/",
+            "title": "Contract Senior Data Analyst, Firefox",
+            "company": "Mozilla",
+            "location": "Remote UK, Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8324517/",
+            "title": "Contract Staff Software Engineer, Firefox",
+            "company": "Mozilla",
+            "location": "Remote UK, Remote Germany",
+            "employment_type": null,
+            "posted_at": null
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8248212/",
+            "title": "Policy Communications Lead, Europe",
+            "company": "Mozilla",
+            "location": "Remote Belgium",
+            "employment_type": null,
+            "posted_at": null
+          }
+        ],
+        "found": 20,
+        "correct": 20,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fields_present": {
+          "url": 20,
+          "title": 20,
+          "company": 20,
+          "location": 20,
+          "employment_type": 0,
+          "posted_at": 0
+        },
+        "field_completeness": 0.6666666666666666,
+        "url_validity": {
+          "reachable": 20,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": 0
+      },
+      "tinyfish": {
+        "records": [
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8248212/",
+            "title": "Policy Communications Lead, Europe",
+            "company": "Mozilla",
+            "location": "Remote Belgium",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.221656+00:00",
+            "last_seen": "2026-11-28T12:39:22.221656+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8324517/",
+            "title": "Contract Staff Software Engineer, Firefox",
+            "company": "Mozilla",
+            "location": "Remote UK, Remote Germany",
+            "employment_type": "Contract",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.221620+00:00",
+            "last_seen": "2026-11-28T12:39:22.221620+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8324476/",
+            "title": "Contract Senior Data Analyst, Firefox",
+            "company": "Mozilla",
+            "location": "Remote UK, Remote Germany",
+            "employment_type": "Contract",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.221580+00:00",
+            "last_seen": "2026-11-28T12:39:22.221580+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8287979/",
+            "title": "Contract Senior Software Engineer, Firefox",
+            "company": "Mozilla",
+            "location": "Remote France, Remote UK, Remote Belgium, Remote Denmark, Remote Finland, Remote Netherlands, Remote Poland, Remote Germany",
+            "employment_type": "Contract",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.221519+00:00",
+            "last_seen": "2026-11-28T12:39:22.221519+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8220545/",
+            "title": "Contract Staff Software Engineer - Performance Graphics (C++,Rust, WebGL)",
+            "company": "Mozilla",
+            "location": "Remote Canada",
+            "employment_type": "Contract",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.221393+00:00",
+            "last_seen": "2026-11-28T12:39:22.221393+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202797/",
+            "title": "Strategic Account Manager, Firefox Enterprise (DACH)",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.221288+00:00",
+            "last_seen": "2026-11-28T12:39:22.221288+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202762/",
+            "title": "Senior Strategic Account Executive, Firefox Enterprise (DACH)",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.218127+00:00",
+            "last_seen": "2026-11-28T12:39:22.218127+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8202652/",
+            "title": "Staff Solutions Engineer",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.218064+00:00",
+            "last_seen": "2026-11-28T12:39:22.218064+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8191511/",
+            "title": "Staff Application Engineer, Salesforce",
+            "company": "Mozilla",
+            "location": "Remote US",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.217998+00:00",
+            "last_seen": "2026-11-28T12:39:22.217998+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8237816/",
+            "title": "Senior Security Engineer - SecOps",
+            "company": "Mozilla",
+            "location": "Remote Spain, Remote Netherlands, Remote Belgium, Remote UK, Remote Germany, Remote Finland, Remote Sweden",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.217959+00:00",
+            "last_seen": "2026-11-28T12:39:22.217959+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8220780/",
+            "title": "Staff Technical Support Manager, Enterprise",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.217926+00:00",
+            "last_seen": "2026-11-28T12:39:22.217926+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8265116/",
+            "title": "Sr. Staff Software Engineer, Browser (New Products)",
+            "company": "Mozilla",
+            "location": "Remote US, Remote Canada",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.217870+00:00",
+            "last_seen": "2026-11-28T12:39:22.217870+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8351060/",
+            "title": "Staff Software Engineer, Firefox Enterprise",
+            "company": "Mozilla",
+            "location": "Remote France, Remote Germany",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.217831+00:00",
+            "last_seen": "2026-11-28T12:39:22.217831+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8155077/",
+            "title": "Strategic Account Manager, Firefox Enterprise",
+            "company": "Mozilla",
+            "location": "Remote France",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.217740+00:00",
+            "last_seen": "2026-11-28T12:39:22.217740+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8106006/",
+            "title": "Senior Account Executive",
+            "company": "Mozilla",
+            "location": "Remote UK",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.217635+00:00",
+            "last_seen": "2026-11-28T12:39:22.217635+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/8419405/",
+            "title": "Senior Security GRC Engineer",
+            "company": "Mozilla",
+            "location": "Remote Spain, Remote Sweden, Remote UK, Remote US, Remote Netherlands, Remote Canada, Remote Belgium, Remote Germany, Remote Finland, Remote France",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.213132+00:00",
+            "last_seen": "2026-11-28T12:39:22.213132+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7997152/",
+            "title": "Staff Operations Engineer",
+            "company": "Mozilla",
+            "location": "Remote Germany, Remote US, Remote Canada",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.213096+00:00",
+            "last_seen": "2026-11-28T12:39:22.213096+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7961363/",
+            "title": "Creative Designer (Fixed Term Contract)",
+            "company": "Mozilla",
+            "location": "Remote UK",
+            "employment_type": "Contract",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.213048+00:00",
+            "last_seen": "2026-11-28T12:39:22.213048+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7921645/",
+            "title": "Senior Solutions Engineer (DACH), Firefox Enterprise",
+            "company": "Mozilla",
+            "location": "Remote Germany",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.212937+00:00",
+            "last_seen": "2026-11-28T12:39:22.212937+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          },
+          {
+            "url": "https://www.mozilla.org/en-US/careers/position/gh/7137777/",
+            "title": "Staff Data Scientist, Ads",
+            "company": "Mozilla",
+            "location": "Remote US",
+            "employment_type": "Permanent",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:39:22.212386+00:00",
+            "last_seen": "2026-11-28T12:39:22.212386+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Mozilla"
+          }
+        ],
+        "seconds": 52.46,
+        "status": "partial",
+        "found": 20,
+        "correct": 20,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fields_present": {
+          "url": 20,
+          "title": 20,
+          "company": 20,
+          "location": 20,
+          "employment_type": 20,
+          "posted_at": 0
+        },
+        "field_completeness": 0.8333333333333334,
+        "url_validity": {
+          "reachable": 20,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": null
+      }
+    }
+  },
+  {
+    "source": "linear",
+    "truth_count": 20,
+    "methods": {
+      "search": {
+        "records": [
+          {
+            "position": 4,
+            "site_name": "jobs.ashbyhq.com",
+            "snippet": "Linear Mobile Product Designer. Product Compensation $220,000 – $268,250. This role is open to candidates based in North America. all open roles are listed at ...",
+            "title": "Mobile Product Designer @ Linear",
+            "url": "https://jobs.ashbyhq.com/linear/eac7f181-d658-4943-9430-51bae2bcd110",
+            "company": "Linear"
+          },
+          {
+            "position": 6,
+            "site_name": "jobs.ashbyhq.com",
+            "snippet": "Compensation $95K – $135K • This role is open to candidates based within U.S. and Canada Pacific or Mountain Time. this role is $95,000—$135,000. all open ...",
+            "title": "Product Support Specialist, Pacific/Mountain Time @ Linear",
+            "url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e",
+            "company": "Linear"
+          },
+          {
+            "position": 7,
+            "site_name": "jobs.ashbyhq.com",
+            "snippet": "company, with optional co-working offices in San Francisco, New York, and London. This role is open to candidates based in North America and Europe. You can work from most timezones within",
+            "title": "Senior / Staff Fullstack Engineer @ Linear",
+            "url": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff",
+            "company": "Linear"
+          },
+          {
+            "position": 8,
+            "site_name": "jobs.ashbyhq.com",
+            "snippet": "<p style=\"min-height:1.5em\">At Linear, we're building the product development system for teams and agents. AI is fundamentally changing how software gets built, and we’re shaping the tools this new era requires. </p><p style=\"min-height:1.5em\">Founded in 2019, Linear has become the platform of choice for more than 25,000 companies (including OpenAI, Coinbase, and Ramp) to plan, build, and ship their products. Today, our team is distributed across North America and Europe, and we’re continuing to grow internationally. What unites us is relentless focus, fast execution, and a deep care for software craftsmanship.</p><p style=\"min-height:1.5em\">Linear is in a unique position—we are profitable, which gives us the flexibility to invest thoughtfully as we grow. We want to build a company that scales well—not just in our product, but in how we run our GTM programs. In this role, you’ll design, own, and evolve the systems that power our sales, success, and marketing teams. You’ll take ideas from concept to execution, streamlining our tech stack, introducing automation and AI where it meaningfully improves outcomes, and building scalable workflows that help our customer-facing teams focus on high-impact work.</p><p style=\"min-height:1.5em\"><strong>Location &amp; work mode</strong></p><p style=\"min-height:1.5em\"><em>Linear is a remote-first company. This role is open to candidates based in the US. You can work from anywhere within this region. We value deep focus and async collaboration, with intentional moments to connect in person through team off-sites, optional co-working, and occasional travel.</em></p><p style=\"min-height:1.5em\"><strong>What you'll do</strong></p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Own and evolve our GTM systems to support sales, success, and marketing as we scale</p></li><li><p style=\"min-height:1.5em\">Increase the productivity of our Customer-facing teams through automation, AI, and process improvement</p></li><li><p style=\"min-height:1.5em\">Design and build custom agents, workflows, and data pipelines from scratch, not just configure existing tools. Own the technical implementation end-to-end</p></li><li><p style=\"min-height:1.5em\">Help the business make data-informed decisions through analysis and discussion</p></li><li><p style=\"min-height:1.5em\">Work cross-functionally with functional leaders to align on priorities, communicate plans, and ensure GTM systems support company goals</p></li></ul><p style=\"min-height:1.5em\"><strong>What we're looking for</strong></p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">6+ years of experience at a fast-growing SaaS company, ideally in a Revenue Operations, Systems, or similar role</p></li><li><p style=\"min-height:1.5em\">Expert experience with GTM systems:</p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">HubSpot, Salesforce or or equivalent CRMs</p></li><li><p style=\"min-height:1.5em\">Clay, Cargo, or similar enrichment and workflow tools</p></li><li><p style=\"min-height:1.5em\">Outreach or comparable sales engagement platforms</p></li><li><p style=\"min-height:1.5em\">Pocus or other product and revenue analytics tools</p></li></ul></li><li><p style=\"min-height:1.5em\">Experience with automation + AI</p></li><li><p style=\"min-height:1.5em\">Technical curiosity and builder mindset</p></li><li><p style=\"min-height:1.5em\">Comfortable writing code and SQL, working with APIs and webhooks, and building systems beyond no-code tools</p></li><li><p style=\"min-height:1.5em\">Comfortable oscillating between detailed system work and higher-level thinking about process, scale, and outcomes</p></li><li><p style=\"min-height:1.5em\">Ability to operate in ambiguity, adjust priorities as the business evolves, and make pragmatic decisions with good judgment and common sense</p></li><li><p style=\"min-height:1.5em\">A strong partner to Sales, Customer Success, Marketing and leadership to translate business needs into scalable systems and processes</p></li></ul><p style=\"min-height:1.5em\"><strong>What we offer</strong></p><p style=\"min-height:1.5em\">We're a small, focused team that cares deeply about the quality of our work and the people we do it with. Here's what you can expect:</p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Competitive salary and equity</p></li><li><p style=\"min-height:1.5em\">Employee-friendly equity terms including early exercise in the US and extended exercise windows</p></li><li><p style=\"min-height:1.5em\">Daily meal and coffee stipend on every workday</p></li><li><p style=\"min-height:1.5em\">Paid co-working space or desk</p></li><li><p style=\"min-height:1.5em\">Health coverage (based on country requirements)</p></li><li><p style=\"min-height:1.5em\">5 weeks paid vacation, plus local statutory holidays</p></li><li><p style=\"min-height:1.5em\">4 months paid parental leave</p></li><li><p style=\"min-height:1.5em\">Paid month off after 4 years &amp; every 2 years thereafter</p></li><li><p style=\"min-height:1.5em\">Regular team events and off-sites</p></li><li><p style=\"min-height:1.5em\">Remote-first with no required commute</p></li></ul><p style=\"min-height:1.5em\"><strong>Learn how we think and work</strong></p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">A story about our mission: <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://linear.app/readme\">Read Me</a></p></li><li><p style=\"min-height:1.5em\">How we work: <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://linear.app/now/designing-remote-work-at-linear\">Designing remote work at Linear</a></p></li><li><p style=\"min-height:1.5em\">Our CEO and co-founder, Karri at 20VC: <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.youtube.com/watch?v=4vqDYkuzbSM\">How to Grow Capital Efficiently in a World of BS Growth</a></p></li><li><p style=\"min-height:1.5em\">Make an Org Chart You Want to Ship — <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://revi",
+            "title": "Revenue Operations, AI & Automation @ Linear",
+            "url": "https://jobs.ashbyhq.com/linear/4e54b92e-fcc8-4098-bd43-76b55a608d0b",
+            "company": "Linear"
+          },
+          {
+            "position": 9,
+            "site_name": "jobs.ashbyhq.com",
+            "snippet": "We’re looking for a Customer Success Manager to help manage relationships with Linear’s top customers. As a part of the early team, you’ll play a pivotal role in laying the foundation and setting up",
+            "title": "Customer Success Manager, Growth @ Linear",
+            "url": "https://jobs.ashbyhq.com/linear/26c77e48-b4ef-455d-a02c-3ef68fc6f9f9",
+            "company": "Linear"
+          }
+        ],
+        "seconds": 1.45,
+        "found": 5,
+        "correct": 2,
+        "precision": 0.4,
+        "recall": 0.1,
+        "fields_present": {
+          "url": 5,
+          "title": 5,
+          "company": 5,
+          "location": 0,
+          "employment_type": 0,
+          "posted_at": 0
+        },
+        "field_completeness": 0.5,
+        "url_validity": {
+          "reachable": 3,
+          "invalid": 2,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": null
+      },
+      "http": {
+        "records": [],
+        "seconds": 0.15,
+        "found": 0,
+        "correct": 0,
+        "precision": null,
+        "recall": 0.0,
+        "fields_present": {
+          "url": 0,
+          "title": 0,
+          "company": 0,
+          "location": 0,
+          "employment_type": 0,
+          "posted_at": 0
+        },
+        "field_completeness": null,
+        "url_validity": {
+          "reachable": 0,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": 0
+      },
+      "browser": {
+        "id": "linear",
+        "seconds": 3.56,
+        "records": [
+          {
+            "url": "https://jobs.ashbyhq.com/linear/6dd5500a-4bd4-4f57-ba09-7b07acefecf4",
+            "title": "Account Executive, Enterprise",
+            "company": "Linear",
+            "location": "Singapore",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/cb8e77a6-4316-45c6-ac8d-7ade980cd65e",
+            "title": "Account Executive, Growth",
+            "company": "Linear",
+            "location": "Singapore",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/7ee0355b-85dd-4019-8e7f-8f3f38dc17cb",
+            "title": "Account Executive, Growth (EMEA)",
+            "company": "Linear",
+            "location": "London",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/f16dd5e9-ed10-4b8e-b5d7-1b8b5e3f002f",
+            "title": "Creative Producer",
+            "company": "Linear",
+            "location": "North America; Europe",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/c97e034e-19a8-4ec7-89a5-c81987451da8",
+            "title": "Creative Producer",
+            "company": "Linear",
+            "location": "Europe",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/0dbd1790-2652-49fc-861f-7451ae4eb1cf",
+            "title": "Customer Success Manager, APAC",
+            "company": "Linear",
+            "location": "Singapore; Australia",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/62a4524c-75da-499e-b150-7f68ce9f2da3",
+            "title": "Developer Relations",
+            "company": "Linear",
+            "location": "Europe",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/1d652292-04d9-405c-8101-578efd020e94",
+            "title": "Developer Relations",
+            "company": "Linear",
+            "location": "North America; Europe",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/4c4f5bf5-0628-4145-b211-eb533edab8d1",
+            "title": "Field Marketing Manager",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/af8d37e8-624a-4f2c-af53-c599b97192a3",
+            "title": "Field Marketing Manager, Europe",
+            "company": "Linear",
+            "location": "Europe",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/aa0673c5-9e06-42f8-a720-6c2e43930c5a",
+            "title": "Product Support Specialist, APAC",
+            "company": "Linear",
+            "location": "Australia; Singapore",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/41b3ed5c-f7a0-40b7-8a77-4952868c3d47",
+            "title": "Product Support Specialist, APAC",
+            "company": "Linear",
+            "location": "Singapore; Australia",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/b4df9dbe-618e-4a3b-874c-c9abf87ca5c0",
+            "title": "Product Support Specialist, Eastern/Central Time",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e",
+            "title": "Product Support Specialist, Pacific/Mountain Time",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/b32de590-06ce-47d4-8994-66b936df908d",
+            "title": "Production Designer",
+            "company": "Linear",
+            "location": "North America; Europe",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/5b9997fd-7507-4437-8fd7-14178c99ab5d",
+            "title": "Production Designer",
+            "company": "Linear",
+            "location": "Europe",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/d8890a6d-ce76-4c3d-aacc-34c1ed150d91",
+            "title": "Solutions Engineer, APAC",
+            "company": "Linear",
+            "location": "Singapore; Australia",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/1aa6f672-5917-49aa-b015-70ebff901923",
+            "title": "Deal Desk",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/eac7f181-d658-4943-9430-51bae2bcd110",
+            "title": "Mobile Product Designer",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/0c7c2e26-0a98-42cf-a47c-9a3999fb513b",
+            "title": "Product Engineer",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null
+          }
+        ],
+        "found": 20,
+        "correct": 20,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fields_present": {
+          "url": 20,
+          "title": 20,
+          "company": 20,
+          "location": 20,
+          "employment_type": 20,
+          "posted_at": 0
+        },
+        "field_completeness": 0.8333333333333334,
+        "url_validity": {
+          "reachable": 20,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": 0
+      },
+      "tinyfish": {
+        "records": [
+          {
+            "url": "https://jobs.ashbyhq.com/linear/0c7c2e26-0a98-42cf-a47c-9a3999fb513b",
+            "title": "Product Engineer",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772990+00:00",
+            "last_seen": "2026-11-28T12:38:29.772990+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/eac7f181-d658-4943-9430-51bae2bcd110",
+            "title": "Mobile Product Designer",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772972+00:00",
+            "last_seen": "2026-11-28T12:38:29.772972+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/1aa6f672-5917-49aa-b015-70ebff901923",
+            "title": "Deal Desk",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772949+00:00",
+            "last_seen": "2026-11-28T12:38:29.772949+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/d8890a6d-ce76-4c3d-aacc-34c1ed150d91",
+            "title": "Solutions Engineer, APAC",
+            "company": "Linear",
+            "location": "Singapore; Australia",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772932+00:00",
+            "last_seen": "2026-11-28T12:38:29.772932+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/5b9997fd-7507-4437-8fd7-14178c99ab5d",
+            "title": "Production Designer",
+            "company": "Linear",
+            "location": "Europe",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772912+00:00",
+            "last_seen": "2026-11-28T12:38:29.772912+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/b32de590-06ce-47d4-8994-66b936df908d",
+            "title": "Production Designer",
+            "company": "Linear",
+            "location": "North America; Europe",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772894+00:00",
+            "last_seen": "2026-11-28T12:38:29.772894+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e",
+            "title": "Product Support Specialist, Pacific/Mountain Time",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772874+00:00",
+            "last_seen": "2026-11-28T12:38:29.772874+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/b4df9dbe-618e-4a3b-874c-c9abf87ca5c0",
+            "title": "Product Support Specialist, Eastern/Central Time",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772855+00:00",
+            "last_seen": "2026-11-28T12:38:29.772855+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/41b3ed5c-f7a0-40b7-8a77-4952868c3d47",
+            "title": "Product Support Specialist, APAC",
+            "company": "Linear",
+            "location": "Singapore; Australia",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772836+00:00",
+            "last_seen": "2026-11-28T12:38:29.772836+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/aa0673c5-9e06-42f8-a720-6c2e43930c5a",
+            "title": "Product Support Specialist, APAC",
+            "company": "Linear",
+            "location": "Australia; Singapore",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772816+00:00",
+            "last_seen": "2026-11-28T12:38:29.772816+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/af8d37e8-624a-4f2c-af53-c599b97192a3",
+            "title": "Field Marketing Manager, Europe",
+            "company": "Linear",
+            "location": "Europe",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772797+00:00",
+            "last_seen": "2026-11-28T12:38:29.772797+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/4c4f5bf5-0628-4145-b211-eb533edab8d1",
+            "title": "Field Marketing Manager",
+            "company": "Linear",
+            "location": "North America",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772779+00:00",
+            "last_seen": "2026-11-28T12:38:29.772779+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/1d652292-04d9-405c-8101-578efd020e94",
+            "title": "Developer Relations",
+            "company": "Linear",
+            "location": "North America; Europe",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772759+00:00",
+            "last_seen": "2026-11-28T12:38:29.772759+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/62a4524c-75da-499e-b150-7f68ce9f2da3",
+            "title": "Developer Relations",
+            "company": "Linear",
+            "location": "Europe",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772740+00:00",
+            "last_seen": "2026-11-28T12:38:29.772740+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/0dbd1790-2652-49fc-861f-7451ae4eb1cf",
+            "title": "Customer Success Manager, APAC",
+            "company": "Linear",
+            "location": "Singapore; Australia",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772716+00:00",
+            "last_seen": "2026-11-28T12:38:29.772716+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/c97e034e-19a8-4ec7-89a5-c81987451da8",
+            "title": "Creative Producer",
+            "company": "Linear",
+            "location": "Europe",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772694+00:00",
+            "last_seen": "2026-11-28T12:38:29.772694+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/f16dd5e9-ed10-4b8e-b5d7-1b8b5e3f002f",
+            "title": "Creative Producer",
+            "company": "Linear",
+            "location": "North America; Europe",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772669+00:00",
+            "last_seen": "2026-11-28T12:38:29.772669+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/7ee0355b-85dd-4019-8e7f-8f3f38dc17cb",
+            "title": "Account Executive, Growth (EMEA)",
+            "company": "Linear",
+            "location": "London",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772641+00:00",
+            "last_seen": "2026-11-28T12:38:29.772641+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/cb8e77a6-4316-45c6-ac8d-7ade980cd65e",
+            "title": "Account Executive, Growth",
+            "company": "Linear",
+            "location": "Singapore",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772600+00:00",
+            "last_seen": "2026-11-28T12:38:29.772600+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          },
+          {
+            "url": "https://jobs.ashbyhq.com/linear/6dd5500a-4bd4-4f57-ba09-7b07acefecf4",
+            "title": "Account Executive, Enterprise",
+            "company": "Linear",
+            "location": "Singapore",
+            "employment_type": "Full time",
+            "posted_at": null,
+            "first_seen": "2026-11-28T12:38:29.772113+00:00",
+            "last_seen": "2026-11-28T12:38:29.772113+00:00",
+            "saved": 0,
+            "applied": 0,
+            "is_new": 1,
+            "sources": "Linear via Ashby"
+          }
+        ],
+        "seconds": 38.91,
+        "status": "partial",
+        "found": 20,
+        "correct": 20,
+        "precision": 1.0,
+        "recall": 1.0,
+        "fields_present": {
+          "url": 20,
+          "title": 20,
+          "company": 20,
+          "location": 20,
+          "employment_type": 20,
+          "posted_at": 0
+        },
+        "field_completeness": 0.8333333333333334,
+        "url_validity": {
+          "reachable": 20,
+          "invalid": 0,
+          "blocked": 0,
+          "not_checked": 0
+        },
+        "cost_usd": null
+      }
+    }
+  }
+]

@@ -1,0 +1,13 @@
+source,method,ground_truth,found,matched,precision,recall,completeness,reachable_urls,seconds,measured_cost_usd
+cloudflare,search,20,10,0,0.0,0.0,0.5,8,1.87,
+cloudflare,http,20,0,0,,0.0,,0,0.19,0
+cloudflare,browser,20,20,20,1.0,1.0,0.8333333333333334,20,4.45,0
+cloudflare,tinyfish,20,20,20,1.0,1.0,0.8333333333333334,20,49.77,
+mozilla,search,20,4,0,0.0,0.0,0.5,2,1.02,
+mozilla,http,20,20,20,1.0,1.0,0.5,20,0.57,0
+mozilla,browser,20,20,20,1.0,1.0,0.6666666666666666,20,2.84,0
+mozilla,tinyfish,20,20,20,1.0,1.0,0.8333333333333334,20,52.46,
+linear,search,20,5,2,0.4,0.1,0.5,3,1.45,
+linear,http,20,0,0,,0.0,,0,0.15,0
+linear,browser,20,20,20,1.0,1.0,0.8333333333333334,20,3.56,0
+linear,tinyfish,20,20,20,1.0,1.0,0.8333333333333334,20,38.91,

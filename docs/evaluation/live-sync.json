@@ -1,0 +1,58 @@
+{
+  "source_count": 3,
+  "first_jobs": 60,
+  "repeat_jobs": 60,
+  "same_canonical_urls": true,
+  "retained_state": {
+    "url": "https://boards.greenhouse.io/cloudflare/jobs/8407666?gh_jid=8407666",
+    "saved": 1,
+    "applied": 1,
+    "is_new": 0
+  },
+  "first_runs": [
+    {
+      "name": "Mozilla",
+      "status": "partial",
+      "found": 20,
+      "added": 20,
+      "elapsed_seconds": 52.46
+    },
+    {
+      "name": "Linear via Ashby",
+      "status": "partial",
+      "found": 20,
+      "added": 20,
+      "elapsed_seconds": 38.91
+    },
+    {
+      "name": "Cloudflare",
+      "status": "completed",
+      "found": 20,
+      "added": 20,
+      "elapsed_seconds": 49.77
+    }
+  ],
+  "repeat_runs": [
+    {
+      "name": "Mozilla",
+      "status": "partial",
+      "found": 20,
+      "added": 0,
+      "elapsed_seconds": 75.84
+    },
+    {
+      "name": "Linear via Ashby",
+      "status": "partial",
+      "found": 20,
+      "added": 0,
+      "elapsed_seconds": 57.52
+    },
+    {
+      "name": "Cloudflare",
+      "status": "completed",
+      "found": 20,
+      "added": 0,
+      "elapsed_seconds": 36.44
+    }
+  ]
+}
