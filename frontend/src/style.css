@@ -137,6 +137,9 @@ a:hover { text-decoration: underline; }
 .consent-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
 .danger-text { color: #9d4033 !important; }
 .match-evidence { margin: .9rem 0; border-top: 1px solid #e5ece5; padding-top: .8rem; color: #42564b; font-size: .9rem; }
+.score-breakdown { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin: .65rem 0; color: #42564b; font-size: .78rem; }
+.score-breakdown > b { width: 100%; color: #315d48; }
+.score-breakdown small { font-weight: 400; }
 .match-evidence summary { cursor: pointer; font-weight: 650; color: #315d48; }
 .match-evidence blockquote { margin: .7rem 0; padding: .65rem .85rem; border-left: 3px solid #b9d9c2; background: #f7faf7; overflow-wrap: anywhere; }
 .match-evidence blockquote p { margin: .35rem 0 0; }

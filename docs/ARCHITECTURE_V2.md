@@ -128,8 +128,16 @@ Keep status separate from counts. completed + matched_jobs=0 is valid. partial +
 
 ## 7. Keep it intentionally small
 
-One sync function, existing SQLite, three TinyFish products, one Jev batch call, one optional DeepSeek explanation call. No LangGraph, vector DB, embeddings, multi-agent orchestration, generic workflow engine, or separate source-health service.
+One sync function, existing SQLite, TinyFish Search/Fetch by default and approval-gated Agent fallback, Jev batches constrained by request context, and optional token-bounded DeepSeek explanation batches. No LangGraph, vector DB, embeddings, multi-agent orchestration, generic workflow engine, or separate source-health service.
 
 ## Implementation notes
 
 This flow is implemented in the existing `app.py` orchestration and SQLite schema. Schema changes are additive. Default sync never calls TinyAgent; the Watchlist action requires explicit confirmation and its output is detail-fetched through TinyFetch before matching. Demo mode uses `MockProvider` and does not contact providers. Mocked regression and the limited live spot-check results are recorded in `docs/EVALUATION_V2.md` and `PROGRESS.md`; live model quality has not been benchmarked.
+
+## Production hardening notes (2026-11-30)
+
+Jev uses a canonical cache fingerprint built from normalized JD text, desired work, role/location/seniority alternatives, search mode, consented CV content hash, Jev model, rubric, review threshold, and Jev prompt version. The serializer is explicit and deterministic; it does not reuse the UI `search_profile()` serializer. DeepSeek has an independent explanation key containing the Jev decision key, JD/CV evidence hashes, DeepSeek model, prompt version, and validator version. A fallback never receives an explanation cache key, so the next sync retries DeepSeek without repeating Jev.
+
+`jobs.explanation_cache_key` and `runs.interaction_urls` are additive SQLite migrations. Existing job rows and Saved/Applied/Unread state remain intact. Partial TinyFetch detail failures retain normalized successful jobs, record failed/interactive URLs, and produce partial coverage. All access restrictions remain terminal for the affected source/run; TinyAgent is never started by default.
+
+DeepSeek receives consented sanitized CV text once per token-bounded batch in common profile state. Validated narratives must cite accepted source evidence IDs; exact CV/JD quotes are independently checked against the original sanitized CV and observed JD. Truncated responses are rejected. Jev Choice remains canonical.

@@ -131,9 +131,15 @@ The Chromium smoke workflow also passed against an isolated Demo server and temp
 
 ## Latest local verification (2026-11-29)
 
-- `.venv/bin/python -m pytest -q`: 60 passed; one existing Starlette/httpx deprecation warning.
+- `.venv/bin/python -m pytest -q`: 68 passed; one existing Starlette/httpx deprecation warning.
 - `npm run build --prefix frontend`: TypeScript and Vite production build passed.
 - The synthetic regression suite covers posting-date provenance and New semantics, CV upload/replacement/deletion/consent/PII handling, private file permissions, migration, Choice + five Score request/response handling, CV cache invalidation, and verified DeepSeek evidence.
 - A separate local-only smoke used the user's provided two-page PDF: extraction returned 6,491 characters; the temporary profile was deleted immediately. It made zero provider calls. The PDF text was not printed, copied into fixtures, or committed.
 - No live TinySearch, TinyFetch, Jev, DeepSeek, or TinyAgent validation was performed for this implementation turn. The older live spot check described in `PROGRESS.md` is historical and does not validate the current CV/Score changes.
 - The 20–30-pair labelled decision-quality evaluation and optional live source validation remain outstanding.
+
+## Production hardening verification (2026-11-30)
+
+Regression tests exercise the production discovery/cache path for canonical Jev fingerprints (JD, roles, location, seniority, consented CV), prior-Strong invalidation after JD changes, DeepSeek failure retry without repeating Jev, optional company values, mixed interaction-required fetches, JSON-LD provenance, CV sanitizer date preservation, and separate explanation cache behavior. Provider behavior is mocked; this is contract/policy validation and does not measure live matching quality.
+
+Verification on the hardening change: see `PROGRESS.md` for the final test/build/diff results. No real provider calls or credits were used. Historical live checks documented above are not evidence for this code revision.

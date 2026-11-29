@@ -23,6 +23,7 @@ export interface Job {
   match_cv_hash: string | null
   match_details: MatchDetails | null
   explanation_status: string | null
+  explanation_cache_key: string | null
   discovery_method: string | null
   sources: string | null
   saved: number
@@ -32,6 +33,7 @@ export interface Job {
 
 export interface MatchDetails {
   score_dimensions?: Record<string, number>
+  score_answers?: Record<string, { score: number; confidence?: number }>
   matched_evidence?: { cv_quote: string; jd_quote: string; skill: string; responsibility: string }[]
   gaps?: { area: string; detail: string; jd_quote: string }[]
   score_interpretation?: string
@@ -78,6 +80,7 @@ export interface Run {
   agent_steps: number | null
   agent_estimated_cost_usd: number | null
   coverage: string | null
+  interaction_urls: string | null
 }
 
 export interface Preferences {

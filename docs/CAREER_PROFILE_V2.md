@@ -104,3 +104,9 @@ Use CSRF/origin and loopback protections consistent with existing app. Limit upl
 - The Jev request carries one Choice and five Score questions per candidate. The five dimensions are overall fit, skill evidence, responsibility fit, experience fit, and career alignment. Jev's overall Score is normalized by ×25; sub-scores are diagnostics, never averaged in Python. Choice remains canonical. Missing/low-confidence overall scores or a material Choice/overall-score conflict route Strong/Possible results to review.
 - DeepSeek receives only Strong/Possible candidates plus sanitized CV evidence and Jev diagnostics. Python accepts CV/JD quotes only when they are source substrings. Displayed verdict, score interpretation, gap wording, and application advice are assembled from Jev's band and validated evidence; free-form DeepSeek claims are not displayed.
 - The first-line name detector is heuristic; inspect the preview because some CV layouts can make a role heading look like a name. OCR and password-protected PDFs are not supported.
+
+## Sanitizer and provider payload hardening (2026-11-30)
+
+The sanitizer now removes names in a header sharing a line with a professional title, common Vietnamese/international phone formats, email, social profile links, and unlabelled portfolio domains in the CV header. Phone detection requires 9–15 digits, preserving date ranges, GPA, academic years, and years-of-experience evidence. The original PDF and extracted text remain local. Only sanitized extracted text may enter Jev/DeepSeek shared state after consent; no path or PDF binary is included.
+
+The CV content hash participates in Jev and explanation fingerprints only when consent is active. Editing, replacement, deletion, or consent withdrawal invalidates CV-dependent results. Synthetic fixtures cover these safeguards; no real CV content is used in automated tests.

@@ -91,6 +91,13 @@ function JobCard({ job, change, disabled, profile }: { job: Job; change: (flag: 
       {job.employment_type && <span><BriefcaseBusiness size={14} />{job.employment_type}</span>}</div>
     <div className="job-dates"><span>Posted: {formatSourceDate(job.posted_at)}</span><span>First discovered: {formatSourceDate(job.first_seen)}</span></div>
     {job.match_reason && currentMatch && <p className="match-reason"><b>{job.discovery_method === 'demo' ? 'Simulated explanation' : 'Why it may fit'}</b>{job.match_reason}</p>}
+    {currentMatch && job.match_details?.score_answers && Object.keys(job.match_details.score_answers).length > 0 && <div className="score-breakdown" aria-label="Diagnostic score signals, not hiring probabilities">
+      <b>Diagnostic score signals <small>(not hiring probabilities)</small></b>
+      {([['overall_fit', 'Overall fit'], ['skill_evidence_fit', 'Skill evidence'], ['responsibility_fit', 'Responsibilities'], ['experience_fit', 'Experience'], ['career_alignment_fit', 'Career alignment']] as const).map(([key, label]) => {
+        const signal = job.match_details?.score_answers?.[key]
+        return signal ? <span key={key}>{label}: {Math.round(signal.score * 25)}/100{typeof signal.confidence === 'number' ? ` · ${Math.round(signal.confidence * 100)}% confidence` : ''}</span> : null
+      })}
+    </div>}
     {currentMatch && job.match_details && (job.match_details.matched_evidence?.length || job.match_details.gaps?.length || job.match_details.role_responsibilities?.length || job.match_details.application_strategy?.length) ? <details className="match-evidence">
       <summary>CV and job evidence</summary>
       {job.match_details.score_interpretation && <p>{job.match_details.score_interpretation}</p>}

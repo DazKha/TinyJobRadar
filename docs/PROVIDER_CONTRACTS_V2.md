@@ -270,3 +270,9 @@ Official / corroborating references:
 - https://typesafe-jev.ai/jev-api/
 - https://github.com/jev-ai/system-one-jev
 - https://docs.typesafe.ai/api/system-one
+
+## Cache and explanation payload safeguards (2026-11-30)
+
+Jev cache keys include only decision inputs and versioned Jev policy. DeepSeek explanation keys are independent and include the Jev decision fingerprint, source evidence fingerprints, DeepSeek model, prompt, and validator versions. Only `generated` explanations with a matching key are reused. `fallback`, `failed`, malformed, or truncated outputs have no reusable key and are retried on a future sync; a single sync makes at most one DeepSeek attempt per token-bounded batch.
+
+DeepSeek gets sanitized CV text once in common profile state per batch. Its candidate records contain observed JD text and Jev diagnostics without repeating CV text. Natural language must cite accepted evidence IDs; Python verifies exact source quotes and removes unsupported narrative fields. CV PDFs, local filesystem paths, and unredacted text are never sent.

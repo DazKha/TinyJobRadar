@@ -219,6 +219,174 @@ def test_cv_fingerprint_changes_decision_cache_key():
     assert module.match_cache_key("Build services", first, "jev", "deepseek") != module.match_cache_key("Build services", second, "jev", "deepseek")
 
 
+def test_cv_sanitizer_redacts_contacts_but_preserves_career_dates_and_name_title_line():
+    source = "Minh Kha Le | AI Engineer\nEmail minh.kha@example.test · +84 (0) 912 345 678\nBackup 090-123-4567 · +1 415 555 2671\nminhkha.dev/about\nExperience: 2023–2026 · GPA 3.8 · 4 years building ML systems"
+    cleaned = module.sanitize_cv_text(source)
+    for private in ("Minh Kha Le", "minh.kha@example.test", "+84 (0) 912 345 678", "090-123-4567", "+1 415 555 2671", "minhkha.dev"):
+        assert private not in cleaned
+    assert "AI Engineer" in cleaned
+    assert "2023–2026" in cleaned and "GPA 3.8" in cleaned and "4 years" in cleaned
+
+
+def test_posting_date_provenance_rejects_unverified_metadata_and_recognizes_schema_uri():
+    unverified = module.extract_posting_dates({"metadata": {"datePosted": "2026-11-28"}})
+    assert unverified["posted_at_source"] == "unverified_metadata"
+    assert unverified["posted_at_confidence"] == "low"
+    assert unverified["posted_at"] is None and unverified["posted_at_raw"] is None
+    assert not module.reliable_posted_instant(unverified)
+    schema = module.extract_posting_dates({"html": '<script type="application/ld+json">{"@type":"https://schema.org/JobPosting","datePosted":"2026-11-28"}</script>'})
+    assert schema["posted_at"] == "2026-11-28"
+    assert schema["posted_at_source"] == "schema_date_posted"
+    simple_schema = module.extract_posting_dates({"html": '<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-11-28"}</script>'})
+    assert simple_schema["posted_at_source"] == "schema_date_posted"
+    ats = module.extract_posting_dates({"metadata": {"provenance": "ats_api", "datePosted": "2026-11-28"}})
+    assert ats["posted_at_source"] == "ats_api" and ats["posted_at_confidence"] == "high"
+
+
+def test_jev_decision_cache_key_uses_canonical_production_profile(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "canonical-profile.db")
+    monkeypatch.setattr(module, "CV_STORAGE", tmp_path / "cv")
+    module.init()
+    base = {"search_mode": "jd", "desired_jd": "Build reliable AI retrieval systems", "keywords": "AI Engineer, Backend Developer", "location": "HCMC, Hanoi", "seniority": "Intern, Junior"}
+
+    def key(prefs, jd="Responsibilities: build services"):
+        jev_profile = module._profile_for_jev(prefs)
+        return module.jev_decision_cache_key(jd, jev_profile)
+
+    original = key(base)
+    assert key(base) == original
+    assert key(base, jd="Responsibilities: design mobile games") != original
+    for changed in (
+        {**base, "desired_jd": "Design mobile games"},
+        {**base, "keywords": "Mobile Developer"},
+        {**base, "location": "Da Nang"},
+        {**base, "seniority": "Senior"},
+    ):
+        assert key(changed) != original
+    cv_name = "a" * 32 + ".txt"
+    module.CV_STORAGE.mkdir()
+    (module.CV_STORAGE / cv_name).write_text("Built Python retrieval services.", encoding="utf-8")
+    with module.db() as connection:
+        connection.execute("INSERT INTO career_profile(id,text_name,cv_hash,consented_hash) VALUES(1,?,?,?)", (cv_name, "hash-a", "hash-a"))
+    first_cv_key = key(base)
+    assert first_cv_key != original
+    (module.CV_STORAGE / cv_name).write_text("Built computer vision services.", encoding="utf-8")
+    with module.db() as connection:
+        connection.execute("UPDATE career_profile SET cv_hash=?,consented_hash=? WHERE id=1", ("hash-b", "hash-b"))
+    assert key(base) != first_cv_key
+
+
+def test_store_keeps_jobs_with_missing_or_blank_company(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "optional-company.db")
+    module.init()
+    jobs = [
+        {"title": "Role None", "company": None, "job_url": "https://jobs.example/none"},
+        {"title": "Role Empty", "company": "", "job_url": "https://jobs.example/empty"},
+        {"title": "Role Space", "company": "   ", "job_url": "https://jobs.example/space"},
+        {"title": "Role Named", "company": "Example Labs", "job_url": "https://jobs.example/named"},
+    ]
+    assert module.store(jobs, "optional-company") == (4, 4)
+    stored = {job["title"]: job["company"] for job in module.rows("SELECT title,company FROM jobs")}
+    assert stored == {"Role None": None, "Role Empty": None, "Role Space": None, "Role Named": "Example Labs"}
+
+
+def test_discovery_preserves_success_when_another_detail_requires_interaction(tmp_path, monkeypatch):
+    listing = "https://board.example/jobs"
+    success = "https://board.example/jobs/engineer"
+    interactive = "https://board.example/jobs/client-rendered"
+    monkeypatch.setattr(module, "DB", tmp_path / "interaction-partial.db")
+    module.init()
+    async def search(*args, **kwargs):
+        return {"results": [{"title": "AI Engineer", "url": success}, {"title": "AI Engineer", "url": interactive}]}
+    async def fetch(urls, purpose):
+        if urls == [listing]:
+            return {listing: {"url": listing, "markdown": "Jobs", "links": [], "iframe_links": []}}
+        return {
+            success: {"url": success, "title": "AI Engineer", "company": "Example", "markdown": "Build Python services."},
+            interactive: {"url": interactive, "error": "interaction_required", "message": "Client rendered details"},
+        }
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    source = {"id": "partial-interaction", "name": "Example", "url": listing, "kind": "company"}
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": "AI Engineer"}, "run-interaction"))
+    assert [job["job_url"] for job in jobs] == [success]
+    assert coverage == "partial"
+    assert metrics["discovered_urls"] == 2 and metrics["fetched_urls"] == 1 and metrics["failed_urls"] == 1
+    assert metrics["interaction_urls"] == [interactive]
+    assert error
+
+
+def test_production_discovery_recomputes_old_strong_decision_when_target_jd_changes(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "jd-change.db")
+    module.init()
+    url = "https://jobs.example/role/1"
+    async def search(*args, **kwargs):
+        return {"results": [{"title": "AI Engineer", "url": url}]}
+    async def fetch(urls, purpose):
+        if urls == ["https://board.example/jobs"]:
+            return {urls[0]: {"url": urls[0], "markdown": "Jobs", "links": [], "iframe_links": []}}
+        return {url: {"url": url, "title": "AI Engineer", "company": "Example", "markdown": "Build Python retrieval services."}}
+    calls = []
+    async def jev(profile, candidates):
+        calls.append(profile["desired_work"])
+        candidate_id = candidates[0]["candidate_id"]
+        choice = "strong" if len(calls) == 1 else "not_relevant"
+        score = {"score": 4 if choice == "strong" else 0, "confidence": .95, "legend": {str(i): str(i) for i in range(5)}, "probabilities": {str(i): float(i == (4 if choice == "strong" else 0)) for i in range(5)}}
+        answers = {f"{candidate_id}:choice": {"choice": choice, "confidence": .95}}
+        answers.update({f"{candidate_id}:score:{dimension}": score for dimension in module.JEV_SCORE_CRITERIA})
+        return {"model": "jev-test", "answers": answers}
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    monkeypatch.setattr(module, "jev_batch", jev)
+    monkeypatch.setattr(module, "deepseek_explanations", lambda *args: asyncio.sleep(0, result=({"explanations": []}, {})))
+    source = {"id": "jd-change", "name": "Example", "url": "https://board.example/jobs", "kind": "company"}
+    prefs = {"search_mode": "jd", "desired_jd": "Build retrieval services", "keywords": "AI Engineer", "location": "HCMC", "seniority": "Junior"}
+    first, *_ = asyncio.run(module.discover_search_fetch(source, prefs, "run-one"))
+    module.store(first, source["id"], module.search_profile(prefs))
+    assert first[0]["match_decision"] == "strong"
+    changed = {**prefs, "desired_jd": "Design mobile games"}
+    second, *_ = asyncio.run(module.discover_search_fetch(source, changed, "run-two"))
+    assert calls == [prefs["desired_jd"], changed["desired_jd"]]
+    assert second[0]["match_decision"] == "not_relevant"
+
+
+def test_deepseek_failure_retries_without_repeating_jev_decision(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "retry-explanation.db")
+    module.init()
+    url = "https://jobs.example/role/retry"
+    async def search(*args, **kwargs):
+        return {"results": [{"title": "AI Engineer", "url": url}]}
+    async def fetch(urls, purpose):
+        if urls == ["https://board.example/jobs"]:
+            return {urls[0]: {"url": urls[0], "markdown": "Jobs", "links": [], "iframe_links": []}}
+        return {url: {"url": url, "title": "AI Engineer", "company": "Example", "markdown": "Build Python retrieval services."}}
+    jev_calls, deepseek_calls = [], []
+    async def jev(profile, candidates):
+        jev_calls.append(1)
+        cid = candidates[0]["candidate_id"]
+        score = {"score": 4, "confidence": .95, "legend": {str(i): str(i) for i in range(5)}, "probabilities": {str(i): float(i == 4) for i in range(5)}}
+        answers = {f"{cid}:choice": {"choice": "strong", "confidence": .95}}
+        answers.update({f"{cid}:score:{dim}": score for dim in module.JEV_SCORE_CRITERIA})
+        return {"model": "jev-test", "answers": answers}
+    async def deepseek(profile, candidates):
+        deepseek_calls.append(1)
+        if len(deepseek_calls) == 1:
+            raise RuntimeError("mocked provider failure")
+        return {"explanations": []}, {}
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    monkeypatch.setattr(module, "jev_batch", jev)
+    monkeypatch.setattr(module, "deepseek_explanations", deepseek)
+    source = {"id": "retry", "name": "Example", "url": "https://board.example/jobs", "kind": "company"}
+    prefs = {"search_mode": "jd", "desired_jd": "Build retrieval services", "keywords": "AI Engineer", "location": "HCMC", "seniority": "Junior"}
+    first, *_ = asyncio.run(module.discover_search_fetch(source, prefs, "run-one"))
+    module.store(first, source["id"], module.search_profile(prefs))
+    assert first[0]["explanation_status"] == "fallback" and first[0]["explanation_cache_key"] is None
+    second, *_ = asyncio.run(module.discover_search_fetch(source, prefs, "run-two"))
+    assert len(jev_calls) == 1 and len(deepseek_calls) == 2
+    assert second[0]["match_decision"] == "strong" and second[0]["explanation_status"] == "fallback"
+
+
 def test_v2_migration_adds_columns_without_resetting_user_state(tmp_path, monkeypatch):
     database = tmp_path / "existing.db"
     with sqlite3.connect(database) as connection:
@@ -255,8 +423,9 @@ def test_v2_migration_adds_columns_without_resetting_user_state(tmp_path, monkey
             "posted_at_source", "posted_at_confidence", "posted_at_raw", "updated_at", "updated_at_source"
         }
         assert {row["name"] for row in connection.execute("PRAGMA table_info(jobs)")} >= {
-            "fit_score", "fit_score_confidence", "fit_scores", "match_cv_hash"
+            "fit_score", "fit_score_confidence", "fit_scores", "match_cv_hash", "explanation_cache_key"
         }
+        assert "interaction_urls" in {row["name"] for row in connection.execute("PRAGMA table_info(runs)")}
         assert connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='career_profile'").fetchone()
 
 
@@ -407,6 +576,21 @@ def test_structured_explanations_require_verifiable_cv_and_jd_evidence():
     assert normalized["role_responsibilities"][0]["responsibility"] == "Build Python and RAG services"
 
 
+def test_deepseek_narrative_is_preserved_only_with_validated_evidence_references():
+    candidate = {"decision": "strong", "description": "Build Python services for search products.", "cv_evidence": "Built Python APIs for internal search."}
+    payload = {"explanations": [{
+        "candidate_id": "a",
+        "matched_evidence": [{"cv_quote": "Built Python APIs for internal search.", "jd_quote": "Build Python services for search products."}],
+        "summary": {"text": "Your Python API work maps to the service-building requirement.", "evidence_refs": ["pair:0"]},
+        "career_relevance": {"text": "This supports the stated backend direction.", "evidence_refs": ["missing:ref"]},
+        "application_strategy": [{"text": "Describe the internal search API work honestly.", "evidence_refs": ["pair:0"]}],
+    }]}
+    result = module.validate_explanations(payload, {"a": candidate})["a"]
+    assert result["summary"] == "Your Python API work maps to the service-building requirement."
+    assert result["application_strategy"] == ["Describe the internal search API work honestly."]
+    assert result["career_relevance"] != "This supports the stated backend direction."
+
+
 def test_deepseek_prompt_requests_career_and_application_sections_and_sanitized_cv():
     bodies = []
 
@@ -467,11 +651,14 @@ def test_deepseek_failure_keeps_jev_decision_with_labelled_fallback(monkeypatch)
     assert metrics["jev_input_tokens"] == 30
 
 
-def test_cache_key_changes_with_jd_profile_or_prompt_version():
+def test_jev_cache_is_separate_from_deepseek_explanation_cache():
     base = module.match_cache_key("JD", {"desired_jd": "Build RAG"}, "jev-1.14.0", "deepseek-flash")
     assert base == module.match_cache_key("JD", {"desired_jd": "Build RAG"}, "jev-1.14.0", "deepseek-flash")
     assert base != module.match_cache_key("Changed JD", {"desired_jd": "Build RAG"}, "jev-1.14.0", "deepseek-flash")
-    assert base != module.match_cache_key("JD", {"desired_jd": "Build RAG"}, "jev-1.14.0", "deepseek-flash", prompt_version="changed")
+    assert base == module.match_cache_key("JD", {"desired_jd": "Build RAG"}, "jev-1.14.0", "deepseek-other", prompt_version="changed")
+    explanation = module.explanation_cache_key(base, "JD", {"desired_work": "Build RAG"}, "deepseek-flash")
+    assert explanation != module.explanation_cache_key(base, "JD", {"desired_work": "Build RAG"}, "deepseek-other")
+    assert explanation != module.explanation_cache_key(base, "JD", {"desired_work": "Build RAG"}, "deepseek-flash", prompt_version="changed")
 
 
 def test_blocked_source_is_excluded_from_default_sync_selection(monkeypatch):
@@ -716,7 +903,7 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(tmp_path, monkey
             assert job["fit_score"] == 100
             assert json.loads(job["fit_scores"])["overall_fit"] == 100
             assert job["explanation_status"] == "generated"
-            assert job["match_reason"] == "Jev's Choice: Strong. No CV was shared; explanation uses observed role evidence only."
+            assert job["match_reason"] == "Observed JD responsibilities include: Build Python and RAG services."
             details = json.loads(job["match_details"])
             assert details["evidence_quotes"] == ["Build Python and RAG services."]
             assert "invented experience is ignored" not in json.dumps(details)

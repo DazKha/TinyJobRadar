@@ -68,3 +68,10 @@ Unknown location, seniority, employment type, or JD content is not automatically
 The Jev Score primitive is part of System One. It returns a probability-weighted position on an ordered 2–10 level rubric, with level probabilities and confidence. See docs/PROVIDER_CONTRACTS_V2.md. Keep the five-level 0–4 rubric consistent across candidates. Normalize by ×25 for display only; do not present as probability or hiring chance.
 
 The overall Jev Score is normalized directly; Python does not average the sub-scores. Strong/Possible results with missing or low-confidence overall scores, or material Choice/Score disagreement, route to review without rewriting Jev's Choice value.
+
+## Cache and explanation validation hardening (2026-11-30)
+
+- Jev decision cache inputs are explicitly canonicalized; changing JD, role, location, seniority, search mode, CV content, Jev model/rubric/threshold/prompt invalidates the decision.
+- DeepSeek explanation cache is separate. DeepSeek model/prompt/validator changes regenerate explanation only. Failed, malformed, truncated, unsupported, or fallback explanations are not cached and retry on a later sync without repeating Jev.
+- DeepSeek natural language is retained only when it cites validated evidence identifiers. Python verifies the underlying exact CV/JD quotes. Invalid quotes and uncited text are removed. DeepSeek cannot alter Jev Choice.
+- Mixed detail fetches preserve successful public job results and return partial coverage; interactive URLs are reported and TinyAgent still requires explicit user confirmation.

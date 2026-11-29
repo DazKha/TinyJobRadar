@@ -46,3 +46,13 @@ The earlier “not implemented yet” note above is historical and superseded by
 - Added additive SQLite fields/migration and React controls for CV lifecycle, freshness filtering, fit diagnostics, and structured evidence.
 - No provider API calls or credits were used for this implementation turn. The user's local two-page CV passed a temporary local extraction smoke (6,491 extracted characters), then the temporary stored copy was deleted. Its text was not printed, placed in tests, or committed.
 - Final verification for this turn: `.venv/bin/python -m pytest -q` passed 60 tests with one existing Starlette/httpx deprecation warning; `npm run build --prefix frontend` passed TypeScript and Vite; `git diff --check` passed. Live validation and labelled decision-quality evaluation remain outstanding.
+
+## V2 production hardening — 2026-11-30
+
+- Fixed Jev cache identity using a deterministic canonical fingerprint for JD, desired work, role/location/seniority alternatives, search mode, consented CV content, model, rubric, confidence threshold, and Jev prompt version. DeepSeek explanations now use a separate model/prompt/validator/evidence fingerprint. Failed/fallback explanations are not cached; later syncs retry DeepSeek without rerunning Jev.
+- Normalized missing/blank company names to SQL NULL without discarding valid jobs. Added additive explanation-cache and interactive-URL migrations.
+- Preserved successful TinyFetch detail results when other URLs require interaction; records per-URL failures and partial coverage. Interactive fallback remains approval-gated.
+- Strengthened CV redaction for names beside titles, phone formats, and header portfolio URLs while preserving employment dates, GPA, and experience durations. CV remains local; only sanitized extracted text after consent reaches providers.
+- DeepSeek explanations retain cited natural-language fields only when references resolve to validated CV/JD evidence. Truncated output is rejected, and Jev Choice remains canonical. UI exposes all five score dimensions with confidence as diagnostic signals, not hiring probabilities.
+- Automated regression coverage added/updated for cache transitions, explanation retry, optional company, date provenance, PII, partial Fetch, and frontend contract.
+- Final verification: 68 tests passed with one existing Starlette/httpx deprecation warning; frontend TypeScript/Vite production build passed; `git diff --check` passed. These are mocked/local checks; no live-provider validation or credits were used.
