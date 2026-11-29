@@ -110,3 +110,8 @@ Report what changed, checks performed, and remaining limitations. Distinguish a 
 ## Hosting
 
 The current deployment target is a local Python process. ChatGPT Sites requires a compatible Worker backend and durable hosted storage such as D1. Uploading the static frontend alone does not deploy the API. Any Sites migration must preserve API behavior, persistence, and server-side secret handling. Do not claim hosting is complete without a successful deployment.
+
+
+## Approved V2 handoff
+
+For the approved V2 implementation, read `PLAN_V2.md`, `CODEX_HANDOFF.md`, and the V2 documents under `docs/` before editing. These documents supersede the historical V0.3 plan for V2 scope. Preserve the existing app and data; V2 adds TinySearch/TinyFetch acquisition, batched Jev decisions, batched DeepSeek explanations, and explicit TinyAgent fallback. Keep provider calls mocked in automated tests and live validation opt-in only.
