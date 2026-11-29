@@ -200,3 +200,134 @@ Do not add a candidate database or service. Persist the latest decision on the e
 ## 7. Definition of done
 
 A working V2 flow in Live mode and labelled Demo mode; safe additive migrations; Search/Fetch-first discovery; batched Jev decisions; batched DeepSeek explanations; opt-in TinyAgent fallback; correct run semantics; real usage telemetry; updated docs. Final handoff must distinguish mocked tests from live verification.
+
+
+
+## Amendment — CV-aware matching and job freshness (approved 2026-11-29)
+
+This amendment extends the approved V2 scope. If an earlier section conflicts with this amendment, this amendment takes precedence.
+
+### A. Job freshness and posting-date semantics — P0
+
+The current app has a posted_at field but also tracks first_seen / last_seen. These are different facts and must never be conflated.
+
+- posted_at means the source-reported original posting date, not the first time TinyJobRadar discovered the URL.
+- updated_at means a source-reported update/repost date only when the source explicitly provides it.
+- first_seen and last_seen remain crawler observations.
+- Never set a job's posting date from first_seen, last_seen, crawl time, TinySearch result time, HTTP Last-Modified, or the current date.
+- Prefer source-grounded date fields in this order: ATS/API field or Schema.org datePosted; explicit visible posting date; other source metadata. Record provenance and confidence.
+- Search snippets may be retained as low-confidence clues but must not independently make a job New.
+- If no reliable date is available, preserve posted_at=null and display Date unavailable / Newly discovered separately. Do not guess a date.
+- dateModified may populate updated_at only when it clearly describes the job posting, not a generic page/template timestamp.
+- Keep the original date evidence/raw value and date source so parsing can be audited.
+- Parse ISO dates and timezone offsets safely; do not shift date-only values into a different calendar day.
+
+Freshness labels:
+- New: verified source posting date within the last 7 days.
+- Posted recently: verified date within the active recency filter.
+- Recently updated: explicit source update date is recent; show original posted date separately.
+- Stale: verified source posting date is older than 30 days.
+- Newly discovered: first_seen is recent but posting date is unavailable. This is not a New badge.
+- Date unavailable: neither a reliable posted nor updated date exists.
+
+Search filter:
+- Add Posted within: 24 hours, 3 days, 7 days, 14 days, 30 days, Any time.
+- Default to 30 days and include unknown-date jobs in a separately labelled group/toggle by default so useful postings are not silently lost.
+- Any time includes stale postings.
+- Apply the filter using normalized source dates in the application, not an undocumented TinySearch freshness parameter.
+- Sort by verified posted_at descending; unknown dates sort after dated jobs. A recent first_seen must not outrank a verified recent posting date.
+- Show both posting date and first-discovered date in job details.
+- Existing is_new must be redefined/deprecated so it can never mean "inserted into SQLite recently". Preserve first_seen and existing user state.
+
+Additive fields (reuse posted_at):
+- posted_at_source (e.g. schema_date_posted, ats_api, visible_text, unknown);
+- posted_at_confidence (high, medium, low, unknown);
+- posted_at_raw (source date string);
+- updated_at and updated_at_source;
+- optionally date_checked_at if it materially helps stale/expired detection.
+
+Do not infer a job is still open from a recent update. Expiration/closed status is a separate source-grounded fact.
+
+### B. CV upload and career profile — P0
+
+Add a local-first CV profile feature:
+- PDF upload initially; one active CV profile is enough for V2.
+- Use local PDF text extraction (prefer the smallest maintained dependency, e.g. pypdf after checking current dependency constraints).
+- Do not upload the PDF binary to Jev or DeepSeek. Only send extracted, user-approved text.
+- Enforce file-size limits (initial target 10 MB), PDF signature/content validation, and safe random storage names.
+- Store the original PDF and extracted text only under a private local data directory, never under public static assets.
+- Add the private data directory to .gitignore. Do not commit the user's CV or extracted text.
+- Detect scanned/image-only PDFs or near-empty extraction and explain that OCR is not supported in the first version; do not silently score an empty CV.
+- Show extracted text/profile preview before first external use. Let the user edit the extracted text or relevant career evidence.
+- Redact contact PII (email, phone, street address, personal links) from the provider context. Keep work evidence such as company names, role titles, dates, skills, projects, publications, and education.
+- Explicitly disclose that the sanitized CV text will be sent to TypeSafe Jev for matching and to DeepSeek for explanations. Require user consent before first provider use.
+- Provide replace and delete controls. Deleting/replacing the active CV removes its local file, extracted text, and CV-dependent cached decisions/explanations. Do not delete saved/applied/read job state.
+- Keep career preferences (desired_jd, roles, location, seniority) separate from CV evidence. A CV is evidence of experience, not the user's complete career preference.
+- Do not add a separate LLM profile-extraction call. Jev can interpret the shared CV text directly in its state.
+- Add a profile fingerprint and CV content hash to decision cache keys. A changed CV invalidates CV-dependent decisions and explanations.
+- If no CV is active/consented, retain the existing preference-only matching path.
+
+The local file path supplied in the current user session may be used by a local coding agent for a manual extraction smoke test only if it can access that path. Never add that path or the PDF itself to the public repository, tests, screenshots, logs, or commits. The app must implement upload; it must not depend on a hardcoded machine path.
+
+### C. Jev CV-aware fit scoring — P0
+
+Use the Jev score primitive in addition to choice. The provider contract documents choice, score, and noul. Score uses an ordered 2–10 level rubric and returns a probability-weighted position, probabilities, and confidence.
+
+For each candidate in JD mode, add:
+- one choice question for strong, possible, not_relevant, insufficient_evidence;
+- overall_fit Score;
+- skill_evidence_fit Score;
+- responsibility_fit Score;
+- experience_fit Score;
+- career_alignment_fit Score.
+
+Use a consistent five-level ordered rubric for Score:
+0 = no demonstrated fit / materially unrelated;
+1 = limited overlap;
+2 = partial fit with material gaps;
+3 = strong fit with manageable gaps;
+4 = exceptional direct fit with strong evidence.
+
+Normalize the returned expected level to a 0–100 display score by mapping the 0–4 scale to 0–100 (multiply by 25 and round). Do not label this as a probability or hiring chance. Keep confidence separate.
+
+The overall score is Jev's holistic judgment, not a Python weighted average of sub-scores. Sub-scores are diagnostic evidence. The Choice label remains the canonical categorical decision; the score is used to sort and explain candidates within a band. If Choice and score are materially inconsistent or confidence is low, route to needs_review rather than silently rewriting the label.
+
+Jev state includes the sanitized, user-approved CV text once per request, the user's career preferences, and compact candidate/JD records. Each question must evaluate only its named candidate. Questions are parallel; do not make one question depend on another answer. Pack by actual request and per-question context limits; reduce candidates per batch if the CV/JD context is large. Cache on CV hash + profile hash + JD hash + model/rubric version.
+
+If the active CV is absent, use the existing preference-only Jev flow and label the result accordingly.
+
+### D. Better explanations — P0
+
+DeepSeek is an evidence-based career analyst, not a generic praise generator. For Strong/Possible candidates, its batch request receives the sanitized CV evidence, the relevant JD, and Jev's categorical/score outputs.
+
+Required explanation fields:
+- verdict: concise, specific recommendation;
+- why_it_fits: 2–4 evidence pairs, each containing a CV evidence excerpt, a JD requirement excerpt, and a short interpretation of the overlap;
+- score_breakdown: explain Jev's dimensions; do not invent or recalculate scores;
+- gaps_and_risks: separate not_demonstrated_in_cv, partial_evidence, explicit_requirement_gap, and unknown;
+- role_reality: summarize actual day-to-day responsibilities from the JD, not generic company/role assumptions;
+- career_relevance: explain fit with the user's stated direction, separately from qualification fit;
+- application_strategy: which existing experience/projects/research to emphasize, relevant CV keywords, and useful interview-preparation topics;
+- caveats: missing or ambiguous JD/CV evidence.
+
+Every CV/JD quote must be an exact source substring after conservative whitespace normalization. Python validates candidate IDs and quote grounding; unsupported quotes are dropped. DeepSeek cannot change Jev's decision, fit score, or confidence. It must not invent experience, skills, seniority, eligibility, salary, or role responsibilities.
+
+UI:
+- Job card shows match band + Fit score /100 + a genuinely candidate-specific one-sentence verdict.
+- Detail view expands evidence pairs, dimension breakdown, gaps, role reality, and application strategy.
+- Avoid generic paragraphs and unsubstantiated skill keyword lists.
+- If no CV is active, show a preference-based explanation, not a fake CV comparison.
+- If DeepSeek fails, preserve Jev output and show a clearly labelled fallback; never fabricate the missing analysis.
+
+### E. Updated acceptance criteria
+
+11. A May posting first discovered in November is never labelled New; it shows the source posting age and a separate first-discovered date.
+12. A recent first_seen value never substitutes for missing/old posted_at.
+13. Date filters work for 24h/3d/7d/14d/30d/Any time; unknown-date handling is explicit and tested.
+14. Search result snippets and HTTP Last-Modified cannot alone produce a verified New badge.
+15. PDF upload, validation, local extraction, preview/edit, consent, replace, and delete work; image-only PDF produces a useful unsupported-OCR message.
+16. The provider receives sanitized extracted CV text, never the PDF binary, original file path, email, phone, or address.
+17. Jev returns one Choice and the five Score answers per candidate; normalized scores and confidence are stored separately and validated.
+18. Choice remains the decision band; Score ranks candidates. Inconsistent/low-confidence outputs route to review.
+19. DeepSeek explanations include grounded CV↔JD evidence pairs, gaps, role reality, career relevance, and application strategy.
+20. Every displayed quote is validated against the original CV/JD text; deleting/replacing the CV invalidates dependent cache without deleting job interaction state.
