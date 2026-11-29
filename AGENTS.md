@@ -115,3 +115,9 @@ The current deployment target is a local Python process. ChatGPT Sites requires 
 ## Approved V2 handoff
 
 For the approved V2 implementation, read `PLAN_V2.md`, `CODEX_HANDOFF.md`, and the V2 documents under `docs/` before editing. These documents supersede the historical V0.3 plan for V2 scope. Preserve the existing app and data; V2 adds TinySearch/TinyFetch acquisition, batched Jev decisions, batched DeepSeek explanations, and explicit TinyAgent fallback. Keep provider calls mocked in automated tests and live validation opt-in only.
+
+
+
+## CV and freshness requirements
+
+For V2, read docs/CAREER_PROFILE_V2.md and the approved amendment in PLAN_V2.md. Keep source posting dates distinct from crawler first_seen/last_seen. Never label a job New based only on discovery time. CV uploads are private local data: never commit the PDF or extracted text, never expose it in API state/logs/frontend bundles, and require consent before sending sanitized text to Jev/DeepSeek.
