@@ -111,3 +111,59 @@ Record date, model versions, usage tokens, latency, source URLs, and whether eac
 ## 8. V2 success criteria
 
 Bosch fixture passes without TinyAgent; VNG fixture blocks without automatic Agent/retry; zero-result semantics are correct; Jev quality is measured on labelled examples; DeepSeek explanations pass evidence checks; unchanged inputs reuse cache; provider usage/cost estimates contain no fabricated values.
+
+
+
+## 9. Job freshness evaluation
+
+Create date fixtures for:
+- source date in May, first_seen in November;
+- source date within 24 hours;
+- source date exactly on 7/14/30-day boundaries;
+- updated_at recent but original posted_at old;
+- unknown date with recent first_seen;
+- conflicting or malformed date evidence;
+- date-only values and timezone-offset timestamps.
+
+Expected:
+- a May posting discovered in November is stale, never New;
+- first_seen only drives Newly discovered, never New;
+- only reliable source dates participate in the posted-within filter;
+- updated_at does not overwrite posted_at;
+- unknown dates remain explicit and are included separately by default;
+- HTTP Last-Modified and Search result timestamps are not treated as posting dates.
+
+## 10. CV-aware Jev and explanation evaluation
+
+Prepare at least 20 labelled CV/JD pairs covering:
+- direct skill and responsibility match;
+- adjacent/transferable experience (e.g. AI Engineer CV against SWE/Backend/Data roles);
+- skill listed without project/work evidence;
+- academic/research evidence vs commercial experience;
+- seniority mismatch;
+- missing/partial JD and CV evidence;
+- a role aligned to stated career direction but not current CV;
+- a strong CV but poor career-direction fit.
+
+For Jev report:
+- Choice confusion matrix and macro F1;
+- precision/recall for Strong + Possible;
+- per-dimension Score error against human rubric (MAE and rank correlation);
+- consistency between Choice and overall Score;
+- confidence and needs_review rate;
+- tokens, latency, and cost.
+
+For DeepSeek manually validate:
+- every CV↔JD evidence pair is grounded in both sources;
+- no invented experience or skills;
+- gaps distinguish not demonstrated from explicit missing requirements;
+- role_reality is grounded in JD duties;
+- application_strategy points to actual CV sections/projects;
+- recommendation is consistent with Jev band/score.
+
+CV privacy tests:
+- PDF binary and local path never leave server;
+- contact PII is redacted from provider payloads;
+- no CV text in logs, API state, frontend bundles, or Git;
+- no provider call before explicit consent;
+- delete/replace removes local file and invalidates CV-dependent cache.
