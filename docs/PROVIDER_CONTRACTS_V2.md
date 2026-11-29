@@ -238,3 +238,27 @@ Never print values, expose them through /api/state, put them in frontend assets,
 - 5xx: bounded retry only when the request is known to have failed.
 - Timeout/connection loss after a billable request: outcome may be unknown; do not automatically replay. Record uncertain status and allow explicit retry.
 - Never log Authorization headers or request bodies containing keys.
+
+
+
+## 8. Jev Score primitive
+
+System One supports three relevant typed question primitives: Choice, Score, and Noul. Score is appropriate for an ordered fit rubric; it is not a free-form text explanation.
+
+A Score question uses an ordered array of 2–10 level descriptions, lowest first. The answer includes a probability-weighted score, a legend, per-level probabilities, and confidence. Multiple question types can share the same state in one request.
+
+V2 uses five ordered levels:
+0. No demonstrated fit / materially unrelated.
+1. Limited overlap.
+2. Partial fit with material gaps.
+3. Strong fit with manageable gaps.
+4. Exceptional direct fit with strong evidence.
+
+For each candidate send one Choice question plus five Score questions: overall fit, skill evidence, responsibility alignment, experience fit, and career alignment. The app maps the returned 0–4 expected level to a 0–100 display score by multiplying by 25. Preserve the raw Jev score, probabilities, confidence, and normalized display value. Do not treat the score as a hiring probability.
+
+Choice remains the canonical decision band. Score is a ranking/diagnostic signal. If the two materially disagree or confidence is low, mark needs_review.
+
+Official / corroborating references:
+- https://typesafe-jev.ai/jev-api/
+- https://github.com/jev-ai/system-one-jev
+- https://docs.typesafe.ai/api/system-one
