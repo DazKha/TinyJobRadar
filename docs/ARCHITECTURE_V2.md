@@ -128,3 +128,62 @@ Keep status separate from counts. completed + matched_jobs=0 is valid. partial +
 ## 7. Keep it intentionally small
 
 One sync function, existing SQLite, three TinyFish products, one Jev batch call, one optional DeepSeek explanation call. No LangGraph, vector DB, embeddings, multi-agent orchestration, generic workflow engine, or separate source-health service.
+
+
+
+## Amendment — freshness and CV-aware matching
+
+### Job date model
+
+The existing jobs table already has posted_at, first_seen, and last_seen. Preserve their separate meanings:
+- posted_at = source-reported posting date;
+- updated_at = source-reported job update/repost date;
+- first_seen / last_seen = crawler observations only.
+
+Add date provenance fields (posted_at_source, posted_at_confidence, posted_at_raw, updated_at_source). Prefer ATS/API and Schema.org datePosted, then explicit visible page text. Do not use crawler timestamps, HTTP Last-Modified, search result timestamps, or current time as posting dates. Unknown stays null.
+
+Freshness labels are derived:
+- New only when a reliable source date is within 7 days;
+- Newly discovered only when first_seen is recent but posted_at is unknown;
+- Stale when a reliable posting date is older than 30 days;
+- Recently updated only from explicit job-specific source metadata.
+Never equate Newly discovered with New.
+
+Add a Posted within filter (24h, 3d, 7d, 14d, 30d, Any time). Default 30 days; include unknown-date jobs separately by default. Apply the filter after normalization in the app; do not assume TinySearch has an undocumented freshness parameter.
+
+### CV upload flow
+
+1. User uploads a PDF to a local-only FastAPI endpoint.
+2. Validate PDF signature, content type, and a 10 MB initial size cap.
+3. Extract selectable text locally with a lightweight PDF parser; scanned/image-only PDFs are unsupported in this release and must show a clear message.
+4. Store the PDF and extracted text in a private ignored data directory using a random storage name. Never place the file in static assets.
+5. Redact contact PII from provider context and show a preview/edit step.
+6. Require explicit consent before sending sanitized text to Jev and DeepSeek.
+7. Keep career preferences separate from CV evidence.
+8. Replace/delete removes local CV material and invalidates CV-dependent cache only; preserve job interaction state.
+
+The PDF binary and machine path are never sent to providers. Only user-approved, sanitized extracted text is sent. No extra LLM call is needed to summarize the CV: the CV text is included once in the shared Jev state for each batch.
+
+### Jev decision and score questions
+
+For every candidate in JD mode, submit parallel Jev questions:
+- one Choice for Strong / Possible / Not Relevant / Insufficient Evidence;
+- five Score questions: overall fit, skill evidence, responsibility alignment, experience fit, career alignment.
+
+Each Score uses the same five ordered levels (0–4). Normalize the expected level to a display score from 0–100 by multiplying by 25. Keep confidence separate. The overall score is Jev's holistic judgment; never calculate it as a Python weighted average. Choice remains the categorical decision and Score ranks candidates within the decision band. Route low-confidence or materially inconsistent outputs to needs_review.
+
+CV text, preferences, and candidate records are shared in state. Each question explicitly evaluates only its named candidate. Pack by context budget and reduce batch size when the CV/JDs are large.
+
+### Explanation
+
+DeepSeek receives the sanitized CV text, shortlisted JDs, and Jev outputs. Return candidate-specific, structured evidence:
+- verdict;
+- 2–4 CV evidence ↔ JD requirement pairs;
+- score dimension interpretation;
+- gaps with evidence status (not demonstrated, partial, explicit gap, unknown);
+- actual role responsibilities extracted from JD;
+- career relevance;
+- concrete CV/application strategy;
+- caveats.
+
+Validate all quotes against source text. DeepSeek may explain but cannot alter Jev decisions/scores. Never infer a missing CV skill is definitely absent or invent experience. Display a concise verdict on cards and detailed evidence in the job view.
