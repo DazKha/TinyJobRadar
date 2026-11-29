@@ -52,3 +52,17 @@ The current code is the source of truth for V1 behavior. The V2 docs define the 
 - TinyAgent: fallback only, explicit approval, narrow listing-link task.
 - No LangGraph, vector database, embeddings, or multi-agent design.
 - Keep local-first app and SQLite.
+
+
+
+## New approved requirements — freshness, CV, and explanation quality
+
+The user approved three additions after the original handoff. Read the amendment at the end of PLAN_V2.md and docs/CAREER_PROFILE_V2.md. These requirements supersede any earlier conflicting V2 text.
+
+1. Fix freshness semantics. A job posted in May and first discovered in November must not show New. Keep source posted date separate from first_seen/last_seen. Add the 24h/3d/7d/14d/30d/Any time filter, default 30 days, with unknown dates shown separately.
+2. Add one-active-CV PDF upload, local text extraction, preview/edit, PII redaction, explicit consent, replace/delete, and ignored private storage. Do not hardcode a local machine path or commit the CV. The local file path supplied by the user may be used only for a local smoke test if available.
+3. Use Jev Choice plus five Score questions per candidate in JD mode. Keep Choice as the decision band; Score is a 0–100 normalized fit signal, not a hiring probability.
+4. Improve DeepSeek output into structured CV↔JD evidence pairs, score interpretation, gaps/risks, role reality, career relevance, and concrete application strategy. Validate every quote against its source.
+5. Keep preferences separate from CV evidence. If no CV is active/consented, retain preference-only matching.
+
+Implement these as part of the same V2 plan; do not create a separate framework or rewrite the app. Update tests, schema, frontend types, and docs. Never make provider calls before explicit consent to send sanitized CV text.

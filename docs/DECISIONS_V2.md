@@ -45,3 +45,24 @@ The current project discussion uses USD 0.016/step as a configurable estimate. O
 ## Missing information
 
 Unknown location, seniority, employment type, or JD content is not automatically a mismatch. Use insufficient_evidence or needs_review when evidence is inadequate.
+
+
+
+## Additional approved decisions — 2026-11-29
+
+| Area | Decision | Rationale |
+|---|---|---|
+| Posting date | Keep source posted_at separate from first_seen/last_seen | A May job discovered in November must not appear New. |
+| Freshness | New means a reliable source date within 7 days | Discovery time is not posting time. |
+| Default date filter | Last 30 days, include unknown dates separately | Prioritize recent jobs without silently losing undated candidates. |
+| Date source | ATS/API or Schema.org datePosted first; visible date next | Do not infer dates from crawler time, search snippet timestamp, or HTTP Last-Modified. |
+| CV upload | One active local PDF profile initially | Enough to personalize matching without multi-profile complexity. |
+| CV parsing | Extract PDF text locally; no OCR in P0 | Keep implementation small and avoid sending PDF binary. |
+| CV privacy | Preview, PII redaction, explicit provider consent | CV contains personal information; minimize what leaves local app. |
+| Jev scoring | One Choice + five Score questions per candidate | Categorical eligibility plus diagnostic and holistic fit scores. |
+| Score semantics | Five ordered levels 0–4 normalized to /100 | Score is an ordinal expected level, not a hiring probability. |
+| Canonical decision | Jev Choice | Score helps ranking/explanation but does not silently override the band. |
+| Explanation | DeepSeek structured evidence-based career analysis | Replace generic skill overlap with CV↔JD evidence, gaps, role reality, and application strategy. |
+| Cache | Include CV hash and consent/profile version | CV changes invalidate CV-dependent decisions. |
+
+The Jev Score primitive is part of System One. It returns a probability-weighted position on an ordered 2–10 level rubric, with level probabilities and confidence. See docs/PROVIDER_CONTRACTS_V2.md. Keep the five-level 0–4 rubric consistent across candidates. Normalize by ×25 for display only; do not present as probability or hiring chance.

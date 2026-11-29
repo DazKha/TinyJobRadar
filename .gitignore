@@ -8,3 +8,6 @@ results/
 frontend/node_modules/
 frontend/dist/
 *.pyc
+
+# Private user CVs and extracted career-profile data
+data/
