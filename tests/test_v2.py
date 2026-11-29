@@ -1,11 +1,222 @@
 import asyncio
 import json
 import sqlite3
+import stat
 
 import httpx
 import pytest
+from io import BytesIO
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 import app as module
+
+
+def _text_pdf(text):
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=612, height=792)
+    font = writer._add_object(DictionaryObject({NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"), NameObject("/BaseFont"): NameObject("/Helvetica")}))
+    page[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})})
+    content = ("BT /F1 11 Tf 40 740 Td " + " ".join(f"({line}) Tj 0 -16 Td" for line in text.splitlines()) + " ET").encode()
+    stream = DecodedStreamObject()
+    stream.set_data(content)
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+def test_private_cv_upload_extracts_redacts_and_requires_explicit_consent(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setattr(module, "CV_STORAGE", tmp_path / "private-cv")
+    monkeypatch.setattr(module, "DB", tmp_path / "cv.db")
+    module.init()
+    source = "Minh Kha Le\nEmail: minh.kha@example.test\nPhone: +84 912 345 678\nLinkedIn: https://linkedin.com/in/minhkha\nWebsite: https://minhkha.dev\nAI Engineer with 3 years building Python and RAG applications.\nBuilt a retrieval system serving internal teams."
+    with TestClient(module.app) as client:
+        uploaded = client.post("/api/cv", files={"file": ("resume.pdf", _text_pdf(source), "application/pdf")})
+        assert uploaded.status_code == 200, uploaded.text
+        body = uploaded.json()
+        assert "minh.kha@example.test" in body["text"]
+        assert "minh.kha@example.test" not in body["sanitized_preview"]
+        assert "+84 912 345 678" not in body["sanitized_preview"]
+        assert "Minh Kha Le" not in body["sanitized_preview"]
+        assert "[name redacted]" in body["sanitized_preview"]
+        assert "linkedin.com" not in body["sanitized_preview"] and "minhkha.dev" not in body["sanitized_preview"]
+        assert body["consented"] is False
+        assert "path" not in body and "filename" not in body
+        private_files = list((tmp_path / "private-cv").glob("*.pdf"))
+        assert private_files and stat.S_IMODE(private_files[0].stat().st_mode) == 0o600
+        assert stat.S_IMODE((tmp_path / "private-cv").stat().st_mode) == 0o700
+        assert module._profile_for_jev({"desired_jd": "Build AI"})["cv_evidence"] == ""
+        assert client.get("/api/state").json().get("cv") is None
+        consent = client.post("/api/cv/consent", json={"consented": True})
+        assert consent.status_code == 200 and consent.json()["consented"] is True
+        jev_profile = module._profile_for_jev({"desired_jd": "Build AI", "keywords": "AI Engineer", "location": "HCMC", "seniority": "Junior"})
+        assert "Minh Kha Le" not in jev_profile["cv_evidence"]
+        assert "minh.kha@example.test" not in jev_profile["cv_evidence"]
+        assert "[phone redacted]" in jev_profile["cv_evidence"]
+        assert jev_profile["career_preferences"]["roles"] == ["AI Engineer"]
+        state_json = client.get("/api/state").text
+        assert "minh.kha@example.test" not in state_json and "Python and RAG applications" not in state_json
+        assert "private-cv" not in state_json and "pdf_name" not in state_json
+        fetched = client.get("/api/cv").json()
+        assert fetched["text"] == body["text"]
+        edited = client.put("/api/cv", json={"text": "Edited CV text with Python and RAG experience."})
+        assert edited.status_code == 200 and edited.json()["consented"] is False
+
+
+def test_mock_jev_receives_only_sanitized_consented_cv_text(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setattr(module, "CV_STORAGE", tmp_path / "private-cv-provider")
+    monkeypatch.setattr(module, "DB", tmp_path / "cv-provider.db")
+    module.init()
+    source = "Minh Kha Le\nminh.kha@example.test\n+84 912 345 678\nAddress: 1 Nguyen Trai Street\nhttps://github.com/minhkha\nBuilt a retrieval system with Python and embeddings."
+    captured = []
+    async def handler(request):
+        captured.append(json.loads(request.content))
+        return httpx.Response(200, json={"answers": {}})
+    monkeypatch.setattr(module, "JEV_KEY", "mock-jev")
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
+    with TestClient(module.app) as client:
+        client.post("/api/cv", files={"file": ("private.pdf", _text_pdf(source), "application/pdf")})
+        client.post("/api/cv/consent", json={"consented": True})
+        profile = module._profile_for_jev({"desired_jd": "Build retrieval services", "keywords": "AI Engineer", "location": "HCMC", "seniority": "Junior"})
+        asyncio.run(module.jev_batch(profile, [{"candidate_id": "c1", "description": "Build retrieval services."}]))
+    sent = captured[0]
+    shared = json.dumps(sent["state"], ensure_ascii=False)
+    assert "Built a retrieval system with Python and embeddings." in shared
+    for private_value in ("Minh Kha Le", "minh.kha@example.test", "+84 912 345 678", "Nguyen Trai Street", "github.com", str(tmp_path), "private.pdf"):
+        assert private_value not in shared
+    assert "pdf" not in shared.casefold()
+
+
+def test_cv_upload_rejects_non_pdf_and_image_only_pdf(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setattr(module, "CV_STORAGE", tmp_path / "private-cv-reject")
+    monkeypatch.setattr(module, "DB", tmp_path / "cv-reject.db")
+    module.init()
+    with TestClient(module.app) as client:
+        wrong_type = client.post("/api/cv", files={"file": ("resume.txt", b"not a pdf", "text/plain")})
+        assert wrong_type.status_code == 415
+        valid_pdf_wrong_mime = client.post("/api/cv", files={"file": ("../../resume.pdf", _text_pdf("A Python engineer with more than five years of practical experience building production retrieval applications for teams."), "text/plain")})
+        assert valid_pdf_wrong_mime.status_code == 200
+        stored = list((tmp_path / "private-cv-reject").iterdir())
+        assert len(stored) == 2 and all(path.name not in {"resume.pdf", ".."} for path in stored)
+        image_only = client.post("/api/cv", files={"file": ("scan.pdf", _text_pdf(""), "application/pdf")})
+        assert image_only.status_code == 422
+        oversized = client.post("/api/cv", files={"file": ("large.pdf", b"%PDF-" + b"x" * (module.CV_MAX_BYTES + 1), "application/pdf")})
+        assert oversized.status_code == 413
+
+
+def test_cv_replace_removes_old_files_resets_consent_and_invalidates_cached_fit(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setattr(module, "CV_STORAGE", tmp_path / "private-cv-replace")
+    monkeypatch.setattr(module, "DB", tmp_path / "cv-replace.db")
+    module.init()
+    job_url = "https://example.com/cv-match"
+    module.store([{"title": "AI Engineer", "company": "Example", "job_url": job_url}], "demo1")
+    module.job_state(module.JobState(url=job_url, saved=True, applied=False, is_new=False))
+    with TestClient(module.app) as client:
+        first = client.post("/api/cv", files={"file": ("first.pdf", _text_pdf("Python engineer with a long record building AI retrieval and production search systems for internal users."), "application/pdf")})
+        assert first.status_code == 200
+        client.post("/api/cv/consent", json={"consented": True})
+        old_files = set((tmp_path / "private-cv-replace").iterdir())
+        with module.db() as connection:
+            connection.execute("UPDATE jobs SET match_decision='strong',match_cv_hash='cv-1',fit_score=90 WHERE url=?", (job_url,))
+        second = client.post("/api/cv", files={"file": ("second.pdf", _text_pdf("Python developer with extensive experience delivering data platforms and reliable backend APIs."), "application/pdf")})
+        assert second.status_code == 200 and second.json()["consented"] is False
+        assert not old_files.intersection((tmp_path / "private-cv-replace").iterdir())
+        job = module.rows("SELECT * FROM jobs WHERE url=?", (job_url,))[0]
+        assert (job["saved"], job["applied"], job["is_new"]) == (1, 0, 0)
+        assert job["match_decision"] is None and job["fit_score"] is None
+
+
+def test_cv_delete_removes_private_files_and_preserves_job_interaction_state(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setattr(module, "CV_STORAGE", tmp_path / "private-cv-delete")
+    monkeypatch.setattr(module, "DB", tmp_path / "cv-delete.db")
+    module.init()
+    job_url = "https://example.com/saved-job"
+    module.store([{"title": "AI Engineer", "company": "Example", "job_url": job_url}], "demo1")
+    module.job_state(module.JobState(url=job_url, saved=True, applied=True, is_new=False))
+    with module.db() as connection:
+        connection.execute("UPDATE jobs SET match_decision='strong',match_reason='old CV match',match_cv_hash='old-hash',match_cache_key='old-key' WHERE url=?", (job_url,))
+    with TestClient(module.app) as client:
+        client.post("/api/cv", files={"file": ("resume.pdf", _text_pdf("An engineer with Python and RAG project experience."), "application/pdf")})
+        deleted = client.delete("/api/cv")
+        assert deleted.status_code == 200
+        assert not list((tmp_path / "private-cv-delete").glob("*"))
+        job = module.rows("SELECT * FROM jobs WHERE url=?", (job_url,))[0]
+        assert (job["saved"], job["applied"], job["is_new"]) == (1, 1, 0)
+        assert job["match_decision"] is None and job["match_cv_hash"] is None
+        assert client.get("/api/cv").json()["active"] is False
+
+
+def test_jev_contract_sends_one_choice_and_five_scores_per_candidate(monkeypatch):
+    from pypdf.generic import DecodedStreamObject
+
+    payloads = []
+
+    async def handler(request):
+        payloads.append(json.loads(request.content))
+        return httpx.Response(200, json={"answers": {}})
+
+    monkeypatch.setattr(module, "JEV_KEY", "mock-key")
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
+    response = asyncio.run(module.jev_batch({"desired_work": "Build AI systems", "cv_evidence": "Python delivery"}, [{"candidate_id": "candidate-a", "description": "Build Python systems"}]))
+    questions = payloads[0]["questions"]
+    assert response == {"answers": {}}
+    assert len(questions) == 6
+    assert sum(question["type"] == "choice" for question in questions.values()) == 1
+    assert sum(question["type"] == "score" for question in questions.values()) == 5
+    assert all(isinstance(question["criteria"], list) and len(question["criteria"]) == 5 for question in questions.values() if question["type"] == "score")
+    assert "candidate-a:choice" in questions
+    assert "candidate-a:score:responsibility_fit" in questions
+    assert "cv_evidence" in payloads[0]["state"]["profile"]
+
+
+def test_jev_score_responses_are_normalized_for_diagnostics_not_decision():
+    score = lambda value, confidence=0.8: {"score": value, "confidence": confidence, "legend": {str(i): str(i) for i in range(5)}, "probabilities": {str(i): float(i == value) for i in range(5)}}
+    result = module.parse_jev_answers({"answers": {
+        "a:choice": {"choice": "possible", "confidence": 0.88, "probabilities": {"possible": 0.88}},
+        "a:score:overall_fit": score(3.2, 0.9),
+        "a:score:skill_evidence_fit": score(3, 0.8),
+        "a:score:responsibility_fit": score(2, 0.7),
+        "a:score:experience_fit": score(3, 0.7),
+        "a:score:career_alignment_fit": score(4, 0.9),
+    }}, ["a"])["a"]
+    assert result["decision"] == "possible"
+    assert result["fit_score"] == pytest.approx(80)
+    assert result["score_dimensions"]["career_alignment_fit"] == pytest.approx(100)
+    assert result["score_confidence"] == pytest.approx(0.9)
+    invalid = module.parse_jev_answers({"answers": {"b:choice": {"choice": "strong", "confidence": 0.95}, "b:score:overall_fit": {"score": 99, "confidence": 1}}}, ["b"])["b"]
+    assert invalid["decision"] == "needs_review"
+    assert invalid["fit_score"] is None
+
+
+def test_jev_choice_score_conflict_routes_to_review_without_rewriting_choice():
+    answers = {"candidate:choice": {"choice": "strong", "confidence": 0.96}}
+    for dimension in module.JEV_SCORE_CRITERIA:
+        value = 1 if dimension == "overall_fit" else 4
+        answers[f"candidate:score:{dimension}"] = {"score": value, "confidence": 0.9, "legend": {str(i): str(i) for i in range(5)}, "probabilities": {str(i): float(i == value) for i in range(5)}}
+    result = module.parse_jev_answers({"answers": answers}, ["candidate"])["candidate"]
+    assert result["choice"] == "strong"
+    assert result["decision"] == "needs_review"
+    assert result["fit_score"] == 25
+
+
+def test_cv_fingerprint_changes_decision_cache_key():
+    base = {"desired_jd": "Build AI", "keywords": "AI Engineer", "location": "HCMC", "seniority": "Junior"}
+    first = module._profile_for_jev(base)
+    second = {**first, "cv_evidence": "Built Python APIs.", "cv_fingerprint": "changed"}
+    assert module.match_cache_key("Build services", first, "jev", "deepseek") != module.match_cache_key("Build services", second, "jev", "deepseek")
 
 
 def test_v2_migration_adds_columns_without_resetting_user_state(tmp_path, monkeypatch):
@@ -40,6 +251,13 @@ def test_v2_migration_adds_columns_without_resetting_user_state(tmp_path, monkey
         assert {row["name"] for row in connection.execute("PRAGMA table_info(sources)")} >= {
             "blocked", "blocked_reason", "blocked_at"
         }
+        assert {row["name"] for row in connection.execute("PRAGMA table_info(jobs)")} >= {
+            "posted_at_source", "posted_at_confidence", "posted_at_raw", "updated_at", "updated_at_source"
+        }
+        assert {row["name"] for row in connection.execute("PRAGMA table_info(jobs)")} >= {
+            "fit_score", "fit_score_confidence", "fit_scores", "match_cv_hash"
+        }
+        assert connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='career_profile'").fetchone()
 
 
 def test_resync_clears_stale_match_band_but_preserves_user_flags():
@@ -115,6 +333,10 @@ def test_jev_batches_respect_candidate_and_context_budgets():
     batches = module.pack_jev_batches(profile, candidates)
     assert [len(batch) for batch in batches] == [6, 6, 1]
     assert all(module.estimate_tokens({"profile": profile, "candidates": batch}) < module.JEV_REQUEST_TOKEN_BUDGET for batch in batches)
+    for batch in batches:
+        compact = [{key: c.get(key) for key in ("candidate_id", "title", "company", "location", "employment_type", "description")} for c in batch]
+        for candidate in batch:
+            assert module.estimate_tokens({"state": {"profile": profile, "candidates": compact}, "questions": module._jev_questions([candidate])}) <= module.JEV_QUESTION_TOKEN_BUDGET
 
 
 def test_vietnamese_city_aliases_and_remote_vietnam_eligibility():
@@ -133,7 +355,7 @@ def test_jev_missing_invalid_or_low_confidence_answers_need_review():
         }},
         ["a", "b", "c", "d"],
     )
-    assert parsed["a"]["decision"] == "strong"
+    assert parsed["a"]["decision"] == "needs_review"
     assert parsed["b"]["decision"] == "needs_review"
     assert parsed["c"]["decision"] == "needs_review"
     assert parsed["d"]["decision"] == "needs_review"
@@ -164,6 +386,49 @@ def test_deepseek_explanation_without_a_grounded_quote_is_rejected():
     assert "a" not in module.validate_explanations(payload, candidates)
 
 
+def test_structured_explanations_require_verifiable_cv_and_jd_evidence():
+    candidates = {"a": {"decision": "strong", "description": "Build Python and RAG services for internal users.", "cv_evidence": "Built a retrieval system using Python and embeddings."}}
+    payload = {"explanations": [{
+        "candidate_id": "a", "summary": "CV evidence maps to the role.",
+        "matched_evidence": [
+            {"cv_quote": "Built a retrieval system using Python and embeddings.", "jd_quote": "Build Python and RAG services for internal users.", "skill": "Python", "responsibility": "Build retrieval services"},
+            {"cv_quote": "Led a 20-person engineering team.", "jd_quote": "Build Python and RAG services for internal users.", "skill": "Leadership", "responsibility": "Manage the engineering team"},
+        ],
+        "gaps": [{"area": "Cloud deployment", "detail": "The CV does not mention cloud deployment.", "jd_quote": "Build Python and RAG services for internal users."}],
+        "score_interpretation": "Jev's Choice is Strong; normalized fit score is 80/100.",
+        "role_responsibilities": [{"responsibility": "Build Python and RAG services", "jd_quote": "Build Python and RAG services for internal users."}],
+        "career_relevance": "Relevant to the stated AI engineering direction.",
+        "application_strategy": ["Highlight the retrieval system project."],
+    }]}
+    normalized = module.validate_explanations(payload, candidates)["a"]
+    assert len(normalized["matched_evidence"]) == 1
+    assert normalized["matched_evidence"][0]["cv_quote"] == candidates["a"]["cv_evidence"]
+    assert normalized["gaps"][0]["jd_quote"] == candidates["a"]["description"]
+    assert normalized["role_responsibilities"][0]["responsibility"] == "Build Python and RAG services"
+
+
+def test_deepseek_prompt_requests_career_and_application_sections_and_sanitized_cv():
+    bodies = []
+
+    async def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{\"explanations\": []}"}}], "usage": {}})
+
+    real_client = httpx.AsyncClient
+    monkeypatch = pytest.MonkeyPatch()
+    monkeypatch.setattr(module, "DEEPSEEK_KEY", "mock-key")
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
+    try:
+        asyncio.run(module.deepseek_explanations({"cv_evidence": "Built Python APIs.", "desired_work": "AI systems"}, {"a": {"decision": "possible", "description": "Build AI systems", "cv_evidence": "Built Python APIs."}}))
+    finally:
+        monkeypatch.undo()
+    content = bodies[0]["messages"][1]["content"]
+    assert "Built Python APIs." in content
+    system = bodies[0]["messages"][0]["content"]
+    for expected in ("matched_evidence", "gaps", "score_interpretation", "role_responsibilities", "career_relevance", "application_strategy", "cv_quote", "jd_quote"):
+        assert expected in system
+
+
 def test_deepseek_prompt_requires_exact_candidate_ids_and_quote_shape(monkeypatch):
     bodies = []
 
@@ -176,14 +441,17 @@ def test_deepseek_prompt_requires_exact_candidate_ids_and_quote_shape(monkeypatc
     monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
     asyncio.run(module.deepseek_explanations({"desired_work": "Build AI systems"}, {"candidate-1": {"decision": "strong", "title": "AI Engineer", "description": "Build Python services."}}))
     system = bodies[0]["messages"][0]["content"]
-    for expected in ("copy candidate_id exactly", "character-for-character", "matched_skills", "matched_responsibilities", "evidence_quotes"):
+    for expected in ("copy candidate_id exactly", "character-for-character", "matched_evidence", "cv_quote", "jd_quote"):
         assert expected.casefold() in system.casefold()
 
 
 def test_deepseek_failure_keeps_jev_decision_with_labelled_fallback(monkeypatch):
     async def jev(profile, candidates):
         candidate_id = candidates[0]["candidate_id"]
-        return {"model": "jev-1.14.0", "answers": {candidate_id: {"choice": "strong", "confidence": 0.9}}, "usage": {"input_tokens": 30, "output_tokens": 5}}
+        score = {"score": 3, "confidence": 0.9, "legend": {str(i): str(i) for i in range(5)}, "probabilities": {str(i): float(i == 3) for i in range(5)}}
+        answers = {f"{candidate_id}:choice": {"choice": "strong", "confidence": 0.9}}
+        answers.update({f"{candidate_id}:score:{dimension}": score for dimension in module.JEV_SCORE_CRITERIA})
+        return {"model": "jev-1.14.0", "answers": answers, "usage": {"input_tokens": 30, "output_tokens": 5}}
 
     async def deepseek(profile, candidates):
         raise RuntimeError("mocked DeepSeek outage")
@@ -269,7 +537,106 @@ def test_demo_provider_labels_simulated_stage_counts_without_provider_requests()
     assert metrics["discovered_urls"] == metrics["fetched_urls"] == len(items)
 
 
-def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(monkeypatch):
+def test_source_date_parser_preserves_date_only_and_normalizes_offsets():
+    assert module.parse_source_date("2026-05-01") == "2026-05-01"
+    assert module.parse_source_date("2026-05-01T01:30:00+07:00") == "2026-04-30T18:30:00+00:00"
+    assert module.parse_source_date("not a date") is None
+
+
+def test_normalize_fetch_uses_schema_job_dates_before_visible_text():
+    record = {
+        "url": "https://jobs.example/role",
+        "title": "AI Engineer",
+        "markdown": "Posted: May 4, 2026\nBuild AI services.",
+        "html": '<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-05-03","dateModified":"2026-05-10"}</script>',
+    }
+    job = module.normalize_fetch(record, record["url"], {"name": "Example", "kind": "company"})
+    assert job["posted_at"] == "2026-05-03"
+    assert job["posted_at_source"] == "schema_date_posted"
+    assert job["posted_at_confidence"] == "high"
+    assert job["posted_at_raw"] == "2026-05-03"
+    assert job["updated_at"] == "2026-05-10"
+    assert job["updated_at_source"] == "schema_date_modified"
+
+
+def test_normalize_fetch_extracts_explicit_visible_posting_date():
+    record = {"url": "https://jobs.example/role", "title": "AI Engineer", "markdown": "Date posted: May 4, 2026\nBuild AI services."}
+    job = module.normalize_fetch(record, record["url"], {"name": "Example", "kind": "company"})
+    assert job["posted_at"] == "2026-05-04"
+    assert job["posted_at_source"] == "visible_text"
+    assert job["posted_at_confidence"] == "medium"
+
+
+def test_store_keeps_posting_date_and_unread_state_separate(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "dated-jobs.db")
+    module.init()
+    url = "https://jobs.example/dated-role"
+    item = {"title": "AI Engineer", "company": "Example", "job_url": url, "posted_at": "2026-05-04", "posted_at_source": "visible_text", "posted_at_confidence": "medium", "posted_at_raw": "May 4, 2026"}
+    module.store([item], "dated-source", "profile")
+    first = module.rows("SELECT * FROM jobs WHERE url=?", (url,))[0]
+    module.job_state(module.JobState(url=url, saved=True, applied=True, is_new=False))
+    module.store([{"title": "AI Engineer", "company": "Example", "job_url": url}], "dated-source", "profile")
+    updated = module.rows("SELECT * FROM jobs WHERE url=?", (url,))[0]
+    assert updated["posted_at"] == "2026-05-04"
+    assert updated["posted_at_source"] == "visible_text"
+    assert updated["first_seen"] == first["first_seen"]
+    assert (updated["saved"], updated["applied"], updated["is_new"]) == (1, 1, 0)
+
+
+def test_may_posting_first_seen_in_november_is_stale_not_new():
+    job = {"posted_at": "2026-05-04", "posted_at_source": "visible_text", "posted_at_confidence": "medium", "first_seen": "2026-11-28T10:00:00+00:00"}
+    now = module.datetime.fromisoformat("2026-11-29T10:00:00+00:00")
+    assert module.freshness_label(job, now) == "stale"
+
+
+def test_old_posting_with_recent_edit_is_updated_but_not_new_or_in_recent_post_window():
+    now = module.datetime.fromisoformat("2026-11-29T10:00:00+00:00")
+    job = {"posted_at": "2026-05-04", "posted_at_source": "schema_date_posted", "posted_at_confidence": "high", "updated_at": "2026-11-28", "updated_at_source": "schema_date_modified", "first_seen": "2026-11-29T09:00:00+00:00"}
+    assert module.freshness_label(job, now) == "recently_updated"
+    assert not module.within_posted_window(job, "30d", now)
+
+
+def test_freshness_keeps_newly_discovered_separate_from_unknown_posting_date():
+    now = module.datetime.fromisoformat("2026-11-29T10:00:00+00:00")
+    assert module.freshness_label({"posted_at": None, "first_seen": "2026-11-28T10:00:00+00:00"}, now) == "newly_discovered"
+    assert module.freshness_label({"posted_at": None, "first_seen": "2026-10-01T10:00:00+00:00"}, now) == "date_unavailable"
+
+
+def test_posted_window_uses_reliable_source_date_and_includes_exact_boundary():
+    now = module.datetime.fromisoformat("2026-11-29T12:00:00+00:00")
+    boundary = {"posted_at": "2026-11-22T12:00:00+00:00", "posted_at_source": "ats_api", "posted_at_confidence": "high", "first_seen": "2026-11-29T11:59:00+00:00"}
+    assert module.within_posted_window(boundary, "7d", now)
+    older = {**boundary, "posted_at": "2026-11-22T11:59:59+00:00"}
+    assert not module.within_posted_window(older, "7d", now)
+    unknown = {"posted_at": None, "first_seen": "2026-11-29T11:59:00+00:00"}
+    assert not module.within_posted_window(unknown, "30d", now)
+    snippet_only = {**boundary, "posted_at_source": "search_snippet", "posted_at_confidence": "low"}
+    assert not module.within_posted_window(snippet_only, "30d", now)
+
+
+def test_sort_jobs_places_verified_postings_before_unknown_dates():
+    now = module.datetime.fromisoformat("2026-11-29T12:00:00+00:00")
+    jobs = [
+        {"url": "unknown", "first_seen": "2026-11-29T11:59:00+00:00"},
+        {"url": "older", "posted_at": "2026-11-20", "posted_at_source": "ats_api", "posted_at_confidence": "high"},
+        {"url": "newer", "posted_at": "2026-11-28", "posted_at_source": "schema_date_posted", "posted_at_confidence": "high"},
+    ]
+    assert [job["url"] for job in module.sort_jobs_by_posted(jobs, now)] == ["newer", "older", "unknown"]
+
+
+def test_state_exposes_freshness_without_changing_unread_interaction_flag(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "freshness-state.db")
+    module.init()
+    url = "https://jobs.example/may-role"
+    module.store([{"title": "AI Engineer", "company": "Example", "job_url": url, "posted_at": "2026-05-04", "posted_at_source": "visible_text", "posted_at_confidence": "medium"}], "freshness-source")
+    with module.db() as connection:
+        connection.execute("UPDATE jobs SET first_seen='2026-11-28T10:00:00+00:00' WHERE url=?", (url,))
+    job = next(item for item in module.state()["jobs"] if item["url"] == url)
+    assert job["is_new"] == 1
+    assert job["freshness"] == "stale"
+
+
+def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
     requests = {"search": 0, "listing_fetch": 0, "detail_fetch": 0, "jev": 0, "deepseek": 0, "agent": 0}
@@ -292,10 +659,12 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(monkeypatch):
             requests["jev"] += 1
             assert request.headers["authorization"] == "Bearer jev-test"
             payload = json.loads(request.content)
-            assert len(payload["questions"]) == 1
-            candidate_id = next(iter(payload["questions"]))
-            assert candidate_id in payload["state"]["candidates"][0]["candidate_id"]
-            return httpx.Response(200, json={"model": "jev-1.14.0", "answers": {candidate_id: {"choice": "strong", "confidence": 0.93, "probabilities": {"strong": 0.93}}}, "usage": {"input_tokens": 1200, "output_tokens": 80}})
+            assert len(payload["questions"]) == 6
+            candidate_id = payload["state"]["candidates"][0]["candidate_id"]
+            score = {"score": 4, "confidence": 0.9, "legend": {str(i): str(i) for i in range(5)}, "probabilities": {str(i): float(i == 4) for i in range(5)}}
+            answers = {f"{candidate_id}:choice": {"choice": "strong", "confidence": 0.93, "probabilities": {"strong": 0.93}}}
+            answers.update({f"{candidate_id}:score:{dimension}": score for dimension in ("overall_fit", "skill_evidence_fit", "responsibility_fit", "experience_fit", "career_alignment_fit")})
+            return httpx.Response(200, json={"model": "jev-1.14.0", "answers": answers, "usage": {"input_tokens": 1200, "output_tokens": 80}})
         if host == "api.deepseek.com":
             requests["deepseek"] += 1
             assert request.headers["authorization"] == "Bearer deepseek-test"
@@ -303,13 +672,15 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(monkeypatch):
             shortlist = json.loads(payload["messages"][1]["content"])["shortlisted_candidates"]
             assert len(shortlist) == 1
             candidate_id = shortlist[0]["candidate_id"]
-            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"explanations": [{"candidate_id": candidate_id, "summary": "Strong match for the observed RAG work.", "matched_skills": ["Python", "RAG"], "matched_responsibilities": ["Build Python and RAG services"], "gaps": [], "evidence_quotes": ["Build Python and RAG services."]}]})}}], "usage": {"prompt_tokens": 400, "completion_tokens": 60}})
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"explanations": [{"candidate_id": candidate_id, "matched_evidence": [], "gaps": [], "role_responsibilities": [{"responsibility": "Build Python and RAG services", "jd_quote": "Build Python and RAG services."}], "application_strategy": ["invented experience is ignored"]}]})}}], "usage": {"prompt_tokens": 400, "completion_tokens": 60}})
         if host == "agent.tinyfish.ai":
             requests["agent"] += 1
             raise AssertionError("Default discovery must not start TinyAgent")
         raise AssertionError(f"Unexpected mocked request host: {host}")
 
     old_mode, old_jev, old_deepseek = module.MODE, module.JEV_KEY, module.DEEPSEEK_KEY
+    monkeypatch.setattr(module, "DB", tmp_path / "mocked-live-jd.db")
+    module.init()
     old_settings = module.rows("SELECT * FROM settings WHERE id=1")[0]
     monkeypatch.setattr(module, "MODE", "live")
     monkeypatch.setattr(module, "KEY", "tinyfish-test")
@@ -342,10 +713,15 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(monkeypatch):
             job = module.rows("SELECT * FROM jobs WHERE url=?", (job_url,))[0]
             assert job["url"].endswith("REF299780Z") and job["company"] == "Bosch"
             assert job["match_decision"] == "strong"
+            assert job["fit_score"] == 100
+            assert json.loads(job["fit_scores"])["overall_fit"] == 100
             assert job["explanation_status"] == "generated"
-            assert job["match_reason"] == "Strong match for the observed RAG work."
+            assert job["match_reason"] == "Jev's Choice: Strong. No CV was shared; explanation uses observed role evidence only."
             details = json.loads(job["match_details"])
             assert details["evidence_quotes"] == ["Build Python and RAG services."]
+            assert "invented experience is ignored" not in json.dumps(details)
+            assert "Prepare an honest example" in details["application_strategy"][0]
+            assert "score_answers" in details
             state_text = client.get("/api/state").text
             assert "tinyfish-test" not in state_text and "jev-test" not in state_text and "deepseek-test" not in state_text
             second = sync_and_wait(client)

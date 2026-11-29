@@ -128,3 +128,12 @@ The automated suite now exercises the following with mocked HTTPX transports and
 These tests validate local contracts and policy, not Jev/DeepSeek decision quality. Test token counts and Agent steps are fixture values, not account usage. A small user-approved live spot check was run on 2026-11-29; actual usage and outcomes are recorded in `PROGRESS.md`. The 20–30-pair labelled quality evaluation remains outstanding.
 
 The Chromium smoke workflow also passed against an isolated Demo server and temporary database. It covered the existing UI workflow and responsive layout. No Live app server was used.
+
+## Latest local verification (2026-11-29)
+
+- `.venv/bin/python -m pytest -q`: 60 passed; one existing Starlette/httpx deprecation warning.
+- `npm run build --prefix frontend`: TypeScript and Vite production build passed.
+- The synthetic regression suite covers posting-date provenance and New semantics, CV upload/replacement/deletion/consent/PII handling, private file permissions, migration, Choice + five Score request/response handling, CV cache invalidation, and verified DeepSeek evidence.
+- A separate local-only smoke used the user's provided two-page PDF: extraction returned 6,491 characters; the temporary profile was deleted immediately. It made zero provider calls. The PDF text was not printed, copied into fixtures, or committed.
+- No live TinySearch, TinyFetch, Jev, DeepSeek, or TinyAgent validation was performed for this implementation turn. The older live spot check described in `PROGRESS.md` is historical and does not validate the current CV/Score changes.
+- The 20–30-pair labelled decision-quality evaluation and optional live source validation remain outstanding.

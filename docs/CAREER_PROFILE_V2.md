@@ -93,3 +93,14 @@ Use CSRF/origin and loopback protections consistent with existing app. Limit upl
 - job interaction state preserved;
 - malicious filename/path traversal;
 - no CV data in /api/state, logs, static assets, or Git.
+
+## Implemented behavior (2026-11-29)
+
+- The local API stores one random-named PDF and extracted text under `data/private/cv/` with owner-only directory/file permissions. It never uses the uploaded filename as a storage path. The whole `data/` tree is ignored by Git.
+- `POST /api/cv` validates the PDF signature and parser output, caps uploads at 10 MB, and rejects near-empty or scanned/image-only PDFs with an OCR-unavailable message. Browser MIME type is not trusted.
+- `GET /api/cv` is the dedicated local editor/preview endpoint. `/api/state` contains no CV profile, text, filename, or storage path. Provider payloads contain sanitized extracted text only after consent is saved for that exact content hash.
+- PII sanitization removes a likely name-only first line, labelled names/addresses, email addresses, phone numbers, and LinkedIn/GitHub profile links. The UI shows the resulting preview. Users can edit the extraction; each edit or replacement clears consent and CV-dependent cached match fields. Deletion also removes both local files and clears CV-dependent match fields while preserving jobs and their saved/applied/read state.
+- A CV hash is included in the cache key and match profile only when consent is active. With no active consent, Jev receives career preferences without CV evidence.
+- The Jev request carries one Choice and five Score questions per candidate. The five dimensions are overall fit, skill evidence, responsibility fit, experience fit, and career alignment. Jev's overall Score is normalized by ×25; sub-scores are diagnostics, never averaged in Python. Choice remains canonical. Missing/low-confidence overall scores or a material Choice/overall-score conflict route Strong/Possible results to review.
+- DeepSeek receives only Strong/Possible candidates plus sanitized CV evidence and Jev diagnostics. Python accepts CV/JD quotes only when they are source substrings. Displayed verdict, score interpretation, gap wording, and application advice are assembled from Jev's band and validated evidence; free-form DeepSeek claims are not displayed.
+- The first-line name detector is heuristic; inspect the preview because some CV layouts can make a role heading look like a name. OCR and password-protected PDFs are not supported.

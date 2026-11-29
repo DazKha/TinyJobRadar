@@ -46,14 +46,18 @@ h3 { font-weight: 690; }
 .stat > span { @apply grid place-items-center shrink-0; width: 40px; height: 40px; color: #2b694f; background: #e8f4eb; border-radius: 10px; }
 .stat small { display: block; font-size: 12px; color: var(--muted); }
 .stat strong { font-size: 24px; line-height: 1.1; letter-spacing: -.04em; }
-.toolbar { @apply flex items-center gap-4; }
+.toolbar { @apply flex items-center gap-4 flex-wrap; }
 .search { @apply flex items-center gap-2; width: min(455px,100%); background: #fff; color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 0 13px; min-height: 43px; }
 .search input { min-width: 0; flex: 1; font-size: 14px; padding: 6px 1px; color: var(--ink); }
 .search:focus-within { outline: 2px solid #438f70; }
 .search input:focus { outline: none; }
 .check { @apply flex items-center gap-2; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .check input { accent-color: var(--green); width: 16px; height: 16px; }
+.filter-select { @apply flex items-center gap-2; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.filter-select select { min-height: 40px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--ink); }
 .result-count { color: var(--muted); font-size: 13px; margin: 18px 0 10px; }
+.feed-group { margin: 16px 0 24px; }
+.feed-section-title { margin: 0 0 12px; color: var(--muted); font-size: 14px; letter-spacing: -.01em; }
 .job-grid { @apply grid gap-4; grid-template-columns: repeat(2,minmax(0, 1fr)); }
 .job-card { padding: 18px; display: flex; flex-direction: column; }
 .job-top { @apply flex justify-between items-start; margin-bottom: 13px; }
@@ -70,6 +74,7 @@ h3 { font-weight: 690; }
 a:hover { text-decoration: underline; }
 .job-meta { @apply flex flex-wrap gap-x-4 gap-y-1; color: var(--muted); font-size: 12px; margin-bottom: 14px; }
 .job-meta span { @apply inline-flex items-center gap-1.5; }
+.job-dates { @apply flex flex-wrap gap-x-4 gap-y-1; color: var(--muted); font-size: 11px; margin: -5px 0 14px; }
 .job-footer { @apply flex justify-between items-center gap-2 mt-auto; border-top: 1px solid #eef1eb; padding-top: 11px; }
 .job-footer small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
 .job-footer > div { @apply flex shrink-0 gap-3; }
@@ -126,3 +131,12 @@ a:hover { text-decoration: underline; }
   .stat strong { font-size: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.preferences-stack { display: grid; gap: 1.25rem; }
+.cv-panel { max-width: 920px; }
+.cv-preview { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; border: 1px solid #dce4dc; border-radius: 10px; background: #f5f8f4; color: #35483d; font: inherit; font-size: .88rem; }
+.consent-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.danger-text { color: #9d4033 !important; }
+.match-evidence { margin: .9rem 0; border-top: 1px solid #e5ece5; padding-top: .8rem; color: #42564b; font-size: .9rem; }
+.match-evidence summary { cursor: pointer; font-weight: 650; color: #315d48; }
+.match-evidence blockquote { margin: .7rem 0; padding: .65rem .85rem; border-left: 3px solid #b9d9c2; background: #f7faf7; overflow-wrap: anywhere; }
+.match-evidence blockquote p { margin: .35rem 0 0; }

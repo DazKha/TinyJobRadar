@@ -19,7 +19,7 @@ flowchart TD
     FD --> N["Normalize job fields + preserve raw JD text"]
     N --> H{"Search mode"}
     H -->|Title| R["Python title alternatives + minimal hard guards"]
-    H -->|JD| J["Jev: one Choice question per candidate, batched"]
+    H -->|JD| J["Jev: one Choice + five Score questions per candidate, batched"]
     J --> P["Python confidence / hard-constraint policy"]
     R --> DB["SQLite jobs + provenance + runs"]
     P --> D{"Decision"}
@@ -79,7 +79,7 @@ Do not build separate weighted score dimensions or a second semantic engine in P
 
 ### Explanation
 
-DeepSeek receives only Jev strong/possible candidates, batched in one request. It returns summary, matched skills/responsibilities, gaps, and short JD evidence quotes.
+DeepSeek receives only Jev strong/possible candidates, batched in one request. When CV consent is active, the shared profile contains sanitized extracted text (never the PDF or local path). It is asked for paired CV/JD evidence, gaps, score interpretation, role responsibilities, career relevance, and application strategy. Python validates quotes against source text and constructs displayed claims from Jev's band and validated evidence.
 
 DeepSeek cannot change the Jev label. Python validates candidate IDs, schema, field bounds, and quote grounding against the fetched JD. Unsupported quotes are dropped. On DeepSeek failure, retain the decision and use a labelled fallback explanation.
 

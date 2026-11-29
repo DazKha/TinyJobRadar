@@ -11,7 +11,7 @@ These decisions are the approved V2 baseline. Change them only when implementati
 | Search | One concise query/source by default | Avoid query fan-out; always geo-target Vietnam. |
 | Candidate scope | Up to 20 candidate URLs/source | Bounded MVP scope. |
 | Title mode | Deterministic title alternatives | No semantic model needed for simple title search. |
-| JD mode | One Jev Choice question/candidate, batched | Holistic decision without a weighted scoring framework. |
+| JD mode | One Jev Choice + five Jev Score questions/candidate, batched by actual request size | Choice gives the canonical decision band; overall Score and sub-scores add normalized ranking/diagnostic evidence. |
 | Jev batch | Start with 4–6 candidates; pack by context | Conservative application target, not an API question-count cap. |
 | Jev model | jev-1.14.0 by default; configurable | Pin version for reproducibility and log resolved model. |
 | Jev transport | Direct HTTPX to System One | HTTPX already exists; avoid an unnecessary SDK dependency. Pass JEV_API_KEY as Bearer token. |
@@ -21,9 +21,9 @@ These decisions are the approved V2 baseline. Change them only when implementati
 | Decision authority | Jev + minimal Python policy | DeepSeek cannot alter Jev label; Python enforces hard constraints and validates outputs. |
 | Deterministic logic | Exact hard guards and data integrity only | Do not recreate semantic matching in Python. |
 | Profile extraction | No extra LLM call | Reuse desired_jd and structured preference fields. |
-| Evidence | Explanations must cite fetched JD text | Prevent invented requirements and unsupported quotes. |
+| Evidence | Explanations pair sanitized CV evidence with fetched JD text when consented | Prevent invented experience, requirements, and unsupported quotes. |
 | Persistence | Existing tables; additive migrations | Preserve user data and avoid infrastructure. |
-| Cache | JD + profile + model/prompt versions | Avoid repeat model calls when inputs are unchanged. |
+| Cache | JD + career profile + consented CV hash + model/prompt versions | Avoid repeat model calls when inputs are unchanged; CV updates invalidate dependent matches. |
 | Blocked sources | Persist blocked state; skip bulk sync | Prevent repeated CAPTCHA/access-denied attempts. |
 | Cost reporting | Record usage; estimate only from known usage | Do not fabricate Agent steps or claim estimated costs are exact wallet charges. |
 | Live validation | Explicit opt-in | Automated tests must not spend credits. |
@@ -66,3 +66,5 @@ Unknown location, seniority, employment type, or JD content is not automatically
 | Cache | Include CV hash and consent/profile version | CV changes invalidate CV-dependent decisions. |
 
 The Jev Score primitive is part of System One. It returns a probability-weighted position on an ordered 2–10 level rubric, with level probabilities and confidence. See docs/PROVIDER_CONTRACTS_V2.md. Keep the five-level 0–4 rubric consistent across candidates. Normalize by ×25 for display only; do not present as probability or hiring chance.
+
+The overall Jev Score is normalized directly; Python does not average the sub-scores. Strong/Possible results with missing or low-confidence overall scores, or material Choice/Score disagreement, route to review without rewriting Jev's Choice value.

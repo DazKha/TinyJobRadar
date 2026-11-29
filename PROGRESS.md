@@ -34,3 +34,15 @@
 - DeepSeek explanation: evidence pairs linking CV excerpts to JD requirements, gaps, role reality, career relevance, and concrete application strategy.
 - Specification: docs/CAREER_PROFILE_V2.md and amendments at end of PLAN_V2.md.
 - These are approved requirements only. No app implementation or live provider verification has been performed for them yet.
+
+## V2 freshness and career profile implementation — 2026-11-29
+
+The earlier “not implemented yet” note above is historical and superseded by this section.
+
+- Added source posting-date fields/provenance/confidence and separated them from first_seen/last_seen and unread state. Added date-derived freshness badges, 30-day default filtering, explicit undated group, and posted/first-discovered dates.
+- Added local PDF upload/extraction, preview/edit, heuristic PII redaction, explicit content-hash consent, replace/delete, owner-only private files, and CV-dependent cache invalidation. `/api/state` does not include CV text, profile metadata, filenames, or paths.
+- Jev JD requests now include one Choice and five Score questions per candidate. The overall Score maps 0–4 to 0–100 directly; sub-scores are diagnostics. Choice remains canonical, with minimal review routing for missing/low-confidence or materially inconsistent results.
+- DeepSeek receives only Strong/Possible candidates and, when consented, sanitized CV evidence. Python validates quotes against their original source and assembles displayed claims and strategy from validated evidence and Jev output.
+- Added additive SQLite fields/migration and React controls for CV lifecycle, freshness filtering, fit diagnostics, and structured evidence.
+- No provider API calls or credits were used for this implementation turn. The user's local two-page CV passed a temporary local extraction smoke (6,491 extracted characters), then the temporary stored copy was deleted. Its text was not printed, placed in tests, or committed.
+- Final verification for this turn: `.venv/bin/python -m pytest -q` passed 60 tests with one existing Starlette/httpx deprecation warning; `npm run build --prefix frontend` passed TypeScript and Vite; `git diff --check` passed. Live validation and labelled decision-quality evaluation remain outstanding.

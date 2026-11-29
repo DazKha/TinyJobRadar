@@ -125,7 +125,7 @@ Request shape:
     ]
   },
   "questions": {
-    "candidate_001": {
+    "candidate_001:choice": {
       "type": "choice",
       "instructions": "Evaluate only candidate_001 against the user's desired work and explicit constraints. Do not compare it with other candidates.",
       "criteria": {
@@ -134,6 +134,11 @@ Request shape:
         "not_relevant": "Observed responsibilities are clearly outside the desired work or a confirmed hard constraint conflicts.",
         "insufficient_evidence": "The fetched JD lacks enough reliable information to decide."
       }
+    },
+    "candidate_001:score:overall_fit": {
+      "type": "score",
+      "instructions": "Evaluate only the named candidate.",
+      "criteria": ["No fit", "Limited overlap", "Partial fit", "Strong fit", "Exceptional direct fit"]
     }
   }
 }
@@ -151,7 +156,10 @@ Jev 1.14 context limits:
 
 Batching:
 - one shared state contains user profile and compact candidate records;
-- one Choice question per candidate, keyed by stable candidate ID;
+- one Choice question and five Score questions per candidate, keyed by stable candidate/question IDs;
+- Score uses the documented ordered `criteria` array (five levels, indexes 0–4). Responses include `score`, `legend`, `probabilities`, and `confidence`;
+- current dimensions: `overall_fit`, `skill_evidence_fit`, `responsibility_fit`, `experience_fit`, `career_alignment_fit`;
+- shared profile contains career preferences and sanitized CV text only when explicit consent is active; the PDF and local path are never sent;
 - start with 4–6 candidates/call and pack conservatively by serialized context size;
 - split a batch if it approaches context limits; do not enable long-context mode for this MVP;
 - validate one answer for every requested candidate ID;
@@ -254,7 +262,7 @@ V2 uses five ordered levels:
 3. Strong fit with manageable gaps.
 4. Exceptional direct fit with strong evidence.
 
-For each candidate send one Choice question plus five Score questions: overall fit, skill evidence, responsibility alignment, experience fit, and career alignment. The app maps the returned 0–4 expected level to a 0–100 display score by multiplying by 25. Preserve the raw Jev score, probabilities, confidence, and normalized display value. Do not treat the score as a hiring probability.
+For each candidate send one Choice question plus five Score questions: overall fit, skill evidence, responsibility alignment, experience fit, and career alignment. The app maps the returned overall 0–4 expected level to a 0–100 display score by multiplying by 25. It preserves each raw score, legend, probabilities, confidence, and normalized display dimensions. It does not average sub-scores or treat the overall score as a hiring probability.
 
 Choice remains the canonical decision band. Score is a ranking/diagnostic signal. If the two materially disagree or confidence is low, mark needs_review.
 

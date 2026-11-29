@@ -5,18 +5,39 @@ export interface Job {
   location: string | null
   employment_type: string | null
   posted_at: string | null
+  posted_at_source: string | null
+  posted_at_confidence: 'high' | 'medium' | 'low' | 'unknown' | null
+  posted_at_raw: string | null
+  updated_at: string | null
+  updated_at_source: string | null
+  first_seen: string
+  freshness: 'new' | 'posted_recently' | 'recently_updated' | 'stale' | 'newly_discovered' | 'date_unavailable'
   description: string | null
   match_reason: string | null
   match_profile: string | null
   match_decision: 'strong' | 'possible' | 'not_relevant' | 'insufficient_evidence' | 'needs_review' | null
   match_confidence: number | null
-  match_details: string | null
+  fit_score: number | null
+  fit_score_confidence: number | null
+  fit_scores: Record<string, number> | null
+  match_cv_hash: string | null
+  match_details: MatchDetails | null
   explanation_status: string | null
   discovery_method: string | null
   sources: string | null
   saved: number
   applied: number
   is_new: number
+}
+
+export interface MatchDetails {
+  score_dimensions?: Record<string, number>
+  matched_evidence?: { cv_quote: string; jd_quote: string; skill: string; responsibility: string }[]
+  gaps?: { area: string; detail: string; jd_quote: string }[]
+  score_interpretation?: string
+  role_responsibilities?: { responsibility: string; jd_quote: string }[]
+  career_relevance?: string
+  application_strategy?: string[]
 }
 
 export interface Source {
@@ -78,6 +99,14 @@ export interface State {
   preferences: Preferences
 }
 
+export interface CVProfile {
+  active: boolean
+  consented: boolean
+  updated_at: string | null
+  text: string | null
+  sanitized_preview: string | null
+}
+
 export const pending = (run: Run) => ['queued', 'running'].includes(run.status)
 
 export async function request<T>(path: string, method = 'GET', payload?: unknown): Promise<T> {
@@ -93,6 +122,15 @@ export async function request<T>(path: string, method = 'GET', payload?: unknown
     throw new Error(typeof detail === 'string' ? detail : detail?.[0]?.msg ?? 'Request failed')
   }
   return data
+}
+
+export async function uploadCV(file: File): Promise<CVProfile> {
+  const form = new FormData()
+  form.set('file', file)
+  const response = await fetch('/api/cv', { method: 'POST', body: form, cache: 'no-store' })
+  const data = await response.json()
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not upload this PDF.')
+  return data as CVProfile
 }
 
 export function safeLink(value: string): string | undefined {
