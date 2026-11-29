@@ -8,7 +8,7 @@ Replace the current one-TinyAgent-run-per-source acquisition path with Search â†
 
 ~~~mermaid
 flowchart TD
-    U["User preferences + followed sources"] --> O["One async sync_source()"]
+    U["User preferences + followed sources"] --> O["One source worker in app.py"]
     O --> TF["TinyFetch career/listing URL"]
     O --> TS["TinySearch: company + role + location"]
     TF --> L["Listing links + iframe links"]
@@ -96,7 +96,8 @@ TinyAgent is not in the default path.
 - Require explicit confirmation before the paid run.
 - One run/source/sync, limited to revealing/extracting first-page job detail links.
 - Do not ask Agent to search multiple keywords, read detail pages, evaluate relevance, or paginate indefinitely.
-- CAPTCHA, login-required, bot_blocked, and access-denied are blocked; do not invoke Agent to bypass them.
+- A blocked listing page, or a detail batch where every URL is blocked, marks the source blocked. If a detail batch has both blocked and successful URLs, keep the successful records, mark coverage partial, and do not invoke Agent or mark the whole source blocked.
+- CAPTCHA, login-required, bot_blocked, and access-denied never invoke Agent to bypass a restriction.
 - Do not automatically retry timed-out/disconnected runs; retain remote ID.
 - Persist a step count only if provider run metadata reports it. Do not count SSE progress events as steps. If absent, show not reported.
 
@@ -128,3 +129,7 @@ Keep status separate from counts. completed + matched_jobs=0 is valid. partial +
 ## 7. Keep it intentionally small
 
 One sync function, existing SQLite, three TinyFish products, one Jev batch call, one optional DeepSeek explanation call. No LangGraph, vector DB, embeddings, multi-agent orchestration, generic workflow engine, or separate source-health service.
+
+## Implementation notes
+
+This flow is implemented in the existing `app.py` orchestration and SQLite schema. Schema changes are additive. Default sync never calls TinyAgent; the Watchlist action requires explicit confirmation and its output is detail-fetched through TinyFetch before matching. Demo mode uses `MockProvider` and does not contact providers. Mocked regression and the limited live spot-check results are recorded in `docs/EVALUATION_V2.md` and `PROGRESS.md`; live model quality has not been benchmarked.

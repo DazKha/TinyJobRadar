@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useRef, useState, type FormEvent, type ReactNode
 import { createRoot } from 'react-dom/client'
 import {
   Activity, ArrowUpRight, Bookmark, BriefcaseBusiness, Building2, CircleCheck,
-  Compass, MapPin, Radar, RefreshCw, Search, Settings2, Upload,
+  Compass, MapPin, Radar, RefreshCw, Search, Settings2, Trash2, Upload,
 } from 'lucide-react'
 import { pending, request, safeLink, type Job, type Preferences, type State } from './api'
 import './style.css'
@@ -37,17 +37,20 @@ function Empty({ title, detail }: { title: string; detail: string }) {
 }
 
 function JobCard({ job, change, disabled, profile }: { job: Job; change: (flag: Flag) => void; disabled: boolean; profile: string }) {
+  const currentMatch = job.match_profile === profile
   return <article className="job-card">
     <div className="job-top">
-      <div className="avatar">{job.company.slice(0, 2).toUpperCase()}</div>
+      <div className="avatar">{(job.company || 'Job').slice(0, 2).toUpperCase()}</div>
       <button className="bookmark" aria-label={job.saved ? 'Remove saved job' : 'Save job'} aria-pressed={!!job.saved}
         disabled={disabled} onClick={() => change('saved')}><Bookmark size={19} fill={job.saved ? 'currentColor' : 'none'} /></button>
     </div>
-    <div className="job-company">{job.company}{job.is_new ? <span className="badge green">New</span> : null}</div>
+    <div className="job-company">{job.company || 'Company not specified'}{job.is_new ? <span className="badge green">New</span> : null}
+      {currentMatch && job.match_decision && <span className={'badge ' + (['strong', 'possible'].includes(job.match_decision) ? 'green' : 'neutral')}>{job.match_decision.replaceAll('_', ' ')}</span>}
+      {job.discovery_method === 'demo' && <span className="badge neutral">Simulated</span>}</div>
     <h3><ExternalLink url={job.url}>{job.title} <ArrowUpRight size={15} /></ExternalLink></h3>
     <div className="job-meta"><span><MapPin size={14} />{job.location || 'Location unspecified'}</span>
       {job.employment_type && <span><BriefcaseBusiness size={14} />{job.employment_type}</span>}</div>
-    {job.match_reason && job.match_profile === profile && <p className="match-reason"><b>Why it may fit</b>{job.match_reason}</p>}
+    {job.match_reason && currentMatch && <p className="match-reason"><b>{job.discovery_method === 'demo' ? 'Simulated explanation' : 'Why it may fit'}</b>{job.match_reason}</p>}
     <div className="job-footer">
       <small title={job.sources || 'Manual import'}>{job.sources || 'Manual import'}</small>
       <div><button className="text-button" disabled={disabled} aria-pressed={!!job.applied} onClick={() => change('applied')}>
@@ -116,7 +119,7 @@ function App() {
         const value = await request<State>('state')
         if (active && version === mutationVersion.current) { setState(value); setLoadError('') }
       } catch (error) {
-        if (active && version === mutationVersion.current) setLoadError(error instanceof Error ? error.message : 'Could not connect to JobRadar.')
+        if (active && version === mutationVersion.current) setLoadError(error instanceof Error ? error.message : 'Could not connect to TinyJobRadar.')
       } finally {
         if (active) timer = setTimeout(refresh, 1800)
       }
@@ -163,6 +166,7 @@ function App() {
 
   const syncing = state?.runs.some(pending) ?? false
   const activeSources = state?.sources.filter(source => source.active).length ?? 0
+  const availableSources = state?.sources.filter(source => source.active && !source.blocked).length ?? 0
   const canSync = !!state && (state.mode === 'demo' || state.configured) && !writing && !syncing
   const jobs = state?.jobs.filter(job =>
     (page === 'Discover' || (page === 'Saved' ? job.saved : job.applied)) &&
@@ -179,7 +183,7 @@ function App() {
 
   return <div className="shell">
     <aside className="sidebar">
-      <button className="brand" onClick={() => navigate('Discover')}><span><Radar size={24} /></span>JobRadar</button>
+      <button className="brand" onClick={() => navigate('Discover')}><span><Radar size={24} /></span>TinyJobRadar</button>
       <nav aria-label="Workspace">
         {menu.map(({ title, icon: Icon }) => <button key={title} className={page === title ? 'selected' : ''}
           aria-current={page === title ? 'page' : undefined} onClick={() => navigate(title)}><Icon size={18} />{title}</button>)}
@@ -187,7 +191,7 @@ function App() {
       <div className="sidebar-foot"><i />{state?.mode === 'demo' ? 'Demo · simulated data' : state?.mode === 'live' ? 'Live · TinyFish' : 'Connecting'}</div>
     </aside>
     <main>
-      <header className="topbar"><span>Workspace <b>/</b> {page}</span><button className="primary" disabled={!canSync || !activeSources}
+      <header className="topbar"><span>Workspace <b>/</b> {page}</span><button className="primary" disabled={!canSync || !availableSources}
         onClick={() => void sync()}><RefreshCw size={16} className={syncing ? 'spin' : ''} />{syncing ? 'Sync in progress' : 'Sync sources'}</button></header>
       <div className="content">
         <h1>{titles[page]}</h1>
@@ -214,7 +218,6 @@ function App() {
               : page === 'Discover' ? 'Add a source to your watchlist and run a sync.' : 'Track roles from your Discover feed.'} />}
         </>}
         {state && page === 'Watchlist' && <>
-          <section className="preset-section"><h2>Popular career pages</h2><p className="muted">Add a starting point. Each page may require its own search settings.</p><div className="preset-grid">{state.company_presets?.map(preset => <article className="panel" key={preset.name}><h3>{preset.name}</h3><p className="muted">{preset.note}</p><button className="secondary" disabled={writing || state.sources.some(source => source.url === preset.url)} onClick={() => void mutate(() => request('sources','POST',{name:preset.name,url:preset.url,kind:preset.kind}),`${preset.name} added to watchlist.`)}>{state.sources.some(source => source.url === preset.url) ? 'Added' : 'Add source'}</button></article>)}</div></section>
           <EditableForm action="sources" mutate={mutate} success="Source added." disabled={writing} button="Add source">
             <h2>Add a source</h2>
             <label>Name<input name="name" required maxLength={100} placeholder="Company or job board" /></label>
@@ -224,20 +227,36 @@ function App() {
           <section className="stack" aria-label="Sources">
             {state.sources.map(source => <article className="panel line-item" key={source.id}>
               <div><h3>{source.name}</h3><small>{source.kind === 'company' ? 'Company careers' : 'Recruitment platform'} · <ExternalLink url={source.url}>Open source <ArrowUpRight size={13} /></ExternalLink></small></div>
-              <div className="flex flex-wrap gap-2"><button className="secondary" disabled={!canSync || !source.active} onClick={() => void sync(source.id)}>Sync source</button>
+              <div className="flex flex-wrap gap-2">{source.blocked ? <span className="source-blocked">Blocked · {source.blocked_reason || 'Access restriction'}</span> : null}
+                <button className="secondary" disabled={!canSync || !source.active} onClick={() => void sync(source.id)}>{source.blocked ? 'Retry source' : 'Sync source'}</button>
+                {state.mode === 'live' && source.active && !source.blocked && <button className="secondary" disabled={!canSync} onClick={() => {
+                  if (window.confirm(`Start a potentially billable TinyAgent fallback for ${source.name}? It will only reveal first page listing links and stop at access restrictions.`)) {
+                    void mutate(() => request('sources/' + encodeURIComponent(source.id) + '/agent-fallback', 'POST', {confirm_paid_run: true}), 'Approved TinyAgent fallback started.')
+                  }
+                }}>Interactive fallback…</button>}
                 <button className="secondary" disabled={writing} onClick={() => void mutate(
                   () => request('sources/' + encodeURIComponent(source.id) + '/toggle', 'POST'), source.active ? 'Source paused.' : 'Source followed.'
-                )}>{source.active ? 'Pause' : 'Follow'}</button></div>
+                )}>{source.active ? 'Pause' : 'Follow'}</button>
+                <button className="danger" disabled={writing} onClick={() => {
+                  if (window.confirm(`Delete ${source.name} from your watchlist?`)) {
+                    void mutate(
+                      () => request('sources/' + encodeURIComponent(source.id), 'DELETE'),
+                      `${source.name} deleted.`,
+                    )
+                  }
+                }}><Trash2 size={15} />Delete</button></div>
             </article>)}
             {!state.sources.length && <Empty title="No sources yet" detail="Add a public careers page or recruitment board." />}
           </section>
         </>}
         {state && page === 'Sync history' && (state.runs.length ? <section className="stack" aria-label="Recent runs">
           {state.runs.map(run => <article className="panel run" key={run.id}>
-            <div className="run-heading"><h3>{run.name}</h3><span className={'badge ' + (run.status === 'completed' ? 'green' : run.status === 'failed' ? 'red' : 'neutral')}>{run.status}</span></div>
+            <div className="run-heading"><h3>{run.name}</h3><span className={'badge ' + (run.status === 'completed' ? 'green' : ['failed', 'blocked'].includes(run.status) ? 'red' : 'neutral')}>{run.status}</span></div>
             <p>{run.progress}</p>
             {pending(run) && <progress aria-label={run.name + ' progress'} />}
-            <small>{run.found} found · {run.added} new{run.elapsed_seconds != null ? ' · ' + run.elapsed_seconds + ' s' : ''} · {new Date(run.started).toLocaleString()}</small>
+            <small>{run.found} stored · {run.added} new · {run.discovered_urls} discovered · {run.fetched_urls} fetched · {run.matched_jobs} matched · {run.rejected_jobs} rejected · {run.needs_review_jobs} needs review · {run.failed_urls} failed{run.elapsed_seconds != null ? ' · ' + run.elapsed_seconds + ' s' : ''} · {new Date(run.started).toLocaleString()}</small>
+            {(run.jev_input_tokens || run.jev_output_tokens || run.deepseek_input_tokens || run.deepseek_output_tokens) > 0 && <small>Jev tokens: {run.jev_input_tokens.toLocaleString()} in / {run.jev_output_tokens.toLocaleString()} out · DeepSeek tokens: {run.deepseek_input_tokens.toLocaleString()} in / {run.deepseek_output_tokens.toLocaleString()} out</small>}
+            {(run.agent_steps != null || run.agent_estimated_cost_usd != null) && <small>Agent steps: {run.agent_steps ?? 'not reported'}{run.agent_estimated_cost_usd != null ? ` · estimated cost $${run.agent_estimated_cost_usd.toFixed(3)} USD` : ''}</small>}
             {run.remote_id && <small className="run-id">Remote run {run.remote_id}</small>}
             {run.error && <p className="run-error">{run.error}</p>}
           </article>)}
@@ -246,7 +265,7 @@ function App() {
         {state && page === 'Manual import' && <EditableForm action="jobs/import" mutate={mutate} success="Job imported." disabled={writing} button="Import job">
           <label>Job URL<input name="job_url" type="url" maxLength={2000} required /></label>
           <label>Title<input name="title" maxLength={300} required /></label>
-          <label>Company<input name="company" maxLength={200} required /></label>
+          <label>Company<input name="company" maxLength={200} /></label>
           <label>Location<input name="location" maxLength={200} /></label>
         </EditableForm>}
     </div>

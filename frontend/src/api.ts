@@ -1,13 +1,18 @@
 export interface Job {
   url: string
   title: string
-  company: string
+  company: string | null
   location: string | null
   employment_type: string | null
   posted_at: string | null
   description: string | null
   match_reason: string | null
   match_profile: string | null
+  match_decision: 'strong' | 'possible' | 'not_relevant' | 'insufficient_evidence' | 'needs_review' | null
+  match_confidence: number | null
+  match_details: string | null
+  explanation_status: string | null
+  discovery_method: string | null
   sources: string | null
   saved: number
   applied: number
@@ -20,6 +25,9 @@ export interface Source {
   url: string
   kind: 'company' | 'board'
   active: number
+  blocked: number
+  blocked_reason: string | null
+  blocked_at: string | null
 }
 
 export interface Run {
@@ -33,6 +41,22 @@ export interface Run {
   error: string | null
   remote_id: string | null
   elapsed_seconds: number | null
+  search_requests: number
+  search_results: number
+  discovered_urls: number
+  fetch_requests: number
+  fetched_urls: number
+  failed_urls: number
+  matched_jobs: number
+  rejected_jobs: number
+  needs_review_jobs: number
+  jev_input_tokens: number
+  jev_output_tokens: number
+  deepseek_input_tokens: number
+  deepseek_output_tokens: number
+  agent_steps: number | null
+  agent_estimated_cost_usd: number | null
+  coverage: string | null
 }
 
 export interface Preferences {

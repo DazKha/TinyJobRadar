@@ -1,4 +1,19 @@
-# MVP progress
+# V2 implementation progress
+
+- Implemented on `implementation/v2-lean`, created from `origin/plan/v2-lean-handoff` before application edits.
+- Default Live discovery now uses one TinySearch query plus TinyFetch listing/link extraction, canonicalized candidate merge, and bounded detail Fetch batches. Demo remains provider-free and visibly simulated.
+- Title matching stays deterministic. JD matching uses context-sized Jev Choice batches, minimal hard guards, conservative review routing, DeepSeek explanations for Strong/Possible only, quote validation, and SQLite cache keys.
+- Added additive SQLite migrations for decisions, explanations, source blocking, and per-run search/fetch/match/provider usage. Existing job identity and user state remain in place.
+- Added separately confirmed, narrow TinyAgent fallback. It stops at source restrictions, retains remote IDs on uncertain outcomes, and reports steps/cost estimates only when mocked/provider metadata includes steps.
+- Added UI match bands/explanations, blocked-source status and retry, run counts/usage, TinyJobRadar branding, and Demo labels.
+- Verification: final `.venv/bin/python -m pytest -q` passed 39 tests (one existing Starlette/httpx deprecation warning). `npm run build --prefix frontend` and `git diff --check` passed before the latest focused guardrail change; the latest full backend suite passed 39 tests.
+- Automated provider tests use mocked HTTPX transports. A user-approved live spot check was also run on 2026-11-29: TinySearch 1 request/10 results; TinyFetch 3 requests (Bosch listing returned 19 links, one non-REF299780Z Bosch detail was fetched, and VNG returned no per-URL blocking error); Jev 2 requests/2,047 input and 119 output tokens; DeepSeek 3 requests/726 input and 605 output tokens; TinyAgent 0 requests. The first Jev result from live detail text had confidence 0.45 and was routed to `needs_review`. A local aligned Bosch fixture received a Strong decision at confidence 1.0; DeepSeek's final response for that fixture passed candidate and quote validation with one grounded quote. Earlier DeepSeek outputs were rejected by the guard, prompting a stricter schema/quote prompt and validator.
+- Provider API usage was available for Jev/DeepSeek; TinyFish did not report wallet charges in these responses, and no wallet-delta check was made. Mock fixture telemetry (including Agent 3 steps/$0.048 and Jev/DeepSeek values) is synthetic and separate from the live totals above.
+- Follow-up live check after loading the V2 backend on Bosch VN: TinySearch returned 10 results; the merged detail set contained 20 URLs; TinyFetch made 3 requests and returned 12 successful details plus 8 failures. One detail error was `bot_blocked`, and the pre-fix guard incorrectly blocked the whole source and discarded the 12 successes. The source is unblocked again, and the mixed-result policy now stores successful details with partial coverage. The updated guard was verified with a regression test; no second paid/live sync was run after that fix.
+- The prior local feed contained 2 example.com test records before a legacy run finished. That run added 9 Bosch postings, so the local database now contains 11 records total (9 Bosch and 2 test records). The test records were retained to preserve local data.
+- Chromium workflow and responsive checks passed against an isolated Demo server using a temporary database. Screenshots were written under `/tmp`; no live app server or provider calls were used in the browser smoke. The live spot check is not a quality benchmark, and live posting availability can change.
+
+## V1 MVP progress (historical)
 
 - Audited V0.3, read its documentation, and ran the eight inherited tests. The archive had no Git history and no local credential file.
 - Network diagnostics passed DNS and HTTPS. The authenticated smoke test completed and exposed the `run_id` and `result` mismatch. The integration now accepts both API shapes and validates structured output.

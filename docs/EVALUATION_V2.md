@@ -111,3 +111,20 @@ Record date, model versions, usage tokens, latency, source URLs, and whether eac
 ## 8. V2 success criteria
 
 Bosch fixture passes without TinyAgent; VNG fixture blocks without automatic Agent/retry; zero-result semantics are correct; Jev quality is measured on labelled examples; DeepSeek explanations pass evidence checks; unchanged inputs reuse cache; provider usage/cost estimates contain no fabricated values.
+
+## 9. Implementation verification (mocked)
+
+The automated suite now exercises the following with mocked HTTPX transports and local SQLite:
+
+- Bosch REF299780Z URL discovery from Search/listing links, detail normalization, compatible Jev Strong decision, and grounded DeepSeek explanation;
+- VNG `bot_blocked`/CAPTCHA persistence, blocked-source bulk-skip behavior, and no automatic Agent start;
+- completed zero-match vs partial zero-match status;
+- TinyFetch batches capped at ten, mixed result/error responses, URL canonicalization, and navigation-link filtering;
+- Jev batch packing, candidate-scoped questions, token capture, malformed/missing/low-confidence answers, and the Python review route;
+- DeepSeek Strong/Possible-only routing, unsupported quote removal, fallback behavior, and repeat-sync cache reuse;
+- additive migration and preservation of saved/applied/read/first-seen state;
+- explicit TinyAgent approval, restriction stop, remote ID, and step-cost reporting only from mocked run metadata.
+
+These tests validate local contracts and policy, not Jev/DeepSeek decision quality. Test token counts and Agent steps are fixture values, not account usage. A small user-approved live spot check was run on 2026-11-29; actual usage and outcomes are recorded in `PROGRESS.md`. The 20–30-pair labelled quality evaluation remains outstanding.
+
+The Chromium smoke workflow also passed against an isolated Demo server and temporary database. It covered the existing UI workflow and responsive layout. No Live app server was used.

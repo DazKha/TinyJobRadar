@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const demo = process.env.JOBRADAR_QA_DEMO || 'http://127.0.0.1:8765'
-const live = process.env.JOBRADAR_QA_LIVE || 'http://127.0.0.1:8000'
+const live = process.env.JOBRADAR_QA_LIVE
 const output = process.env.JOBRADAR_SCREENSHOTS || 'docs/screenshots'
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 const errors = []
@@ -47,12 +47,12 @@ try {
   await page.getByRole('heading', { name: 'Sync history' }).waitFor()
   await page.locator('.run').filter({ hasText: 'QA Source' }).getByText('completed', { exact: true }).waitFor()
   await nav(page, 'Preferences')
-  await page.getByRole('textbox', { name: 'Keywords' }).fill('Platform engineer')
+  await page.getByRole('textbox', { name: 'Titles or role examples' }).fill('Platform engineer')
   await page.getByRole('button', { name: 'Save preferences' }).click()
   await page.getByText('Preferences saved.').waitFor()
   await page.reload()
   await nav(page, 'Preferences')
-  assert.equal(await page.getByRole('textbox', { name: 'Keywords' }).inputValue(), 'Platform engineer')
+  assert.equal(await page.getByRole('textbox', { name: 'Titles or role examples' }).inputValue(), 'Platform engineer')
   await nav(page, 'Manual import')
   await page.getByRole('textbox', { name: 'Job URL' }).fill('https://example.org/listing/qa')
   await page.getByRole('textbox', { name: 'Title', exact: true }).fill('QA Engineer')
@@ -63,13 +63,19 @@ try {
   await page.getByRole('link', { name: 'QA Engineer' }).waitFor()
 
   await mkdir(output, { recursive: true })
-  await page.goto(live)
-  await page.getByText('Live · TinyFish').waitFor()
-  await page.locator('.job-card').first().waitFor()
-  await page.screenshot({ path: output + '/discover-live.png' })
-  await nav(page, 'Sync history')
-  await page.getByText(/Remote run/).first().waitFor()
-  await page.screenshot({ path: output + '/sync-history-live.png' })
+  if (live) {
+    await page.goto(live)
+    await page.getByText('Live · TinyFish').waitFor()
+    await page.locator('.job-card').first().waitFor()
+    await page.screenshot({ path: output + '/discover-live.png' })
+    await nav(page, 'Sync history')
+    await page.getByText(/Remote run/).first().waitFor()
+    await page.screenshot({ path: output + '/sync-history-live.png' })
+  } else {
+    await page.screenshot({ path: output + '/discover-demo.png' })
+    await nav(page, 'Sync history')
+    await page.screenshot({ path: output + '/sync-history-demo.png' })
+  }
 
   const paidSource = process.env.JOBRADAR_QA_PAID_SOURCE
   if (paidSource) {
@@ -89,12 +95,12 @@ try {
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   observe(mobile)
-  await mobile.goto(live)
+  await mobile.goto(live || demo)
   await mobile.locator('.job-card').first().waitFor()
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth), 390)
   await mobile.screenshot({ path: output + '/discover-mobile.png' })
   assert.deepEqual(errors, [])
-  console.log('Chromium workflow and responsive live screenshots passed')
+  console.log('Chromium workflow and responsive screenshots passed')
 } finally {
   await browser.close()
 }

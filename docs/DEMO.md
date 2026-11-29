@@ -1,14 +1,16 @@
 # Two-minute demo
 
-1. **Show the problem.** Open Discover with a completed live batch. Explain how JobRadar collects public openings from company pages and recruitment boards in one feed.
-2. **Show TinyFish working.** Open Watchlist and select **Sync source** for Mozilla. Open Sync history to show progress, then point to a completed run with its elapsed time and remote run ID. Use the completed history for the rest of the demo while the new run is pending.
-3. **Show the user workflow.** Search for a role, open its source link, save the job, and mark it applied. Show both state views. Explain that the recorded repeat run returned the same 60 URLs and created zero new records.
-4. **Show the engineering trade-off.** Open the benchmark. Both TinyFish and the configured browser matched the reference snapshot. The browser was faster and required per-site extraction mappings. TinyFish used one reusable goal.
+1. **Show Discovery.** In Demo mode, point out the simulated labels and show how the feed filters collected jobs locally. The Discover filter does not start a sync.
+2. **Show the live pipeline shape.** Explain that a live sync uses TinySearch and TinyFetch first. Results are bounded and detail pages are fetched in small batches. Zero Search results alone do not establish that a source has no openings.
+3. **Show matching.** In title mode, comma-separated titles are alternatives. In JD mode, Jev decides each candidate in a batch, then DeepSeek explains only Strong/Possible results with fetched JD evidence. The match band is not a probability of accuracy.
+4. **Show source/run status.** Sync History reports discovery/fetch/match counts, coverage, and available token usage. A blocked source is skipped by bulk sync and can be retried individually.
+5. **Show the user workflow.** Save a role, mark it applied, and use Manual import. These actions do not trigger provider requests.
+6. **Explain the fallback.** TinyAgent is outside default sync. The Watchlist action asks for a separate confirmation, only reveals first-page job links, and stops at access restrictions. The fallback may use TinyFish credits.
 
-A preloaded live run works well for a recording with a tight time limit. Use Demo mode if you need to present offline, and call out the simulated data label.
+Use Demo mode for offline presentations. Its roles and explanations are simulated, not verified jobs or model judgments. No V2 live provider run is part of the automated test suite.
 
 ## Suggested CV bullets
 
-- Built a local-first job discovery app with React, TypeScript, FastAPI, SQLite, and TinyFish Web Agent. Streamed progress and validated structured job records across three public sources using one extraction template.
-- Verified 60 live job URLs against a reviewed reference snapshot and ran a second sync with zero duplicate inserts and saved, applied, and read state preserved.
-- Benchmarked indexed search, static HTTP, Chromium, and TinyFish across three sites and documented the accuracy, latency, and source-specific implementation trade-offs.
+- Built a local-first job discovery app with React, TypeScript, FastAPI, SQLite, and TinyFish Search/Fetch, retaining canonical job identity and user state across syncs.
+- Added context-sized Jev Choice batches, evidence-checked DeepSeek explanations, explicit TinyAgent fallback, and per-run provider usage telemetry.
+- Verified acquisition, decision policy, migrations, blocking, caching, and fallback flows with mocked HTTPX provider transports; no live provider credits were used for automated tests.

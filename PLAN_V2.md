@@ -1,6 +1,6 @@
 # TinyJobRadar V2 — Lean implementation plan
 
-**Status:** Approved design; implementation not started.  
+**Status:** Approved design implemented on `implementation/v2-lean`; mocked verification and the user-approved live spot check are recorded in `PROGRESS.md` and `docs/EVALUATION_V2.md`. The live spot check is not a quality benchmark.
 **Baseline:** main at cfaf31451880615d15342296c16b3ad7e1a4baf6.  
 **Product:** TinyJobRadar.
 

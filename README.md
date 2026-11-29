@@ -1,8 +1,6 @@
-# JobRadar
+# TinyJobRadar
 
-JobRadar is a local workspace for tracking open roles. Follow public career pages, let TinyFish discover postings, then save roles and track applications. SQLite preserves user state across syncs.
-
-![JobRadar Discover showing live postings](docs/screenshots/discover-live.png)
+TinyJobRadar is a local workspace for discovering public job postings, saving roles, and tracking applications. SQLite preserves job identity and saved, applied, read, and first-seen state across syncs.
 
 ## Quick start
 
@@ -17,38 +15,39 @@ npm run build --prefix frontend
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Open [JobRadar](http://127.0.0.1:8000). The default is Demo mode. Select **Sync sources** to populate the feed with clearly labeled simulated jobs. Demo mode makes no external acquisition requests. For frontend development, run `npm run dev --prefix frontend` alongside FastAPI on port 8000.
+Open [TinyJobRadar](http://127.0.0.1:8000). Demo mode is the default. It uses clearly labelled simulated jobs and makes no provider requests. For frontend development, run `npm run dev --prefix frontend` alongside FastAPI.
 
-## Live mode
+## Live discovery
 
-1. Copy `.env.example` to `.env`, set `JOBRADAR_MODE=live`, and paste your TinyFish API key into `TINYFISH_API_KEY`. Restart FastAPI.
-2. Open **Watchlist** and add a permitted public careers or recruitment listings URL, or use a popular preset for Bosch Vietnam, VNG, or TinyFish. Presets are starting URLs; some boards may redirect or need a more specific listings page.
-3. In **Preferences**, choose a title search or JD matching, add desired titles/role examples, and set a Vietnam city or remote filter. JD mode checks responsibilities and required skills, so a Developer role can match an AI Engineer target when its actual description supports the fit. Add responsibilities or paste a JD; each result shows its evidence-based match explanation. Location matching recognizes common Vietnamese and English city aliases.
-4. Select **Sync source** or **Sync sources** and watch **Sync history**. Discover shows source provenance and links back to the posting. **Saved**, **Applied**, and **Manual import** work in both modes.
+Copy `.env.example` to `.env`, set `JOBRADAR_MODE=live`, and provide the existing server-side variables:
 
-Use a single Uvicorn worker bound to loopback. Live and Demo use separate database files by default. Set `JOBRADAR_DB` to override the file location. Agent runs may incur charges. If a run times out, use its remote ID to check the provider before launching another run. Only public listings are in scope. LinkedIn listings can be added manually.
+- `TINYFISH_API_KEY` for TinySearch, TinyFetch, and the optional TinyAgent fallback;
+- `JEV_API_KEY` for JD-mode candidate decisions;
+- `DEEPSEEK_API_KEY` for evidence-grounded explanations.
+
+Restart FastAPI after changing `.env`. Never put these keys in frontend code. Live use can spend provider credits.
+
+Default sync uses one TinySearch query per source and TinyFetch for the source listing and discovered job detail URLs. Search and listing Fetch run together; detail requests are batched in groups of at most 10, with up to 20 candidate URLs per source. Search results are leads, not verified jobs. Zero results do not establish that a company has no openings.
+
+Title mode matches comma-separated role keywords as alternatives and applies clear location/seniority constraints. JD mode sends one Jev Choice question per candidate in context-sized batches. DeepSeek explains only Strong/Possible decisions; Python drops unsupported evidence quotes and cannot change Jev's label. Low-confidence or malformed decisions are marked for review. Unchanged JD/profile/model inputs reuse stored decisions.
+
+TinyAgent is not part of default sync. From Watchlist, **Interactive fallback…** requires a separate browser confirmation and only reveals first-page listing links. It stops at CAPTCHA, login, or access denial. Blocked sources are skipped by bulk sync; selecting **Retry source** manually retries discovery. A timeout is not replayed automatically; inspect its remote run ID first.
+
+Use one Uvicorn worker bound to loopback. Live and Demo use separate database files by default. Set `JOBRADAR_DB` to override the file location. Only public read-only listing acquisition is in scope; LinkedIn postings can be imported manually.
 
 ## Verification
 
 ```sh
-python diagnose.py
 python -m pytest -q
 npm run build --prefix frontend
+git diff --check
 ```
 
-The [live validation CLI](live_check.py) runs one potentially billable acquisition through the application provider. Run it with a fresh database when the server is active.
+Automated provider tests use mocked HTTPX transports. They do not call providers or spend credits. `python live_check.py` is a potentially billable historical validation tool; the V2 default path is exercised by mocked tests. Do not run live checks unless you explicitly intend to use provider credits.
 
-```sh
-mkdir -p results
-JOBRADAR_DB=results/validation.db python live_check.py https://jobs.ashbyhq.com/linear \
-  --name Linear --keywords '' --location '' --seniority '' --confirm-paid-run
-```
+For an offline browser smoke, start a Demo server with a temporary database on port 8765, then run `node frontend/scripts/smoke.mjs`. Set `CHROMIUM_PATH` if Chrome is not installed at Playwright's default path. Leave `JOBRADAR_QA_LIVE` unset to keep the workflow Demo-only; screenshots go to `docs/screenshots` unless `JOBRADAR_SCREENSHOTS` is set.
 
-For the Chromium smoke test, start a separate Demo instance with a fresh database on port 8765 and keep the populated Live instance on port 8000. Install Chromium with `cd frontend && npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chromium binary. From the repository root, run `node frontend/scripts/smoke.mjs`. Set `JOBRADAR_QA_PAID_SOURCE` to an existing active source name only when you want the browser test to start a potentially billable live sync.
+## Project notes
 
-## Results and project notes
-
-- The first live batch stored 60 jobs across Cloudflare, Mozilla, and Linear via Ashby. A second batch added zero and preserved saved, applied, and read state. [Live sync evidence](docs/evaluation/live-sync.json)
-- TinyFish and the site-configured Chromium baseline each matched 60 out of 60 reference URLs. Chromium was faster. TinyFish used one source-independent template. [Benchmark results and methodology](docs/BENCHMARK.md)
-- [Architecture and limitations](docs/ARCHITECTURE.md) · [Decision log](docs/DECISIONS.md) · [Demo script and CV bullets](docs/DEMO.md) · [Progress](PROGRESS.md)
-- [Discover on desktop](docs/screenshots/discover-live.png) · [Discover on mobile](docs/screenshots/discover-mobile.png) · [Live sync history](docs/screenshots/sync-history-live.png) · [Live progress](docs/screenshots/sync-progress-live.png)
+- [V2 architecture](docs/ARCHITECTURE_V2.md) · [V2 decisions](docs/DECISIONS_V2.md) · [V2 evaluation](docs/EVALUATION_V2.md) · [Progress](PROGRESS.md)
+- Earlier live sync and benchmark evidence in `docs/evaluation/` and `docs/BENCHMARK.md` records the original TinyAgent MVP and is historical, not V2 Search/Fetch validation.

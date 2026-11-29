@@ -94,34 +94,32 @@ def test_local_origin_and_partial_job_state():
         assert (row['saved'], row['applied'], row['is_new']) == (1, 1, 0)
 
 
-def test_live_batch_isolates_malformed_source(monkeypatch):
+def test_live_batch_uses_search_and_fetch_without_agent(monkeypatch):
     import json
     import httpx
     import app as module
 
     real_client = httpx.AsyncClient
+    endpoints = []
 
     async def handler(request):
+        endpoints.append(request.url.host)
+        if request.url.host == 'api.search.tinyfish.ai':
+            assert request.url.params['location'] == 'VN'
+            assert request.url.params['language'] == 'en'
+            return httpx.Response(200, json={'results': [{'title': 'AI Engineer Intern', 'url': 'https://example.com/job/ai-intern'}]})
+        assert request.url.host == 'api.fetch.tinyfish.ai'
         payload = json.loads(request.content)
-        assert payload['browser_profile'] == 'lite'
-        assert payload['output_schema']['properties']['jobs']['maxItems'] == 20
-        successful = payload['url'] == 'https://example.com/jobs'
-        run_id = 'remote-ok' if successful else 'remote-bad'
-        result = {'jobs': ['malformed', {
-            'title': 'Live contract test', 'company': 'Test',
-            'job_url': 'https://example.com/sse-contract',
-        }], 'coverage': 'complete'} if successful else 'not JSON'
-        events = (
-            ': heartbeat\n\ndata: [1, 2]\n\n'
-            + 'data: ' + json.dumps({'type': 'STARTED', 'run_id': run_id}) + '\n\n'
-            + 'data: ' + json.dumps({
-                'type': 'COMPLETE', 'status': 'COMPLETED', 'run_id': run_id, 'result': result,
-            }) + '\n\n'
-        )
-        return httpx.Response(200, content=events)
+        assert len(payload['urls']) <= 10 and payload['format'] == 'markdown'
+        return httpx.Response(200, json={'results': [{
+            'url': url, 'title': 'AI Engineer Intern', 'company': 'Test',
+            'location': 'Ho Chi Minh City', 'markdown': 'AI Engineer Intern\nBuild Python services.',
+            'links': [], 'iframe_links': [],
+        } for url in payload['urls']], 'errors': []})
 
     monkeypatch.setattr(module, 'MODE', 'live')
     monkeypatch.setattr(module, 'KEY', 'mock-secret')
+    monkeypatch.setattr(module, 'JEV_KEY', '')
     monkeypatch.setattr(module.httpx, 'AsyncClient', lambda **options: real_client(
         transport=httpx.MockTransport(handler), **options
     ))
@@ -132,13 +130,9 @@ def test_live_batch_isolates_malformed_source(monkeypatch):
             if all(row['finished'] for row in results):
                 break
             time.sleep(.05)
-        successful = next(row for row in results if row['source_id'] == 'demo1')
-        assert (successful['status'], successful['remote_id'], successful['found']) == (
-            'partial', 'remote-ok', 1
-        )
-        assert successful['elapsed_seconds'] is not None
-        failures = [row for row in results if row['source_id'] != 'demo1']
-        assert len(failures) == 2
-        assert all(row['status'] == 'failed' and row['error'] == 'Invalid extraction JSON'
-                   and row['remote_id'] == 'remote-bad' for row in failures)
+        assert len(results) == 3
+        assert all(row['status'] == 'completed' and row['remote_id'] is None for row in results)
+        assert all(row['discovered_urls'] == 1 and row['fetched_urls'] == 1 for row in results)
+        assert 'agent.tinyfish.ai' not in endpoints
+        assert endpoints.count('api.search.tinyfish.ai') == 3
         assert 'mock-secret' not in client.get('/api/state').text
