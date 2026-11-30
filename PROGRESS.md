@@ -55,4 +55,13 @@ The earlier “not implemented yet” note above is historical and superseded by
 - Strengthened CV redaction for names beside titles, phone formats, and header portfolio URLs while preserving employment dates, GPA, and experience durations. CV remains local; only sanitized extracted text after consent reaches providers.
 - DeepSeek explanations retain cited natural-language fields only when references resolve to validated CV/JD evidence. Truncated output is rejected, and Jev Choice remains canonical. UI exposes all five score dimensions with confidence as diagnostic signals, not hiring probabilities.
 - Automated regression coverage added/updated for cache transitions, explanation retry, optional company, date provenance, PII, partial Fetch, and frontend contract.
-- Final verification: 68 tests passed with one existing Starlette/httpx deprecation warning; frontend TypeScript/Vite production build passed; `git diff --check` passed. These are mocked/local checks; no live-provider validation or credits were used.
+- Final mocked verification: 68 tests passed with one existing Starlette/httpx deprecation warning; frontend TypeScript/Vite production build passed; `git diff --check` passed. Live provider results are recorded separately below.
+
+
+## User-approved live API smoke — 2026-11-30
+
+- Used the existing local `.env` keys without printing them, an isolated `/tmp` SQLite database, and no real CV. No TinyAgent was invoked.
+- TinySearch was limited to its first search result, but Bosch's fetched listing page contributed additional links: 19 URLs were discovered, 15 fetched, and 4 failed. Coverage was correctly reported `partial`; 15 records were stored in the temporary database.
+- Jev processed those 15 candidates. Provider-reported usage was 22,395 input and 3,636 output tokens. The decisions included review/insufficient/not-relevant outcomes; none was Strong/Possible, so the actual discovery run did not call DeepSeek. This is a live contract smoke, not a job-quality evaluation.
+- DeepSeek was tested separately with one synthetic CV/JD candidate. The first response parsed but Python rejected its evidence; tightening the output schema exposed DeepSeek's requirement that JSON mode prompts explicitly contain the word “JSON”. After fixing the prompt and bumping the explanation prompt version to `cv-evidence-v3`, a new live response parsed and passed evidence validation. The two intervening HTTP 400 responses reported no token usage. Successful DeepSeek responses reported 481/653 and 584/349 input/output tokens, respectively.
+- No actual CV data was sent. The labelled 20–30-pair live matching-quality evaluation remains outstanding.

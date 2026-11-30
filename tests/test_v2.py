@@ -609,7 +609,7 @@ def test_deepseek_prompt_requests_career_and_application_sections_and_sanitized_
     content = bodies[0]["messages"][1]["content"]
     assert "Built Python APIs." in content
     system = bodies[0]["messages"][0]["content"]
-    for expected in ("matched_evidence", "gaps", "score_interpretation", "role_responsibilities", "career_relevance", "application_strategy", "cv_quote", "jd_quote"):
+    for expected in ("JSON", "matched_evidence", "gaps", "score_interpretation", "role_responsibilities", "career_relevance", "application_strategy", "cv_quote", "jd_quote"):
         assert expected in system
 
 
