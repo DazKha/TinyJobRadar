@@ -17,6 +17,7 @@ async def main():
     p.add_argument("--keywords", default="Software Engineer, AI Engineer")
     p.add_argument("--location", default="Vietnam")
     p.add_argument("--seniority", default="Intern, Fresher, Junior")
+    p.add_argument("--desired-jd", default="", help="Enable JD matching when nonblank")
     p.add_argument("--output", default="results/live.json")
     p.add_argument("--confirm-paid-run", action="store_true")
     a = p.parse_args()
@@ -28,14 +29,13 @@ async def main():
     sid = "validation-" + m.uuid.uuid4().hex
     rid = m.uuid.uuid4().hex
     with m.db() as c:
-        c.execute(
-            "INSERT INTO sources VALUES(?,?,?,?,0)", (sid, a.name, url, "company")
-        )
+        c.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (sid, a.name, url, "company"))
         c.execute(
             "INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)",
             (rid, rid, sid, "queued", "Waiting", m.now()),
         )
-    prefs = dict(keywords=a.keywords, location=a.location, seniority=a.seniority)
+    prefs = dict(keywords=a.keywords, location=a.location, seniority=a.seniority,
+                 search_mode="jd" if a.desired_jd.strip() else "title", desired_jd=a.desired_jd)
     start = time.monotonic()
     await m.worker(dict(id=sid, url=url, name=a.name), prefs, rid, asyncio.Semaphore(1))
     run = m.rows("SELECT * FROM runs WHERE id=?", (rid,))[0]

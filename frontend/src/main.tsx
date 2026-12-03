@@ -20,6 +20,7 @@ const menu = [
 type Page = typeof menu[number]['title']
 type Flag = 'saved' | 'applied' | 'is_new'
 type PostedWindow = '24h' | '3d' | '7d' | '14d' | '30d' | 'any'
+type JobSort = 'fit' | 'posted' | 'discovered'
 type Mutate = (operation: () => Promise<unknown>, success: string) => Promise<boolean>
 const feed = new Set<Page>(['Discover', 'Saved', 'Applied'])
 const titles: Record<Page, string> = {
@@ -57,6 +58,14 @@ function withinPostedWindow(job: Job, window: PostedWindow) {
   const timestamp = Date.parse(job.posted_at)
   const age = Date.now() - timestamp
   return Number.isFinite(timestamp) && age >= 0 && age <= limit * 86_400_000
+}
+
+function freshnessBand(job: Job) {
+  if (!reliablePostedDate(job)) return 4
+  if (withinPostedWindow(job, '7d')) return 0
+  if (withinPostedWindow(job, '14d')) return 1
+  if (withinPostedWindow(job, '30d')) return 2
+  return 3
 }
 
 function formatSourceDate(value: string | null) {
@@ -220,6 +229,8 @@ function App() {
   const [unreadOnly, setUnreadOnly] = useState(false)
   const [postedWithin, setPostedWithin] = useState<PostedWindow>('30d')
   const [includeUnknownDates, setIncludeUnknownDates] = useState(true)
+  const [showOtherDecisions, setShowOtherDecisions] = useState(false)
+  const [jobSort, setJobSort] = useState<JobSort>('posted')
   const [writing, setWriting] = useState(false)
   const mutationVersion = useRef(0)
   const mutationPending = useRef(false)
@@ -285,14 +296,21 @@ function App() {
   const canSync = !!state && (state.mode === 'demo' || state.configured) && !writing && !syncing
   const jobs = state?.jobs.filter(job =>
     (page === 'Discover' || (page === 'Saved' ? job.saved : job.applied)) &&
+    (page !== 'Discover' || state.preferences.search_mode !== 'jd' || showOtherDecisions ||
+      (job.match_profile === state.search_profile && ['strong', 'possible'].includes(job.match_decision || ''))) &&
     (!unreadOnly || job.is_new) &&
     (reliablePostedDate(job) ? withinPostedWindow(job, postedWithin) : includeUnknownDates) &&
     [job.title, job.company, job.location, job.employment_type, job.description, job.match_reason].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   ).sort((a, b) => {
-    if (state?.preferences.search_mode === 'jd' && a.match_profile === state.search_profile && b.match_profile === state.search_profile) {
-      const bandDifference = (decisionRank[a.match_decision || ''] ?? 5) - (decisionRank[b.match_decision || ''] ?? 5)
+    if (jobSort === 'discovered') return Date.parse(b.first_seen) - Date.parse(a.first_seen)
+    if (jobSort === 'fit' && state?.preferences.search_mode === 'jd') {
+      const aRank = a.match_profile === state.search_profile ? (decisionRank[a.match_decision || ''] ?? 5) : 6
+      const bRank = b.match_profile === state.search_profile ? (decisionRank[b.match_decision || ''] ?? 5) : 6
+      const bandDifference = aRank - bRank
       if (bandDifference) return bandDifference
-      const scoreDifference = (b.fit_score ?? -1) - (a.fit_score ?? -1)
+      const freshnessDifference = freshnessBand(a) - freshnessBand(b)
+      if (freshnessDifference) return freshnessDifference
+      const scoreDifference = aRank < 5 ? (b.fit_score ?? -1) - (a.fit_score ?? -1) : 0
       if (scoreDifference) return scoreDifference
     }
     const aDate = reliablePostedDate(a) && a.posted_at ? Date.parse(a.posted_at) : Number.NEGATIVE_INFINITY
@@ -309,6 +327,8 @@ function App() {
     setUnreadOnly(false)
     setPostedWithin('30d')
     setIncludeUnknownDates(true)
+    setShowOtherDecisions(false)
+    setJobSort('posted')
   }
 
   return <div className="shell">
@@ -343,7 +363,11 @@ function App() {
             <label className="filter-select">Posted within<select aria-label="Posted within" value={postedWithin} onChange={event => setPostedWithin(event.target.value as PostedWindow)}>
               <option value="24h">24 hours</option><option value="3d">3 days</option><option value="7d">7 days</option><option value="14d">14 days</option><option value="30d">30 days</option><option value="any">Any time</option>
             </select></label>
+            <label className="filter-select">Sort by<select aria-label="Sort jobs" value={jobSort} onChange={event => setJobSort(event.target.value as JobSort)}>
+              <option value="posted">Newest posting</option><option value="fit">Best fit + recency</option><option value="discovered">Recently discovered</option>
+            </select></label>
             <label className="check"><input type="checkbox" checked={includeUnknownDates} onChange={event => setIncludeUnknownDates(event.target.checked)} /> Include date unavailable</label>
+            {page === 'Discover' && state.preferences.search_mode === 'jd' && <label className="check"><input type="checkbox" checked={showOtherDecisions} onChange={event => setShowOtherDecisions(event.target.checked)} /> Show other decisions</label>}
             <label className="check"><input type="checkbox" checked={unreadOnly} onChange={event => setUnreadOnly(event.target.checked)} /> Unread only</label>
           </div>
           <p className="result-count">{jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}{page === 'Discover' ? ` · ${state.preferences.search_mode === 'jd' ? 'Next sync: desired JD' : 'Next sync: title search'} · ${state.preferences.location || 'anywhere'}` : ''}</p>

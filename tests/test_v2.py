@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timezone
 import json
 import sqlite3
 import stat
@@ -10,6 +11,363 @@ from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 import app as module
+
+
+def test_bosch_feed_uses_public_postings_with_verified_dates(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "bosch.db")
+    module.init()
+    source = {"id": "bosch", "name": "Bosch Vietnam", "kind": "company", "url": "https://jobs.bosch.com/vi/?pages=1&country=vn"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("bosch-run", "bosch-run", "bosch", "running", "probe", module.now()))
+
+    def respond(request):
+        if request.url.path.endswith("/postings"):
+            return httpx.Response(200, json={"totalFound": 1, "content": [{"id": "123", "name": "AI Engineer Intern", "releasedDate": "2026-12-02T08:00:00Z", "location": {"country": "vn", "city": "Ho Chi Minh"}}]})
+        if request.url.path.endswith("/postings/123"):
+            return httpx.Response(200, json={"id": "123", "name": "AI Engineer Intern", "releasedDate": "2026-12-02T08:00:00Z", "postingUrl": "https://jobs.smartrecruiters.com/BoschGroup/123-ai-engineer-intern", "company": {"name": "Bosch"}, "location": {"country": "vn", "city": "Ho Chi Minh"}, "jobAd": {"sections": {"jobDescription": {"text": "<p>Build Python APIs for AI applications.</p>"}, "qualifications": {"text": "<p>Python</p>"}}}})
+        return httpx.Response(404)
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    items, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": "AI Engineer", "location": "Vietnam", "seniority": "Intern"}, "bosch-run"))
+    assert coverage == "complete" and error is None
+    assert len(items) == 1
+    assert items[0]["job_url"] == "https://jobs.smartrecruiters.com/BoschGroup/123-ai-engineer-intern"
+    assert items[0]["posted_at_source"] == "ats_api"
+    assert items[0]["posted_at"] == "2026-12-02T08:00:00+00:00"
+    assert "Build Python APIs" in items[0]["description"]
+    assert metrics["fetched_urls"] == 1
+
+
+def test_other_smartrecruiters_board_uses_its_own_tenant(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "smartrecruiters.db")
+    module.init()
+    source = {"id": "smart", "name": "SmartRecruiters", "kind": "company", "url": "https://careers.smartrecruiters.com/SmartRecruiters"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("run", "run", source["id"], "running", "probe", module.now()))
+
+    def respond(request):
+        assert request.url.path.startswith("/v1/companies/SmartRecruiters/postings")
+        assert "country" not in request.url.params
+        if request.url.path.endswith("/postings"):
+            return httpx.Response(200, json={"totalFound": 1, "content": [{"id": "123", "name": "Software Engineer", "location": {"country": "us", "city": "San Francisco"}}]})
+        return httpx.Response(200, json={"id": "123", "name": "Software Engineer", "releasedDate": "2026-12-02T08:00:00Z", "postingUrl": "https://jobs.smartrecruiters.com/SmartRecruiters/123-software-engineer", "company": {"name": "SmartRecruiters"}, "location": {"country": "us", "fullLocation": "San Francisco, USA"}, "jobAd": {"sections": {"jobDescription": {"text": "<p>Build software services.</p>"}}}})
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": "Software Engineer", "location": "", "seniority": ""}, "run"))
+    assert coverage == "complete" and error is None
+    assert len(jobs) == 1 and jobs[0]["job_url"] == "https://jobs.smartrecruiters.com/SmartRecruiters/123-software-engineer"
+    assert jobs[0]["posted_at_source"] == "ats_api"
+
+
+def test_dover_feed_uses_board_tenant_and_first_published(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "dover.db")
+    module.init()
+    source = {"id": "dover", "name": "TinyFish", "kind": "company", "url": "https://jobs.dover.com/TinyFish/careers/abc"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("run", "run", source["id"], "running", "probe", module.now()))
+
+    def respond(request):
+        assert request.url.path == "/feed/v1/boards/tinyfish/jobs"
+        return httpx.Response(200, json={"jobs": [{"id": "abc-123", "title": "AI Engineer Intern", "company_name": "TinyFish", "absolute_url": "https://jobs.dover.com/tinyfish/abc-123?rs=track", "content": "<p>Build Python AI services and LLM applications.</p>", "first_published": "2026-12-02T08:00:00Z", "updated_at": "2026-12-02T09:00:00Z", "location": {"name": "Ho Chi Minh City, Viet Nam"}}]})
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": "AI Engineer", "location": "Vietnam", "seniority": "Intern"}, "run"))
+    assert coverage == "complete" and error is None
+    assert len(jobs) == 1 and jobs[0]["job_url"] == "https://jobs.dover.com/tinyfish/abc-123"
+    assert jobs[0]["posted_at_source"] == "ats_api"
+    assert jobs[0]["posted_at"] == "2026-12-02T08:00:00+00:00"
+    assert jobs[0]["updated_at"] == "2026-12-02T09:00:00+00:00"
+    assert metrics["discovered_urls"] == 1
+
+
+def test_greenhouse_feed_excludes_old_postings_using_first_published(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "greenhouse.db")
+    module.init()
+    source = {"id": "gh", "name": "WorldQuant", "kind": "company", "url": "https://job-boards.greenhouse.io/worldquant"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("run", "run", source["id"], "running", "probe", module.now()))
+
+    def record(job_id, published):
+        return {"id": job_id, "title": "Software Engineer", "absolute_url": f"https://job-boards.greenhouse.io/worldquant/jobs/{job_id}", "first_published": published, "updated_at": "2026-12-02T09:00:00Z", "location": {"name": "Hanoi OR Ho Chi Minh City"}, "content": "<p>Responsibilities: Build Python data services. Requirements: Python.</p>"}
+
+    def respond(request):
+        assert request.url.path == "/v1/boards/worldquant/jobs"
+        assert request.url.params["content"] == "true"
+        return httpx.Response(200, json={"jobs": [record(123, "2026-12-02T08:00:00Z"), record(456, "2023-03-27T14:58:25-04:00")]})
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": "Software Engineer", "location": "Vietnam", "seniority": ""}, "run"))
+    assert coverage == "complete" and error is None
+    assert len(jobs) == 1 and jobs[0]["job_url"].endswith("/jobs/123")
+    assert jobs[0]["posted_at_source"] == "ats_api" and jobs[0]["posted_at"] == "2026-12-02T08:00:00+00:00"
+    assert jobs[0]["updated_at"] == "2026-12-02T09:00:00+00:00"
+    assert metrics["search_results"] == 2 and metrics["discovered_urls"] == 1
+
+
+def test_ashby_feed_uses_listed_tenant_jobs_and_published_at(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "ashby.db")
+    module.init()
+    source = {"id": "ashby", "name": "Supabase", "kind": "company", "url": "https://jobs.ashbyhq.com/supabase"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("run", "run", source["id"], "running", "probe", module.now()))
+
+    def job(job_id, published, listed=True, tenant="supabase"):
+        return {"id": job_id, "title": "Platform Engineer", "jobUrl": f"https://jobs.ashbyhq.com/{tenant}/{job_id}", "publishedAt": published, "isListed": listed, "location": "Remote, Global", "descriptionPlain": "Build Python platform services and reliable APIs.", "employmentType": "FullTime"}
+
+    def respond(request):
+        assert request.url.path == "/posting-api/job-board/supabase"
+        return httpx.Response(200, json={"jobs": [job("fresh", "2026-12-02T08:00:00Z"), job("old", "2021-04-30T16:21:55Z"), job("hidden", "2026-12-02T08:00:00Z", False), job("other", "2026-12-02T08:00:00Z", True, "other")]})
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": "Platform Engineer", "location": "Vietnam", "seniority": ""}, "run"))
+    assert coverage == "complete" and error is None
+    assert len(jobs) == 1 and jobs[0]["job_url"] == "https://jobs.ashbyhq.com/supabase/fresh"
+    assert jobs[0]["posted_at_source"] == "ats_api" and jobs[0]["posted_at"] == "2026-12-02T08:00:00+00:00"
+    assert metrics["search_results"] == 4 and metrics["discovered_urls"] == 1
+
+
+def test_lever_feed_verifies_posting_date_and_tenant(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "lever.db")
+    module.init()
+    source = {"id": "lever", "name": "Palantir", "kind": "company", "url": "https://jobs.lever.co/palantir"}
+
+    def job(job_id, tenant="palantir"):
+        return {"text": "Backend Software Engineer", "hostedUrl": f"https://jobs.lever.co/{tenant}/{job_id}",
+                "createdAt": 1793700000000, "descriptionPlain": "Build Python data services.",
+                "categories": {"location": "Remote - USA", "commitment": "Full-time"}}
+
+    def respond(request):
+        if request.url.host == "api.lever.co":
+            malformed = job("undated")
+            malformed["createdAt"] = "not-a-timestamp"
+            return httpx.Response(200, json=[job("fresh"), job("old"), job("other", "other-company"), malformed])
+        posting = request.url.path.rsplit("/", 1)[-1]
+        if posting == "undated":
+            return httpx.Response(200, text="Job detail without source posting date")
+        date_posted = "2026-12-02" if posting == "fresh" else "2024-01-01"
+        return httpx.Response(200, text=f'<script type="application/ld+json">{{"@type":"JobPosting","datePosted":"{date_posted}"}}</script>')
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(
+        source, {"search_mode": "title", "keywords": "Backend Software Engineer", "location": "", "seniority": ""}, "run"))
+    assert len(jobs) == 2 and jobs[0]["job_url"] == "https://jobs.lever.co/palantir/fresh"
+    assert jobs[0]["posted_at"] == "2026-12-02" and jobs[0]["posted_at_source"] == "schema_date_posted"
+    assert jobs[1]["posted_at"] is None and jobs[1]["posted_at_confidence"] == "unknown"
+    assert coverage == "partial" and metrics["failed_urls"] == 2  # Other tenant and undated detail.
+    assert metrics["fetched_urls"] == 3  # Old posting is readable, not a fetch failure.
+
+
+def test_live_check_works_with_migrated_source_schema(tmp_path, monkeypatch):
+    import live_check
+    monkeypatch.setattr(module, "DB", tmp_path / "live-check.db")
+    module.init()
+    monkeypatch.setattr(module, "MODE", "live")
+    monkeypatch.setattr(module, "KEY", "test-key")
+    output = tmp_path / "report.json"
+    monkeypatch.setattr("sys.argv", ["live_check.py", "https://example.com/jobs", "--confirm-paid-run", "--output", str(output)])
+
+    async def fake_worker(source, prefs, run, semaphore):
+        module.update(run, status="completed", found=0)
+
+    monkeypatch.setattr(module, "worker", fake_worker)
+    assert asyncio.run(live_check.main()) == 0
+    assert json.loads(output.read_text())["run"]["status"] == "completed"
+
+
+def test_generic_source_rejects_other_tenants_and_unrelated_domains():
+    source = {"url": "https://jobs.dover.com/TinyFish/careers/abc", "kind": "company"}
+    assert module.source_owned_url("https://jobs.dover.com/TinyFish/de827965-129f-4987-956d-083709fa1fd7", source)
+    assert not module.source_owned_url("https://jobs.dover.com/tempo-labs/486d3c0c", source)
+    assert not module.source_owned_url("https://news.example/ai-engineer-story", source)
+    lever = {"url": "https://jobs.lever.co/lever", "kind": "company"}
+    assert module.source_owned_url("https://jobs.lever.co/lever/123", lever)
+    assert not module.source_owned_url("https://jobs.lever.co/other-company/123", lever)
+    assert not module.linked_posting_url("https://jobs.lever.co/other-company/868e5dc9-73d1-4e5b-974b-526976dec577", lever)
+    normal = {"url": "https://career.vng.com.vn/en/job-search", "kind": "company"}
+    assert module.source_owned_url("https://career.vng.com.vn/en/job/123", normal)
+    assert module.is_bosch_source({"url": "https://jobs.bosch.com/vi/?pages=1&country=vn"})
+    assert not module.is_bosch_source({"url": "https://jobs.bosch.com/de/?country=de"})
+
+
+def test_generic_source_reports_partial_when_search_only_finds_other_tenants(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "other-tenants.db")
+    module.init()
+    source = {"id": "tinyfish", "name": "TinyFish", "url": "https://careers.tinyfish.example/jobs", "kind": "company"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("run", "run", source["id"], "running", "probe", module.now()))
+
+    async def search(*args, **kwargs):
+        return {"results": [{"url": "https://careers.other-company.example/jobs/123", "title": "AI Engineer"}]}
+
+    async def fetch(urls, purpose):
+        assert urls == [source["url"]]
+        return {module.canonical(source["url"]): {"url": source["url"], "text": "Careers", "links": []}}
+
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": ""}, "run"))
+    assert not jobs and metrics["discovered_urls"] == 0
+    assert coverage == "partial" and "source-owned" in error
+
+
+def test_generic_detail_guard_rejects_career_navigation_and_accepts_jd():
+    source = {"url": "https://career.vng.com.vn/en/job-search", "kind": "company"}
+    assert not module.is_individual_job_detail({"title": "VNG Careers - About VNG", "text": "Our team and culture at VNG."}, "https://career.vng.com.vn/en/about-vng", source)
+    assert module.is_individual_job_detail({"title": "AI Engineer, Zalopay", "text": "Responsibilities: Build AI services. Requirements: Python experience."}, "https://career.vng.com.vn/en/job-search/detail/6737-ai-engineer", source)
+    assert module.is_individual_job_detail({"title": "Stripe Careers | Software Engineer", "text": "Responsibilities: Build production software. Requirements: Python."}, "https://job-boards.greenhouse.io/stripe/jobs/8175656", {"url": "https://job-boards.greenhouse.io/stripe"})
+
+
+def test_generic_fetch_enriches_source_date_from_jobposting_schema(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "generic-date.db")
+    module.init()
+    source = {"id": "career", "name": "Career", "url": "https://careers.example.com/jobs", "kind": "company"}
+    detail_url = "https://careers.example.com/jobs/ai-engineer"
+
+    async def search(*args, **kwargs):
+        return {"results": [{"url": detail_url, "title": "AI Engineer"}]}
+
+    async def fetch(urls, purpose):
+        if urls == [source["url"]]:
+            return {module.canonical(source["url"]): {"url": source["url"], "text": "Open roles", "links": [detail_url]}}
+        return {detail_url: {"url": detail_url, "title": "AI Engineer", "text": "Responsibilities: Build Python AI services. Requirements: Python and APIs."}}
+
+    def respond(request):
+        assert str(request.url) == detail_url
+        return httpx.Response(200, text='<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-12-02"}</script>')
+
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    original = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(
+        source, {"search_mode": "title", "keywords": "AI Engineer", "location": "", "seniority": ""}, "run"))
+    assert coverage == "complete" and error is None
+    assert len(jobs) == 1 and jobs[0]["posted_at"] == "2026-12-02"
+    assert jobs[0]["posted_at_source"] == "schema_date_posted"
+    assert metrics["fetch_requests"] == 3
+
+
+def test_generic_public_html_recovers_tinyfetch_proxy_errors(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "direct-html.db")
+    module.init()
+    source = {"id": "career", "name": "Career", "url": "https://careers.example.com/jobs", "kind": "company"}
+    detail_url = "https://careers.example.com/jobs/ai-engineer"
+
+    async def search(*args, **kwargs):
+        return {"results": [{"url": detail_url, "title": "AI Engineer"}]}
+
+    async def fetch(urls, purpose):
+        return {module.canonical(url): {"error": "proxy_error"} for url in urls}
+
+    def respond(request):
+        if request.url.path == "/jobs":
+            return httpx.Response(200, text='<html><main><a href="/jobs/ai-engineer">AI Engineer</a></main></html>')
+        return httpx.Response(200, text='<html><title>AI Engineer</title><main><h1>AI Engineer</h1><h2>Responsibilities</h2><p>Build Python AI services and APIs.</p><h2>Requirements</h2><p>Python experience.</p></main><script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-12-02"}</script></html>')
+
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    original = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(
+        source, {"search_mode": "title", "keywords": "AI Engineer", "location": "", "seniority": ""}, "run"))
+    assert len(jobs) == 1 and jobs[0]["job_url"] == detail_url
+    assert jobs[0]["posted_at"] == "2026-12-02"
+    assert "Build Python AI services" in jobs[0]["description"]
+    assert coverage == "complete" and error is None
+
+
+def test_verified_old_posting_is_not_a_current_discovery_candidate():
+    recent = {"posted_at": "2026-12-01", "posted_at_source": "ats_api", "posted_at_confidence": "high"}
+    old = {**recent, "posted_at": "2026-10-01"}
+    unknown = {"posted_at": None, "posted_at_source": "unknown", "posted_at_confidence": "unknown"}
+    current = datetime(2026, 12, 2, tzinfo=timezone.utc)
+    assert module.current_discovery_candidate(recent, current)
+    assert not module.current_discovery_candidate(old, current)
+    assert module.current_discovery_candidate(unknown, current)
+
+
+def test_vietnam_filter_keeps_remote_jobs_only_with_vietnam_eligibility():
+    prefs = {"location": "Vietnam", "seniority": ""}
+    assert module.hard_mismatch({"location": "Remote", "description": "Worldwide hiring, including Vietnam.", "title": "Engineer"}, prefs) is None
+    assert module.hard_mismatch({"location": "Remote, Global", "description": "Build database systems.", "title": "Engineer"}, prefs) is None
+    assert module.hard_mismatch({"location": "Remote", "description": "Remote within the United States only.", "title": "Engineer"}, prefs) == "location"
+
+
+def test_generic_proxy_error_explains_missing_job_details(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "proxy-error.db")
+    module.init()
+    source = {"id": "career", "name": "Career", "url": "https://careers.example.com/jobs", "kind": "company"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("run", "run", source["id"], "running", "probe", module.now()))
+
+    async def search(*args, **kwargs):
+        return {"results": [{"url": "https://careers.example.com/jobs/ai-engineer", "title": "AI Engineer"}]}
+
+    async def fetch(urls, purpose):
+        if urls == [source["url"]]:
+            return {module.canonical(source["url"]): {"url": source["url"], "text": "Careers", "links": []}}
+        return {urls[0]: {"error": "proxy_error", "message": ""}}
+
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": ""}, "run"))
+    assert not jobs and coverage == "partial" and metrics["failed_urls"] == 1
+    assert "job descriptions" in error and "interactive fallback" in error
+
+
+def test_listing_fetch_error_cannot_claim_complete_empty_source(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "listing-error.db")
+    module.init()
+    source = {"id": "career", "name": "Career", "url": "https://careers.example.com/jobs", "kind": "company"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("run", "run", source["id"], "running", "probe", module.now()))
+
+    async def search(*args, **kwargs):
+        return {"results": []}
+
+    async def fetch(urls, purpose):
+        return {module.canonical(source["url"]): {"error": "proxy_error", "message": ""}}
+
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": ""}, "run"))
+    assert not jobs and metrics["discovered_urls"] == 0
+    assert coverage == "partial" and "listing" in error.lower()
+
+
+def test_ambiguous_empty_listing_is_partial_not_verified_no_openings(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "ambiguous-empty.db")
+    module.init()
+    source = {"id": "career", "name": "Career", "url": "https://careers.example.com/jobs", "kind": "company"}
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)", (source["id"], source["name"], source["url"], source["kind"]))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started) VALUES(?,?,?,?,?,?)", ("run", "run", source["id"], "running", "probe", module.now()))
+
+    async def search(*args, **kwargs):
+        return {"results": []}
+
+    async def fetch(urls, purpose):
+        return {module.canonical(source["url"]): {"text": "Join our team", "links": []}}
+
+    monkeypatch.setattr(module, "tiny_search", search)
+    monkeypatch.setattr(module, "tiny_fetch", fetch)
+    jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": ""}, "run"))
+    assert not jobs and metrics["discovered_urls"] == 0
+    assert coverage == "partial" and "source-owned" in error
 
 
 def _text_pdf(text):
@@ -197,19 +555,23 @@ def test_jev_score_responses_are_normalized_for_diagnostics_not_decision():
     assert result["score_dimensions"]["career_alignment_fit"] == pytest.approx(100)
     assert result["score_confidence"] == pytest.approx(0.9)
     invalid = module.parse_jev_answers({"answers": {"b:choice": {"choice": "strong", "confidence": 0.95}, "b:score:overall_fit": {"score": 99, "confidence": 1}}}, ["b"])["b"]
-    assert invalid["decision"] == "needs_review"
+    assert invalid["decision"] == "strong"
     assert invalid["fit_score"] is None
 
 
-def test_jev_choice_score_conflict_routes_to_review_without_rewriting_choice():
+def test_jev_choice_remains_canonical_when_score_conflicts():
     answers = {"candidate:choice": {"choice": "strong", "confidence": 0.96}}
     for dimension in module.JEV_SCORE_CRITERIA:
         value = 1 if dimension == "overall_fit" else 4
         answers[f"candidate:score:{dimension}"] = {"score": value, "confidence": 0.9, "legend": {str(i): str(i) for i in range(5)}, "probabilities": {str(i): float(i == value) for i in range(5)}}
     result = module.parse_jev_answers({"answers": answers}, ["candidate"])["candidate"]
     assert result["choice"] == "strong"
-    assert result["decision"] == "needs_review"
+    assert result["decision"] == "strong"
     assert result["fit_score"] == 25
+
+    answers["candidate:score:overall_fit"]["confidence"] = 0.2
+    low_score_confidence = module.parse_jev_answers({"answers": answers}, ["candidate"])["candidate"]
+    assert low_score_confidence["decision"] == "strong"
 
 
 def test_cv_fingerprint_changes_decision_cache_key():
@@ -319,7 +681,7 @@ def test_discovery_preserves_success_when_another_detail_requires_interaction(tm
 def test_production_discovery_recomputes_old_strong_decision_when_target_jd_changes(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "DB", tmp_path / "jd-change.db")
     module.init()
-    url = "https://jobs.example/role/1"
+    url = "https://board.example/role/1"
     async def search(*args, **kwargs):
         return {"results": [{"title": "AI Engineer", "url": url}]}
     async def fetch(urls, purpose):
@@ -353,7 +715,7 @@ def test_production_discovery_recomputes_old_strong_decision_when_target_jd_chan
 def test_deepseek_failure_retries_without_repeating_jev_decision(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "DB", tmp_path / "retry-explanation.db")
     module.init()
-    url = "https://jobs.example/role/retry"
+    url = "https://board.example/role/retry"
     async def search(*args, **kwargs):
         return {"results": [{"title": "AI Engineer", "url": url}]}
     async def fetch(urls, purpose):
@@ -524,7 +886,7 @@ def test_jev_missing_invalid_or_low_confidence_answers_need_review():
         }},
         ["a", "b", "c", "d"],
     )
-    assert parsed["a"]["decision"] == "needs_review"
+    assert parsed["a"]["decision"] == "strong"
     assert parsed["b"]["decision"] == "needs_review"
     assert parsed["c"]["decision"] == "needs_review"
     assert parsed["d"]["decision"] == "needs_review"
@@ -672,8 +1034,8 @@ def test_blocked_source_is_excluded_from_default_sync_selection(monkeypatch):
 
 def test_one_blocked_detail_does_not_discard_successful_details(tmp_path, monkeypatch):
     listing_url = "https://bosch.example/jobs"
-    good_url = "https://jobs.example/ai-engineer"
-    blocked_url = "https://jobs.example/blocked-role"
+    good_url = "https://bosch.example/jobs/ai-engineer"
+    blocked_url = "https://bosch.example/jobs/blocked-role"
     database = tmp_path / "partial-details.db"
     monkeypatch.setattr(module, "DB", database)
     module.init()
@@ -831,6 +1193,8 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(tmp_path, monkey
 
     async def handler(request):
         host = request.url.host
+        if host == "jobs.smartrecruiters.com":
+            return httpx.Response(200, text='<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-12-02"}</script>')
         if host == "api.search.tinyfish.ai":
             requests["search"] += 1
             assert request.url.params["location"] == "VN"

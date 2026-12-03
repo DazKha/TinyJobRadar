@@ -64,7 +64,7 @@ h3 { font-weight: 690; }
 .avatar { @apply grid place-items-center; width: 42px; height: 42px; border-radius: 10px; color: #305b48; background: #ecf2e7; font-weight: 750; font-size: 13px; letter-spacing: .03em; }
 .bookmark { @apply grid place-items-center rounded-lg; height: 36px; width: 36px; border: 1px solid var(--border); color: #205a44; }
 .bookmark:hover:not(:disabled) { background: #e8f4eb; }
-.job-company { @apply flex items-center gap-2; font-size: 13px; color: var(--muted); }
+.job-company { @apply flex items-center gap-2 flex-wrap; font-size: 13px; color: var(--muted); }
 .badge { display: inline-block; border-radius: 99px; padding: 3px 9px; font-size: 11px; font-weight: 700; text-transform: capitalize; white-space: nowrap; }
 .green { color: #1e6248; background: #e4f3e8; }
 .neutral { background: #edf0eb; color: #4b5c51; }

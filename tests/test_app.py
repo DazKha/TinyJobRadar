@@ -94,7 +94,7 @@ def test_local_origin_and_partial_job_state():
         assert (row['saved'], row['applied'], row['is_new']) == (1, 1, 0)
 
 
-def test_live_batch_uses_search_and_fetch_without_agent(monkeypatch):
+def test_live_generic_source_uses_search_and_fetch_without_agent(monkeypatch):
     import json
     import httpx
     import app as module
@@ -107,7 +107,9 @@ def test_live_batch_uses_search_and_fetch_without_agent(monkeypatch):
         if request.url.host == 'api.search.tinyfish.ai':
             assert request.url.params['location'] == 'VN'
             assert request.url.params['language'] == 'en'
-            return httpx.Response(200, json={'results': [{'title': 'AI Engineer Intern', 'url': 'https://example.com/job/ai-intern'}]})
+            return httpx.Response(200, json={'results': [{'title': 'AI Engineer Intern', 'url': 'https://career.vng.com.vn/en/job/ai-intern'}]})
+        if request.url.host == 'career.vng.com.vn':
+            return httpx.Response(200, text='<script type="application/ld+json">{"@type":"JobPosting","datePosted":"2026-12-02"}</script>')
         assert request.url.host == 'api.fetch.tinyfish.ai'
         payload = json.loads(request.content)
         assert len(payload['urls']) <= 10 and payload['format'] == 'markdown'
@@ -123,16 +125,18 @@ def test_live_batch_uses_search_and_fetch_without_agent(monkeypatch):
     monkeypatch.setattr(module.httpx, 'AsyncClient', lambda **options: real_client(
         transport=httpx.MockTransport(handler), **options
     ))
+    with module.db() as connection:
+        connection.execute("INSERT OR REPLACE INTO sources(id,name,url,kind,active,blocked) VALUES('vng-live-test','VNG','https://career.vng.com.vn/en/job-search','company',1,0)")
     with TestClient(app) as client:
-        batch = client.post('/api/sync').json()['batch']
+        batch = client.post('/api/sync?source_id=vng-live-test').json()['batch']
         for _ in range(40):
             results = rows('SELECT * FROM runs WHERE batch=?', (batch,))
             if all(row['finished'] for row in results):
                 break
             time.sleep(.05)
-        assert len(results) == 3
+        assert len(results) == 1
         assert all(row['status'] == 'completed' and row['remote_id'] is None for row in results)
         assert all(row['discovered_urls'] == 1 and row['fetched_urls'] == 1 for row in results)
         assert 'agent.tinyfish.ai' not in endpoints
-        assert endpoints.count('api.search.tinyfish.ai') == 3
+        assert endpoints.count('api.search.tinyfish.ai') == 1
         assert 'mock-secret' not in client.get('/api/state').text
