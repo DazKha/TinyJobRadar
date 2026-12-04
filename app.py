@@ -4564,6 +4564,23 @@ def job_state(s: JobState):
     return {"ok": True}
 
 
+@app.delete("/api/jobs")
+def delete_all_jobs():
+    """Reset collected jobs and their derived state for a fresh discovery run."""
+    with db() as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        if connection.execute("SELECT 1 FROM runs WHERE finished IS NULL LIMIT 1").fetchone():
+            raise HTTPException(409, "Wait for the current sync to finish before deleting jobs")
+        removed = connection.execute("SELECT COUNT(*) FROM jobs").fetchone()[0]
+        for table in (
+            "job_observations", "provenance", "job_url_aliases", "job_identities",
+            "potential_duplicates", "job_content_cache", "discovery_queue",
+            "evaluation_cache", "explanation_cache", "jobs", "runs", "sync_batches",
+        ):
+            connection.execute(f"DELETE FROM {table}")
+    return {"deleted_jobs": removed}
+
+
 @app.post("/api/jobs/import")
 def import_job(j: ImportJob):
     n, a = store([j.model_dump()], "manual")

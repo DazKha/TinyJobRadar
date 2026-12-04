@@ -475,7 +475,15 @@ function App() {
           </article>)}
           </section> : state.sync_batches.length === 0 ? <Empty title="No sync runs yet" detail="Run a sync to see source progress and results." /> : null}
         </>}
-        {state && page === 'Preferences' && <div className="preferences-stack"><PreferencesForm preferences={state.preferences} nextScheduledSync={state.next_scheduled_sync} scheduleError={state.schedule_error} mutate={mutate} disabled={writing} /><CVPanel mutate={mutate} disabled={writing} /></div>}
+        {state && page === 'Preferences' && <div className="preferences-stack"><PreferencesForm preferences={state.preferences} nextScheduledSync={state.next_scheduled_sync} scheduleError={state.schedule_error} mutate={mutate} disabled={writing} /><CVPanel mutate={mutate} disabled={writing} />
+          <section className="panel"><h2>Reset collected jobs</h2><p className="muted">Delete all jobs and their sync history for a fresh test. Watchlist, preferences and local CV stay saved.</p>
+            <button className="danger" disabled={writing || syncing || !state.jobs.length} onClick={() => {
+              if (window.confirm(`Delete all ${state.jobs.length} jobs and their sync history? Watchlist, preferences and CV will stay saved.`)) {
+                void mutate(() => request('jobs', 'DELETE'), 'All collected jobs deleted.')
+              }
+            }}><Trash2 size={15} /> Delete all jobs</button>
+          </section>
+        </div>}
         {state && page === 'Manual import' && <EditableForm action="jobs/import" mutate={mutate} success="Job imported." disabled={writing} button="Import job">
           <label>Job URL<input name="job_url" type="url" maxLength={2000} required /></label>
           <label>Title<input name="title" maxLength={300} required /></label>

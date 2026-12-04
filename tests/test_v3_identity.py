@@ -233,6 +233,38 @@ def test_candidate_priority_prefers_verified_recency_then_oldest_deferred_candid
     assert candidate_priority(aged, known, external, unresolved)[0] == -1
 
 
+def test_delete_all_jobs_preserves_sources_preferences_and_cv(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    import app as module
+
+    monkeypatch.setattr(module, "DB", tmp_path / "reset-jobs.db")
+    module.init()
+    with module.db() as connection:
+        connection.execute("INSERT INTO sources(id,name,url,kind,active) VALUES(?,?,?,?,1)",
+                           ("bosch", "Bosch", "https://jobs.bosch.com/vi/", "company"))
+        connection.execute("UPDATE settings SET keywords='AI Engineer' WHERE id=1")
+        connection.execute("INSERT INTO career_profile(id,cv_hash,consented_hash) VALUES(1,?,?)", ("test-hash", "test-hash"))
+    module.store([{"title": "AI Engineer", "company": "Bosch", "job_url": "https://jobs.smartrecruiters.com/BoschGroup/123-ai-engineer"}], "bosch")
+    with module.db() as connection:
+        connection.execute("INSERT INTO evaluation_cache(cache_key,result_json,completed_at) VALUES(?,?,?)", ("test", "{}", module.now()))
+        connection.execute("INSERT INTO search_plans(cache_key,source_id,plan_json,model,prompt_version,created_at) VALUES(?,?,?,?,?,?)",
+                           ("test", "bosch", "{}", "test", "test", module.now()))
+        connection.execute("INSERT INTO runs(id,batch,source_id,status,progress,started,finished) VALUES(?,?,?,?,?,?,?)",
+                           ("done", "batch", "bosch", "completed", "done", module.now(), module.now()))
+        connection.execute("INSERT INTO sync_batches(batch,status,started,finished) VALUES(?,?,?,?)",
+                           ("batch", "completed", module.now(), module.now()))
+    with TestClient(module.app) as client:
+        assert client.delete("/api/jobs").json() == {"deleted_jobs": 1}
+        state = client.get("/api/state").json()
+    assert not state["jobs"] and not state["runs"] and not state["sync_batches"]
+    assert any(source["name"] == "Bosch" for source in state["sources"])
+    assert state["preferences"]["keywords"] == "AI Engineer"
+    assert module.rows("SELECT cv_hash,consented_hash FROM career_profile")[0]["cv_hash"] == "test-hash"
+    for table in ("job_identities", "job_url_aliases", "job_content_cache", "evaluation_cache"):
+        assert not module.rows(f"SELECT * FROM {table}")
+    assert len(module.rows("SELECT * FROM search_plans")) == 1
+
+
 def test_repost_and_material_content_change_have_separate_lifecycle_effects(tmp_path, monkeypatch):
     import app as module
 
