@@ -86,7 +86,7 @@ def test_dover_feed_uses_board_tenant_and_first_published(tmp_path, monkeypatch)
     assert metrics["discovered_urls"] == 1
 
 
-def test_greenhouse_feed_excludes_old_postings_using_first_published(tmp_path, monkeypatch):
+def test_greenhouse_feed_retains_old_postings_for_historical_identity(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "DB", tmp_path / "greenhouse.db")
     module.init()
     source = {"id": "gh", "name": "WorldQuant", "kind": "company", "url": "https://job-boards.greenhouse.io/worldquant"}
@@ -106,13 +106,13 @@ def test_greenhouse_feed_excludes_old_postings_using_first_published(tmp_path, m
     monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
     jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": "Software Engineer", "location": "Vietnam", "seniority": ""}, "run"))
     assert coverage == "complete" and error is None
-    assert len(jobs) == 1 and jobs[0]["job_url"].endswith("/jobs/123")
+    assert len(jobs) == 2 and {item["job_url"].rsplit("/", 1)[-1] for item in jobs} == {"123", "456"}
     assert jobs[0]["posted_at_source"] == "ats_api" and jobs[0]["posted_at"] == "2026-12-02T08:00:00+00:00"
     assert jobs[0]["updated_at"] == "2026-12-02T09:00:00+00:00"
-    assert metrics["search_results"] == 2 and metrics["discovered_urls"] == 1
+    assert metrics["search_results"] == 2 and metrics["discovered_urls"] == 2
 
 
-def test_ashby_feed_uses_listed_tenant_jobs_and_published_at(tmp_path, monkeypatch):
+def test_ashby_feed_keeps_old_listed_jobs_and_published_at(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "DB", tmp_path / "ashby.db")
     module.init()
     source = {"id": "ashby", "name": "Supabase", "kind": "company", "url": "https://jobs.ashbyhq.com/supabase"}
@@ -131,9 +131,11 @@ def test_ashby_feed_uses_listed_tenant_jobs_and_published_at(tmp_path, monkeypat
     monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
     jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(source, {"search_mode": "title", "keywords": "Platform Engineer", "location": "Vietnam", "seniority": ""}, "run"))
     assert coverage == "complete" and error is None
-    assert len(jobs) == 1 and jobs[0]["job_url"] == "https://jobs.ashbyhq.com/supabase/fresh"
+    assert {item["job_url"] for item in jobs} == {
+        "https://jobs.ashbyhq.com/supabase/fresh", "https://jobs.ashbyhq.com/supabase/old"
+    }
     assert jobs[0]["posted_at_source"] == "ats_api" and jobs[0]["posted_at"] == "2026-12-02T08:00:00+00:00"
-    assert metrics["search_results"] == 4 and metrics["discovered_urls"] == 1
+    assert metrics["search_results"] == 4 and metrics["discovered_urls"] == 2
 
 
 def test_lever_feed_verifies_posting_date_and_tenant(tmp_path, monkeypatch):
@@ -161,10 +163,12 @@ def test_lever_feed_verifies_posting_date_and_tenant(tmp_path, monkeypatch):
     monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
     jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(
         source, {"search_mode": "title", "keywords": "Backend Software Engineer", "location": "", "seniority": ""}, "run"))
-    assert len(jobs) == 2 and jobs[0]["job_url"] == "https://jobs.lever.co/palantir/fresh"
+    assert len(jobs) == 3 and jobs[0]["job_url"] == "https://jobs.lever.co/palantir/fresh"
     assert jobs[0]["posted_at"] == "2026-12-02" and jobs[0]["posted_at_source"] == "schema_date_posted"
-    assert jobs[1]["posted_at"] is None and jobs[1]["posted_at_confidence"] == "unknown"
-    assert coverage == "partial" and metrics["failed_urls"] == 2  # Other tenant and undated detail.
+    assert jobs[1]["posted_at"] == "2024-01-01"  # Old postings remain in history; the feed applies its date filter.
+    assert jobs[2]["posted_at"] is None and jobs[2]["posted_at_confidence"] == "unknown"
+    assert coverage == "partial" and metrics["failed_urls"] == 1  # Only the undated detail failed verification.
+    assert metrics["ownership_mismatches"] == 1
     assert metrics["fetched_urls"] == 3  # Old posting is readable, not a fetch failure.
 
 
@@ -704,10 +708,14 @@ def test_production_discovery_recomputes_old_strong_decision_when_target_jd_chan
     source = {"id": "jd-change", "name": "Example", "url": "https://board.example/jobs", "kind": "company"}
     prefs = {"search_mode": "jd", "desired_jd": "Build retrieval services", "keywords": "AI Engineer", "location": "HCMC", "seniority": "Junior"}
     first, *_ = asyncio.run(module.discover_search_fetch(source, prefs, "run-one"))
-    module.store(first, source["id"], module.search_profile(prefs))
+    module.store(first, source["id"], module.search_profile(prefs), run="run-one")
+    first = asyncio.run(module.match_candidates(first, prefs, "run-one", {}))
+    module._persist_matches(first)
     assert first[0]["match_decision"] == "strong"
     changed = {**prefs, "desired_jd": "Design mobile games"}
     second, *_ = asyncio.run(module.discover_search_fetch(source, changed, "run-two"))
+    module.store(second, source["id"], module.search_profile(changed), run="run-two")
+    second = asyncio.run(module.match_candidates(second, changed, "run-two", {}))
     assert calls == [prefs["desired_jd"], changed["desired_jd"]]
     assert second[0]["match_decision"] == "not_relevant"
 
@@ -742,9 +750,13 @@ def test_deepseek_failure_retries_without_repeating_jev_decision(tmp_path, monke
     source = {"id": "retry", "name": "Example", "url": "https://board.example/jobs", "kind": "company"}
     prefs = {"search_mode": "jd", "desired_jd": "Build retrieval services", "keywords": "AI Engineer", "location": "HCMC", "seniority": "Junior"}
     first, *_ = asyncio.run(module.discover_search_fetch(source, prefs, "run-one"))
-    module.store(first, source["id"], module.search_profile(prefs))
+    module.store(first, source["id"], module.search_profile(prefs), run="run-one")
+    first = asyncio.run(module.match_candidates(first, prefs, "run-one", {}))
+    module._persist_matches(first)
     assert first[0]["explanation_status"] == "fallback" and first[0]["explanation_cache_key"] is None
     second, *_ = asyncio.run(module.discover_search_fetch(source, prefs, "run-two"))
+    module.store(second, source["id"], module.search_profile(prefs), run="run-two")
+    second = asyncio.run(module.match_candidates(second, prefs, "run-two", {}))
     assert len(jev_calls) == 1 and len(deepseek_calls) == 2
     assert second[0]["match_decision"] == "strong" and second[0]["explanation_status"] == "fallback"
 
@@ -1188,7 +1200,7 @@ def test_state_exposes_freshness_without_changing_unread_interaction_flag(tmp_pa
 def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
-    requests = {"search": 0, "listing_fetch": 0, "detail_fetch": 0, "jev": 0, "deepseek": 0, "agent": 0}
+    requests = {"search": 0, "listing_fetch": 0, "detail_fetch": 0, "jev": 0, "deepseek": 0, "planner": 0, "agent": 0}
     job_url = "https://jobs.smartrecruiters.com/BoschGroup/REF299780Z"
 
     async def handler(request):
@@ -1202,9 +1214,11 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(tmp_path, monkey
         if host == "api.fetch.tinyfish.ai":
             payload = json.loads(request.content)
             if payload["urls"] == ["https://example.com/jd-listing"]:
+                assert payload["ttl"] == 1800
                 requests["listing_fetch"] += 1
                 return httpx.Response(200, json={"results": [{"url": "https://example.com/jd-listing", "markdown": "Open roles", "links": [job_url], "iframe_links": []}], "errors": []})
             requests["detail_fetch"] += 1
+            assert payload["ttl"] == 0
             return httpx.Response(200, json={"results": [{"url": job_url, "title": "AI Engineer Intern", "company": "Bosch", "location": "Ho Chi Minh City", "employment_type": "Internship", "markdown": "AI Engineer Intern\nHo Chi Minh City\nBuild Python and RAG services."}], "errors": []})
         if host == "api.typesafe.ai":
             requests["jev"] += 1
@@ -1217,9 +1231,15 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(tmp_path, monkey
             answers.update({f"{candidate_id}:score:{dimension}": score for dimension in ("overall_fit", "skill_evidence_fit", "responsibility_fit", "experience_fit", "career_alignment_fit")})
             return httpx.Response(200, json={"model": "jev-1.14.0", "answers": answers, "usage": {"input_tokens": 1200, "output_tokens": 80}})
         if host == "api.deepseek.com":
-            requests["deepseek"] += 1
-            assert request.headers["authorization"] == "Bearer deepseek-test"
             payload = json.loads(request.content)
+            assert request.headers["authorization"] == "Bearer deepseek-test"
+            if "bounded job-search planner" in payload["messages"][0]["content"]:
+                requests["planner"] += 1
+                plan = {"role_groups": [{"name": "Core", "keywords": ["AI Engineer"]},
+                                        {"name": "Adjacent", "keywords": ["Applied AI Engineer"]}],
+                        "location_aliases": ["Ho Chi Minh City", "Vietnam"], "seniority_aliases": ["Intern"]}
+                return httpx.Response(200, json={"model": "deepseek-flash-test", "choices": [{"message": {"content": json.dumps(plan)}}], "usage": {"prompt_tokens": 90, "completion_tokens": 20}})
+            requests["deepseek"] += 1
             shortlist = json.loads(payload["messages"][1]["content"])["shortlisted_candidates"]
             assert len(shortlist) == 1
             candidate_id = shortlist[0]["candidate_id"]
@@ -1259,7 +1279,8 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(tmp_path, monkey
         with TestClient(module.app) as client:
             first = sync_and_wait(client)
             assert first["status"] == "completed"
-            assert (first["search_requests"], first["search_results"], first["discovered_urls"], first["fetched_urls"]) == (1, 1, 1, 1)
+            assert (first["search_requests"], first["search_results"], first["discovered_urls"], first["fetched_urls"]) == (2, 2, 1, 1)
+            assert first["planner_calls"] == 1
             assert (first["matched_jobs"], first["jev_input_tokens"], first["deepseek_output_tokens"]) == (1, 1200, 60)
             job = module.rows("SELECT * FROM jobs WHERE url=?", (job_url,))[0]
             assert job["url"].endswith("REF299780Z") and job["company"] == "Bosch"
@@ -1278,6 +1299,7 @@ def test_mocked_live_jd_flow_batches_and_reuses_cached_decision(tmp_path, monkey
             second = sync_and_wait(client)
             assert second["status"] == "completed"
             assert requests["jev"] == requests["deepseek"] == 1
+            assert requests["planner"] == 1
             assert requests["agent"] == 0
     finally:
         with module.db() as connection:
@@ -1368,6 +1390,7 @@ def test_vng_bot_blocked_is_persisted_and_never_starts_agent(monkeypatch):
     real_client = httpx.AsyncClient
     monkeypatch.setattr(module, "MODE", "live")
     monkeypatch.setattr(module, "KEY", "mock-vng-key")
+    monkeypatch.setattr(module, "DEEPSEEK_KEY", "")
     monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
     with module.db() as connection:
         connection.execute("INSERT OR REPLACE INTO sources(id,name,url,kind,active,blocked) VALUES('vng-v2','VNG','https://career.vng.com.vn/en/job-search','company',1,0)")

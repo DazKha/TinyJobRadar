@@ -83,6 +83,7 @@ const decisionRank: Record<string, number> = { strong: 0, possible: 1, needs_rev
 
 function JobCard({ job, change, disabled, profile }: { job: Job; change: (flag: Flag) => void; disabled: boolean; profile: string }) {
   const currentMatch = job.match_profile === profile
+  const syncLabel = { newly_discovered: 'Discovered this refresh', reposted: 'Reposted', updated: 'JD updated', existing: '' }[job.sync_category]
   return <article className="job-card">
     <div className="job-top">
       <div className="avatar">{(job.company || 'Job').slice(0, 2).toUpperCase()}</div>
@@ -90,6 +91,8 @@ function JobCard({ job, change, disabled, profile }: { job: Job; change: (flag: 
         disabled={disabled} onClick={() => change('saved')}><Bookmark size={19} fill={job.saved ? 'currentColor' : 'none'} /></button>
     </div>
     <div className="job-company">{job.company || 'Company not specified'}{job.freshness === 'new' ? <span className="badge green">New</span> : null}
+      {syncLabel && <span className="badge neutral">{syncLabel}</span>}
+      {job.lifecycle_state === 'closed' && <span className="badge neutral">Closed</span>}
       {job.is_new ? <span className="badge neutral">Unread</span> : null}
       {job.freshness !== 'new' && <span className="badge neutral">{freshnessText[job.freshness]}</span>}
       {currentMatch && job.match_decision && <span className={'badge ' + (['strong', 'possible'].includes(job.match_decision) ? 'green' : 'neutral')}>{job.match_decision.replaceAll('_', ' ')}</span>}
@@ -98,7 +101,7 @@ function JobCard({ job, change, disabled, profile }: { job: Job; change: (flag: 
     <h3><ExternalLink url={job.url}>{job.title} <ArrowUpRight size={15} /></ExternalLink></h3>
     <div className="job-meta"><span><MapPin size={14} />{job.location || 'Location unspecified'}</span>
       {job.employment_type && <span><BriefcaseBusiness size={14} />{job.employment_type}</span>}</div>
-    <div className="job-dates"><span>Posted: {formatSourceDate(job.posted_at)}</span><span>First discovered: {formatSourceDate(job.first_seen)}</span></div>
+    <div className="job-dates"><span title={`${job.posted_at_source || 'unknown source'} · ${job.posted_at_confidence || 'unknown'} confidence${job.posted_at_raw ? ` · ${job.posted_at_raw}` : ''}`}>Posted: {formatSourceDate(job.posted_at)}</span><span>First discovered: {formatSourceDate(job.first_seen)}</span></div>
     {job.match_reason && currentMatch && <p className="match-reason"><b>{job.discovery_method === 'demo' ? 'Simulated explanation' : 'Why it may fit'}</b>{job.match_reason}</p>}
     {currentMatch && job.match_details?.score_answers && Object.keys(job.match_details.score_answers).length > 0 && <div className="score-breakdown" aria-label="Diagnostic score signals, not hiring probabilities">
       <b>Diagnostic score signals <small>(not hiring probabilities)</small></b>
@@ -145,8 +148,8 @@ function EditableForm({ children, action, mutate, success, method = 'POST', disa
   </form>
 }
 
-function PreferencesForm({ preferences, mutate, disabled }: {
-  preferences: Preferences; mutate: Mutate; disabled: boolean
+function PreferencesForm({ preferences, nextScheduledSync, scheduleError, mutate, disabled }: {
+  preferences: Preferences; nextScheduledSync: string | null; scheduleError: string | null; mutate: Mutate; disabled: boolean
 }) {
   const locations = ['', 'Ho Chi Minh City', 'Hanoi', 'Da Nang', 'Remote (Vietnam)', 'Ho Chi Minh City, Remote (Vietnam)']
   const levels = Array.from(new Set(['Intern', 'Fresher', 'Junior', 'Mid-level', 'Senior', ...preferences.seniority.split(',').map(item => item.trim()).filter(Boolean)]))
@@ -156,8 +159,16 @@ function PreferencesForm({ preferences, mutate, disabled }: {
     <label>Titles or role examples<input name="keywords" maxLength={300} defaultValue={preferences.keywords} placeholder="AI Engineer, Developer, Data Engineer" /></label>
     <label>What locations work for you?<input name="location" list="location-options" maxLength={150} defaultValue={preferences.location} placeholder="Any location, or enter a city" /><datalist id="location-options">{locations.filter(Boolean).map(location => <option key={location} value={location} />)}</datalist></label>
     <label>Describe your desired work<textarea name="desired_jd" maxLength={5000} rows={6} defaultValue={preferences.desired_jd} placeholder="Paste a job description or describe responsibilities and skills you want, e.g. build LLM/RAG applications, agent workflows, Python APIs…" /></label>
+    <label>Employment types<input name="employment_preferences" maxLength={150} defaultValue={preferences.employment_preferences || ''} placeholder="Full-time, Internship" /><small className="muted">Comma-separated alternatives; leave blank for any type.</small></label>
     <fieldset className="level-options"><legend>Experience level <span>(choose all that fit)</span></legend>
       {levels.map(level => <label key={level}><input type="checkbox" name="seniority_level" value={level} defaultChecked={preferences.seniority.split(',').map(item => item.trim().toLowerCase()).includes(level.toLowerCase())} />{level}</label>)}
+    </fieldset>
+    <fieldset className="schedule-options"><legend>Automatic daily refresh</legend>
+      <label>Schedule<select name="schedule_enabled" defaultValue={preferences.schedule_enabled ? 'true' : 'false'}><option value="false">Off</option><option value="true">On</option></select></label>
+      <label>Hour (0–23)<input type="number" name="schedule_hour" min={0} max={23} defaultValue={preferences.schedule_hour ?? 9} /></label>
+      <label>Timezone<input name="schedule_timezone" maxLength={80} defaultValue={preferences.schedule_timezone || 'Asia/Ho_Chi_Minh'} /></label>
+      <small className="muted">Runs only while TinyJobRadar is open. {nextScheduledSync ? `Next run: ${new Date(nextScheduledSync).toLocaleString()}.` : 'Daily refresh is off.'}</small>
+      {scheduleError && <small className="run-error">Last scheduled attempt could not start: {scheduleError}</small>}
     </fieldset>
     <p className="muted">Preferences apply to future syncs. Leave all fields blank to discover roles without filters.</p>
   </EditableForm>
@@ -293,6 +304,23 @@ function App() {
   const syncing = state?.runs.some(pending) ?? false
   const activeSources = state?.sources.filter(source => source.active).length ?? 0
   const availableSources = state?.sources.filter(source => source.active && !source.blocked).length ?? 0
+  const latestBatch = state?.sync_batches[0]
+  const latestSummary = latestBatch?.summary
+  const noJobsMessage = (() => {
+    if (query || unreadOnly || postedWithin !== '30d' || !includeUnknownDates) return { title: 'No jobs to show', detail: 'Try a different search or adjust the date filters.' }
+    if (page !== 'Discover') return { title: 'No jobs to show', detail: 'Track roles from your Discover feed.' }
+    if (!state?.sources.length) return { title: 'No jobs to show', detail: 'Add a source to your watchlist and run a sync.' }
+    if (latestBatch && ['partial', 'blocked', 'failed', 'interrupted', 'requires_interaction'].includes(latestBatch.status)) {
+      return { title: 'Coverage incomplete', detail: latestSummary?.newly_discovered ? `${latestSummary.newly_discovered} jobs were discovered, but some sources could not be fully checked.` : 'No new jobs found so far. Some sources could not be fully checked.' }
+    }
+    if (latestSummary && latestSummary.newly_discovered > 0 && latestSummary.new_recommendations === 0) {
+      return { title: 'New jobs were discovered, but none matched your preferences.', detail: 'Review source coverage in Sync history or broaden your role and responsibility preferences.' }
+    }
+    if (latestBatch?.status === 'completed') {
+      return { title: 'No new jobs found across the checked sources.', detail: `${latestSummary?.sources_completed ?? 0} sources completed their latest refresh.` }
+    }
+    return { title: 'No jobs to show', detail: 'Add a source to your watchlist and run a sync.' }
+  })()
   const canSync = !!state && (state.mode === 'demo' || state.configured) && !writing && !syncing
   const jobs = state?.jobs.filter(job =>
     (page === 'Discover' || (page === 'Saved' ? job.saved : job.applied)) &&
@@ -357,6 +385,11 @@ function App() {
               { icon: Building2, label: 'Active sources', value: activeSources },
             ].map(({ icon: Icon, label, value }) => <div className="stat" key={label}><span><Icon size={19} /></span><div><small>{label}</small><strong>{value}</strong></div></div>)}
           </div>}
+          {page === 'Discover' && latestBatch && latestSummary && <section className="panel sync-summary" aria-label="Since last refresh">
+            <div className="run-heading"><h2>Since last refresh</h2><span className={'badge ' + (latestBatch.status === 'completed' ? 'green' : ['failed', 'blocked'].includes(latestBatch.status) ? 'red' : 'neutral')}>{latestBatch.status}</span></div>
+            <p>{latestSummary.newly_discovered} newly discovered · {latestSummary.verified_recent_new_jobs} verified recent · {Math.max(0, latestSummary.newly_discovered - latestSummary.verified_recent_new_jobs)} older or unknown-date · {latestSummary.reposted_jobs} reposted · {latestSummary.updated_jobs} updated</p>
+            <small>{latestSummary.sources_completed}/{latestSummary.sources_checked} sources completed · {latestSummary.duplicates_reconciled} duplicates reconciled · {latestSummary.new_recommendations} recommendations</small>
+          </section>}
           <div className="toolbar">
             <label className="search"><Search size={18} /><input aria-label="Search jobs" value={query} onChange={event => setQuery(event.target.value)}
               placeholder="Filter collected jobs by title, company, location or JD" /></label>
@@ -375,8 +408,7 @@ function App() {
             {datedJobs.length > 0 && <section className="feed-group" aria-label="Jobs with posting dates"><h2 className="feed-section-title">Posted within selected period</h2><div className="job-grid">{datedJobs.map(job => <JobCard key={job.url} job={job} change={flag => change(job, flag)} disabled={writing} profile={state.search_profile} />)}</div></section>}
             {unknownDateJobs.length > 0 && <section className="feed-group" aria-label="Jobs without a verified posting date"><h2 className="feed-section-title">Date unavailable · newly discovered or undated</h2><div className="job-grid">{unknownDateJobs.map(job => <JobCard key={job.url} job={job} change={flag => change(job, flag)} disabled={writing} profile={state.search_profile} />)}</div></section>}
           </>
-            : <Empty title="No jobs to show" detail={query || unreadOnly || postedWithin !== '30d' || !includeUnknownDates ? 'Try a different search or adjust the date filters.'
-              : page === 'Discover' ? 'Add a source to your watchlist and run a sync.' : 'Track roles from your Discover feed.'} />}
+            : <Empty title={noJobsMessage.title} detail={noJobsMessage.detail} />}
         </>}
         {state && page === 'Watchlist' && <>
           <EditableForm action="sources" mutate={mutate} success="Source added." disabled={writing} button="Add source">
@@ -387,7 +419,8 @@ function App() {
           </EditableForm>
           <section className="stack" aria-label="Sources">
             {state.sources.map(source => <article className="panel line-item" key={source.id}>
-              <div><h3>{source.name}</h3><small>{source.kind === 'company' ? 'Company careers' : 'Recruitment platform'} · <ExternalLink url={source.url}>Open source <ArrowUpRight size={13} /></ExternalLink></small></div>
+              <div><h3>{source.name}</h3><small>{source.kind === 'company' ? 'Company careers' : 'Recruitment platform'} · <ExternalLink url={source.url}>Open source <ArrowUpRight size={13} /></ExternalLink></small>
+                <small className="source-health">{source.last_status ? `Last check: ${source.last_status}` : 'Not checked yet'}{source.last_successful_at ? ` · ${new Date(source.last_successful_at).toLocaleString()}` : ''}{source.last_provider ? ` · ${source.last_provider}` : ''}</small></div>
               <div className="flex flex-wrap gap-2">{source.blocked ? <span className="source-blocked">Blocked · {source.blocked_reason || 'Access restriction'}</span> : null}
                 <button className="secondary" disabled={!canSync || !source.active} onClick={() => void sync(source.id)}>{source.blocked ? 'Retry source' : 'Sync source'}</button>
                 {state.mode === 'live' && source.active && !source.blocked && <button className="secondary" disabled={!canSync} onClick={() => {
@@ -410,19 +443,39 @@ function App() {
             {!state.sources.length && <Empty title="No sources yet" detail="Add a public careers page or recruitment board." />}
           </section>
         </>}
-        {state && page === 'Sync history' && (state.runs.length ? <section className="stack" aria-label="Recent runs">
+        {state && page === 'Sync history' && <>
+          {state.sync_batches.length > 0 && <section className="stack" aria-label="Refresh summaries">
+            <h2>Refresh summaries</h2>
+            {state.sync_batches.map(batch => <article className="panel run" key={batch.batch}>
+              <div className="run-heading"><h3>{new Date(batch.started).toLocaleString()}</h3><span className={'badge ' + (batch.status === 'completed' ? 'green' : ['failed', 'blocked'].includes(batch.status) ? 'red' : 'neutral')}>{batch.status}</span></div>
+              <p>{batch.summary.newly_discovered ?? 0} new · {batch.summary.verified_recent_new_jobs ?? 0} verified recent · {batch.summary.reposted_jobs ?? 0} reposted · {batch.summary.updated_jobs ?? 0} updated · {batch.summary.duplicates_reconciled ?? 0} duplicates reconciled</p>
+              <small>{batch.summary.sources_completed ?? 0}/{batch.summary.sources_checked ?? 0} sources completed · {batch.summary.unique_candidates ?? 0} unique candidates · {batch.summary.already_known ?? 0} already known · {batch.summary.new_recommendations ?? 0} recommendations</small>
+              <small>{batch.summary.coverage_complete ? 'Coverage complete' : `${batch.summary.sources_incomplete ?? 0} source(s) incomplete`} · {Math.round((batch.summary.posting_date_coverage ?? 0) * 100)}% of unique jobs have reliable posting dates · {Math.round((batch.summary.duplicate_ratio ?? 0) * 100)}% duplicate observation ratio</small>
+              <small>{batch.summary.search_requests ?? 0} discovery requests / {batch.summary.search_results ?? 0} results · {batch.summary.fetch_requests ?? 0} detail requests · {batch.summary.tinyfetch_batches ?? 0} TinyFetch batches · {batch.summary.fetched_urls ?? 0} details read · {batch.summary.failed_urls ?? 0} failed · {batch.summary.deferred_candidates ?? 0} deferred · {batch.summary.elapsed_seconds ?? 0}s total</small>
+              <small>{batch.summary.coalesced_detail_fetches_avoided ?? 0} duplicate detail fetches coalesced across this sync</small>
+              <small>Detail fetches avoided: {batch.summary.detail_fetches_avoided ?? 0} · Jev cache hits: {batch.summary.jev_cache_hits ?? 0} · DeepSeek cache hits: {batch.summary.deepseek_cache_hits ?? 0} · Search-plan calls: {batch.summary.planner_calls ?? 0} · Refinement calls: {batch.summary.refinement_calls ?? 0}</small>
+              <small>Provider billed cost is not reported by the APIs. TinyAgent shows a step-based estimate when available.</small>
+              {(batch.summary.jev_input_tokens || batch.summary.jev_output_tokens || batch.summary.deepseek_input_tokens || batch.summary.deepseek_output_tokens || batch.summary.planner_input_tokens || batch.summary.planner_output_tokens) > 0 && <small>Planner tokens: {batch.summary.planner_input_tokens.toLocaleString()} in / {batch.summary.planner_output_tokens.toLocaleString()} out · Jev tokens: {batch.summary.jev_input_tokens.toLocaleString()} in / {batch.summary.jev_output_tokens.toLocaleString()} out · DeepSeek tokens: {batch.summary.deepseek_input_tokens.toLocaleString()} in / {batch.summary.deepseek_output_tokens.toLocaleString()} out</small>}
+              {batch.summary.matching_error && <p className="run-error">Discovery completed, but matching failed: {batch.summary.matching_error}</p>}
+              {batch.error && <p className="run-error">{batch.error}</p>}
+            </article>)}
+          </section>}
+          {state.runs.length ? <section className="stack" aria-label="Source runs">
+          <h2>Source coverage</h2>
           {state.runs.map(run => <article className="panel run" key={run.id}>
             <div className="run-heading"><h3>{run.name}</h3><span className={'badge ' + (run.status === 'completed' ? 'green' : ['failed', 'blocked'].includes(run.status) ? 'red' : 'neutral')}>{run.status}</span></div>
             <p>{run.progress}</p>
             {pending(run) && <progress aria-label={run.name + ' progress'} />}
             <small>{run.found} stored · {run.added} new · {run.discovered_urls} discovered · {run.fetched_urls} fetched · {run.matched_jobs} matched · {run.rejected_jobs} rejected · {run.needs_review_jobs} needs review · {run.failed_urls} failed{run.elapsed_seconds != null ? ' · ' + run.elapsed_seconds + ' s' : ''} · {new Date(run.started).toLocaleString()}</small>
+            <small>{run.search_requests} discovery requests · {run.fetch_requests} detail requests · {run.provider_path || 'provider not reported'} · {run.planner_calls} cached-plan calls · {run.refinement_calls} refinement calls · {run.deferred_candidates} deferred candidates</small>
             {(run.jev_input_tokens || run.jev_output_tokens || run.deepseek_input_tokens || run.deepseek_output_tokens) > 0 && <small>Jev tokens: {run.jev_input_tokens.toLocaleString()} in / {run.jev_output_tokens.toLocaleString()} out · DeepSeek tokens: {run.deepseek_input_tokens.toLocaleString()} in / {run.deepseek_output_tokens.toLocaleString()} out</small>}
             {(run.agent_steps != null || run.agent_estimated_cost_usd != null) && <small>Agent steps: {run.agent_steps ?? 'not reported'}{run.agent_estimated_cost_usd != null ? ` · estimated cost $${run.agent_estimated_cost_usd.toFixed(3)} USD` : ''}</small>}
             {run.remote_id && <small className="run-id">Remote run {run.remote_id}</small>}
             {run.error && <p className="run-error">{run.error}</p>}
           </article>)}
-        </section> : <Empty title="No sync runs yet" detail="Run a sync to see source progress and results." />)}
-        {state && page === 'Preferences' && <div className="preferences-stack"><PreferencesForm preferences={state.preferences} mutate={mutate} disabled={writing} /><CVPanel mutate={mutate} disabled={writing} /></div>}
+          </section> : state.sync_batches.length === 0 ? <Empty title="No sync runs yet" detail="Run a sync to see source progress and results." /> : null}
+        </>}
+        {state && page === 'Preferences' && <div className="preferences-stack"><PreferencesForm preferences={state.preferences} nextScheduledSync={state.next_scheduled_sync} scheduleError={state.schedule_error} mutate={mutate} disabled={writing} /><CVPanel mutate={mutate} disabled={writing} /></div>}
         {state && page === 'Manual import' && <EditableForm action="jobs/import" mutate={mutate} success="Job imported." disabled={writing} button="Import job">
           <label>Job URL<input name="job_url" type="url" maxLength={2000} required /></label>
           <label>Title<input name="title" maxLength={300} required /></label>

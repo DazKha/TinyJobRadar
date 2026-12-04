@@ -122,6 +122,7 @@ def test_live_generic_source_uses_search_and_fetch_without_agent(monkeypatch):
     monkeypatch.setattr(module, 'MODE', 'live')
     monkeypatch.setattr(module, 'KEY', 'mock-secret')
     monkeypatch.setattr(module, 'JEV_KEY', '')
+    monkeypatch.setattr(module, 'DEEPSEEK_KEY', '')
     monkeypatch.setattr(module.httpx, 'AsyncClient', lambda **options: real_client(
         transport=httpx.MockTransport(handler), **options
     ))
@@ -138,5 +139,5 @@ def test_live_generic_source_uses_search_and_fetch_without_agent(monkeypatch):
         assert all(row['status'] == 'completed' and row['remote_id'] is None for row in results)
         assert all(row['discovered_urls'] == 1 and row['fetched_urls'] == 1 for row in results)
         assert 'agent.tinyfish.ai' not in endpoints
-        assert endpoints.count('api.search.tinyfish.ai') == 1
+        assert endpoints.count('api.search.tinyfish.ai') == 2
         assert 'mock-secret' not in client.get('/api/state').text
