@@ -9,15 +9,15 @@ The V3 implementation focuses on reliable incremental discovery: TinyFish leads 
 Requires Python 3.11+ and Node.js 22.12+.
 
 ~~~sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 npm ci --prefix frontend
 npm run build --prefix frontend
-python -m uvicorn app:app --host 127.0.0.1 --port 8000
+JOBRADAR_MODE=demo JOBRADAR_DB=/tmp/tinyjobradar-demo.db \
+  .venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ~~~
 
-Open [TinyJobRadar](http://127.0.0.1:8000). Demo mode is the default; it uses visibly simulated jobs and does not call TinyFish, Jev, or DeepSeek. For frontend development, run npm run dev --prefix frontend alongside FastAPI.
+Open [TinyJobRadar](http://127.0.0.1:8000). Demo mode uses visibly simulated jobs and does not call TinyFish, Jev, or DeepSeek. The command above keeps this run's database under `/tmp`; stop the server with Ctrl+C. For frontend development, run `npm run dev --prefix frontend` alongside FastAPI.
 
 ## Use Live discovery
 
@@ -28,6 +28,8 @@ Copy .env.example to .env, set JOBRADAR_MODE=live, and configure the server-side
 - DEEPSEEK_API_KEY for cached search planning, conditional query refinement, and shortlisted explanations.
 
 Restart FastAPI after changing .env. Keep all keys server-side. Live refreshes can use provider credits.
+
+To run Live against a separate temporary database, start FastAPI with `JOBRADAR_MODE=live JOBRADAR_DB=/tmp/tinyjobradar-live.db`. Do not reuse a production database path when you want an isolated run. A manual Live refresh makes real provider requests. For this branch, review the provider-budget accounting caveat in [V3 evaluation](docs/EVALUATION_V3.md) before another Live refresh; the previous validation could not certify the cumulative search-planner request count.
 
 ## How refresh works
 
@@ -60,7 +62,7 @@ npm run build --prefix frontend
 git diff --check
 ~~~
 
-Provider tests use mocked HTTPX transports. They do not spend provider credits. For the offline browser workflow, start a Demo server on port 8765 with an isolated temporary database, then run node frontend/scripts/smoke.mjs. Read the script before setting any JOBRADAR_QA_* variables; do not set JOBRADAR_QA_PAID_SOURCE unless you intend to authorize a paid live sync.
+Provider tests use mocked HTTPX transports. The test harness clears configured provider credentials by default, and tests provide fake keys where needed; the suite does not intentionally spend provider credits. For the offline browser workflow, start a Demo server on port 8765 with an isolated temporary database, then run `node frontend/scripts/smoke.mjs`. Read the script before setting any `JOBRADAR_QA_*` variables; do not set `JOBRADAR_QA_PAID_SOURCE` unless you intend to authorize a paid Live sync.
 
 ## Engineering notes
 
@@ -87,6 +89,6 @@ Captured from the running, provider-free Demo application during the V3 browser 
 ## Known limits
 
 - Public career pages can redirect, change layout, or block automated access. A blocked or partial source remains visible in coverage.
-- Local discovery tests measure regression behavior, not real-world recall. No V3 paid live extraction or labeled matching benchmark is claimed.
+- The bounded V3 live sample is documented in [evaluation results](docs/evaluation/v3-live-results.json). It is exploratory, with incomplete source coverage and too little ground truth to claim reliable recall or recommendation accuracy.
 - A local scheduler cannot run while the app is closed or the host is asleep.
 - The local app has no authentication or multi-user isolation. Bind it to loopback and use one worker.
