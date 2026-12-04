@@ -24,6 +24,17 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
+from jobradar.identity import (
+    NORMALIZATION_VERSION,
+    candidate_priority,
+    content_fingerprint,
+    exact_identity_fingerprint,
+    external_identity,
+    near_duplicate_score,
+    normalize_text,
+    normalized_employer,
+    normalized_location,
+)
 
 ROOT = Path(__file__).parent
 load_dotenv(ROOT / ".env")
@@ -271,6 +282,73 @@ def db():
         yield connection
 
 
+def _legacy_job_id(url):
+    return hashlib.sha256(("job-url:" + url).encode("utf-8")).hexdigest()[:32]
+
+
+def _backfill_v3_identities(connection):
+    """Idempotently register each V2 URL as a stable historical identity."""
+    jobs = [dict(row) for row in connection.execute("SELECT * FROM jobs")]
+    migrated_at = now()
+    for job in jobs:
+        url = job.get("url")
+        if not isinstance(url, str):
+            continue
+        job_id = job.get("job_id") or _legacy_job_id(url)
+        if not job.get("job_id"):
+            connection.execute("UPDATE jobs SET job_id=? WHERE url=?", (job_id, url))
+        description = job.get("description") or ""
+        exact = exact_identity_fingerprint(job)
+        lifecycle = job.get("lifecycle_state") or "unknown"
+        connection.execute(
+            """INSERT OR IGNORE INTO job_identities(
+                id,canonical_url,company_key,title_key,location_key,employment_type_key,
+                exact_fingerprint,lifecycle_state,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?)""",
+            (job_id, url, normalized_employer(job.get("company")), normalize_text(job.get("title")),
+             normalized_location(job.get("location")), normalize_text(job.get("employment_type")),
+             exact, lifecycle, job.get("first_seen") or migrated_at, job.get("last_seen") or migrated_at),
+        )
+        fingerprint = content_fingerprint(description) if description else None
+        last_seen = job.get("last_seen") or migrated_at
+        connection.execute(
+            """INSERT OR IGNORE INTO job_url_aliases(
+                url,job_id,first_seen_at,last_seen_at,last_verified_at,content_hash,
+                normalization_version,lifecycle_state,closed_at)
+                VALUES(?,?,?,?,?,?,?,?,?)""",
+            (url, job_id, job.get("first_seen") or migrated_at, last_seen,
+             job.get("last_verified_at") or last_seen, fingerprint, NORMALIZATION_VERSION,
+             lifecycle, job.get("closed_at")),
+        )
+        metadata = {
+            key: job.get(key) for key in (
+                "title", "company", "location", "employment_type", "posted_at",
+                "posted_at_source", "posted_at_confidence", "posted_at_raw", "updated_at",
+            )
+        }
+        connection.execute(
+            """INSERT OR IGNORE INTO job_content_cache(
+                url,content,metadata_json,normalized_fingerprint,normalization_version,
+                last_verified_at,source_updated_at,status) VALUES(?,?,?,?,?,?,?,?)""",
+            (url, description or None, json.dumps(metadata, ensure_ascii=False), fingerprint,
+             NORMALIZATION_VERSION, job.get("last_verified_at") or last_seen,
+             job.get("source_updated_at") or job.get("updated_at"), "verified"),
+        )
+        source_rows = connection.execute("SELECT source_id FROM provenance WHERE url=?", (url,)).fetchall()
+        sources = [row[0] for row in source_rows] or ["legacy"]
+        for source_id in sources:
+            connection.execute(
+                """INSERT OR IGNORE INTO job_observations(
+                    job_id,url,source_id,run_id,observed_at,posted_at,posted_at_source,
+                    posted_at_confidence,posted_at_raw,source_updated_at,content_hash,discovery_method,coverage)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (job_id, url, source_id, "migration-v3", last_seen, job.get("posted_at"),
+                 job.get("posted_at_source"), job.get("posted_at_confidence"), job.get("posted_at_raw"),
+                 job.get("source_updated_at") or job.get("updated_at"), fingerprint,
+                 job.get("discovery_method") or "legacy", "historical"),
+            )
+
+
 def init():
     with db() as c:
         c.executescript("""CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY,name TEXT,url TEXT,kind TEXT,active INTEGER DEFAULT 1);
@@ -279,13 +357,29 @@ CREATE TABLE IF NOT EXISTS provenance(url TEXT,source_id TEXT,PRIMARY KEY(url,so
 CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,batch TEXT,source_id TEXT,status TEXT,progress TEXT,found INTEGER DEFAULT 0,added INTEGER DEFAULT 0,started TEXT,finished TEXT,error TEXT,remote_id TEXT);
 CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1),keywords TEXT,location TEXT,seniority TEXT);
 CREATE TABLE IF NOT EXISTS app_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS career_profile(id INTEGER PRIMARY KEY CHECK(id=1),pdf_name TEXT,text_name TEXT,cv_hash TEXT,consented_hash TEXT,original_filename TEXT,updated_at TEXT);""")
+CREATE TABLE IF NOT EXISTS career_profile(id INTEGER PRIMARY KEY CHECK(id=1),pdf_name TEXT,text_name TEXT,cv_hash TEXT,consented_hash TEXT,original_filename TEXT,updated_at TEXT);
+CREATE TABLE IF NOT EXISTS job_identities(id TEXT PRIMARY KEY,canonical_url TEXT NOT NULL,company_key TEXT,title_key TEXT,location_key TEXT,employment_type_key TEXT,exact_fingerprint TEXT,external_namespace TEXT,external_id TEXT,lifecycle_state TEXT NOT NULL DEFAULT 'unknown',created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS job_url_aliases(url TEXT PRIMARY KEY,job_id TEXT NOT NULL,external_namespace TEXT,external_id TEXT,source_updated_at TEXT,first_seen_at TEXT NOT NULL,last_seen_at TEXT NOT NULL,last_verified_at TEXT,etag TEXT,last_modified TEXT,content_hash TEXT,normalization_version TEXT,lifecycle_state TEXT NOT NULL DEFAULT 'unknown',unavailable_count INTEGER NOT NULL DEFAULT 0,closed_at TEXT);
+CREATE TABLE IF NOT EXISTS job_observations(id INTEGER PRIMARY KEY AUTOINCREMENT,job_id TEXT NOT NULL,url TEXT NOT NULL,source_id TEXT NOT NULL,run_id TEXT,observed_at TEXT NOT NULL,posted_at TEXT,posted_at_source TEXT,posted_at_confidence TEXT,posted_at_raw TEXT,source_updated_at TEXT,content_hash TEXT,discovery_method TEXT,coverage TEXT);
+CREATE TABLE IF NOT EXISTS job_content_cache(url TEXT PRIMARY KEY,content TEXT,metadata_json TEXT,normalized_fingerprint TEXT,normalization_version TEXT NOT NULL,last_verified_at TEXT,source_updated_at TEXT,etag TEXT,last_modified TEXT,status TEXT NOT NULL DEFAULT 'verified');
+CREATE TABLE IF NOT EXISTS potential_duplicates(job_id TEXT NOT NULL,candidate_job_id TEXT NOT NULL,score REAL NOT NULL,evidence_json TEXT,created_at TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'potential',PRIMARY KEY(job_id,candidate_job_id));
+CREATE TABLE IF NOT EXISTS evaluation_cache(cache_key TEXT PRIMARY KEY,result_json TEXT NOT NULL,model TEXT,completed_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS explanation_cache(cache_key TEXT PRIMARY KEY,result_json TEXT NOT NULL,model TEXT,completed_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS discovery_queue(source_id TEXT NOT NULL,url TEXT NOT NULL,candidate_json TEXT NOT NULL,discovered_at TEXT NOT NULL,last_seen_at TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,last_attempt_at TEXT,retry_after TEXT,last_error TEXT,status TEXT NOT NULL DEFAULT 'pending',PRIMARY KEY(source_id,url));
+CREATE TABLE IF NOT EXISTS search_plans(cache_key TEXT PRIMARY KEY,source_id TEXT NOT NULL,plan_json TEXT NOT NULL,model TEXT NOT NULL,prompt_version TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sync_batches(batch TEXT PRIMARY KEY,status TEXT NOT NULL,started TEXT NOT NULL,finished TEXT,summary_json TEXT,error TEXT);
+CREATE INDEX IF NOT EXISTS idx_job_identities_exact ON job_identities(exact_fingerprint);
+CREATE INDEX IF NOT EXISTS idx_job_alias_identity ON job_url_aliases(job_id);
+CREATE INDEX IF NOT EXISTS idx_job_observations_job ON job_observations(job_id,observed_at);
+CREATE INDEX IF NOT EXISTS idx_discovery_queue_due ON discovery_queue(source_id,status,retry_after,discovered_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_job_observation_once ON job_observations(job_id,url,source_id,run_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_job_alias_external ON job_url_aliases(external_namespace,external_id) WHERE external_namespace IS NOT NULL AND external_id IS NOT NULL;""")
         columns = {row["name"] for row in c.execute("PRAGMA table_info(runs)")}
         if "elapsed_seconds" not in columns:
             c.execute("ALTER TABLE runs ADD COLUMN elapsed_seconds REAL")
         for table, additions in {
-            "settings": {"search_mode": "TEXT NOT NULL DEFAULT 'title'", "desired_jd": "TEXT NOT NULL DEFAULT ''"},
-            "sources": {"blocked": "INTEGER NOT NULL DEFAULT 0", "blocked_reason": "TEXT", "blocked_at": "TEXT"},
+            "settings": {"search_mode": "TEXT NOT NULL DEFAULT 'title'", "desired_jd": "TEXT NOT NULL DEFAULT ''", "schedule_enabled": "INTEGER NOT NULL DEFAULT 0", "schedule_hour": "INTEGER NOT NULL DEFAULT 9", "schedule_timezone": "TEXT NOT NULL DEFAULT 'Asia/Ho_Chi_Minh'"},
+            "sources": {"blocked": "INTEGER NOT NULL DEFAULT 0", "blocked_reason": "TEXT", "blocked_at": "TEXT", "last_successful_at": "TEXT", "last_status": "TEXT", "last_provider": "TEXT", "interactive_fallback_enabled": "INTEGER NOT NULL DEFAULT 0"},
             "jobs": {
                 "description": "TEXT", "match_reason": "TEXT", "match_profile": "TEXT",
                 "match_decision": "TEXT", "match_confidence": "REAL", "match_details": "TEXT",
@@ -295,6 +389,9 @@ CREATE TABLE IF NOT EXISTS career_profile(id INTEGER PRIMARY KEY CHECK(id=1),pdf
                 "posted_at_source": "TEXT", "posted_at_confidence": "TEXT", "posted_at_raw": "TEXT",
                 "updated_at": "TEXT", "updated_at_source": "TEXT", "fit_score": "REAL",
                 "fit_score_confidence": "REAL", "fit_scores": "TEXT", "match_cv_hash": "TEXT",
+                "job_id": "TEXT", "source_updated_at": "TEXT", "content_changed_at": "TEXT",
+                "last_verified_at": "TEXT", "closed_at": "TEXT", "lifecycle_state": "TEXT NOT NULL DEFAULT 'unknown'",
+                "repost_count": "INTEGER NOT NULL DEFAULT 0", "is_reposted": "INTEGER NOT NULL DEFAULT 0",
             },
             "runs": {
                 "search_requests": "INTEGER NOT NULL DEFAULT 0", "search_results": "INTEGER NOT NULL DEFAULT 0",
@@ -306,12 +403,24 @@ CREATE TABLE IF NOT EXISTS career_profile(id INTEGER PRIMARY KEY CHECK(id=1),pdf
                 "deepseek_output_tokens": "INTEGER NOT NULL DEFAULT 0", "agent_steps": "INTEGER",
                 "agent_estimated_cost_usd": "REAL", "coverage": "TEXT",
                 "interaction_urls": "TEXT",
+                "matching_status": "TEXT", "provider_path": "TEXT", "unique_candidates": "INTEGER NOT NULL DEFAULT 0",
+                "newly_discovered": "INTEGER NOT NULL DEFAULT 0", "verified_recent_new_jobs": "INTEGER NOT NULL DEFAULT 0",
+                "reposted_jobs": "INTEGER NOT NULL DEFAULT 0", "updated_jobs": "INTEGER NOT NULL DEFAULT 0",
+                "already_known": "INTEGER NOT NULL DEFAULT 0", "duplicates_reconciled": "INTEGER NOT NULL DEFAULT 0",
+                "detail_fetches_avoided": "INTEGER NOT NULL DEFAULT 0", "jev_cache_hits": "INTEGER NOT NULL DEFAULT 0",
+                "deepseek_cache_hits": "INTEGER NOT NULL DEFAULT 0", "material_changes": "INTEGER NOT NULL DEFAULT 0",
+                "planner_calls": "INTEGER NOT NULL DEFAULT 0", "refinement_calls": "INTEGER NOT NULL DEFAULT 0",
+                "coverage_complete": "INTEGER NOT NULL DEFAULT 0",
             },
         }.items():
             existing = {row["name"] for row in c.execute(f"PRAGMA table_info({table})")}
             for column, definition in additions.items():
                 if column not in existing:
                     c.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        _backfill_v3_identities(c)
+        job_columns = {row["name"] for row in c.execute("PRAGMA table_info(jobs)")}
+        if "job_id" in job_columns:
+            c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_job_id ON jobs(job_id) WHERE job_id IS NOT NULL")
         c.execute(
             "INSERT OR IGNORE INTO settings(id,keywords,location,seniority) VALUES(1,'AI Engineer, Software Engineer, Backend Developer','Ho Chi Minh City','Intern, Fresher, Junior')"
         )
@@ -447,6 +556,16 @@ class Job(BaseModel):
     posted_at_raw: str | None = Field(default=None, max_length=200)
     updated_at: str | None = Field(default=None, max_length=100)
     updated_at_source: str | None = Field(default=None, max_length=40)
+    source_updated_at: str | None = Field(default=None, max_length=100)
+    job_id: str | None = Field(default=None, max_length=64)
+    external_namespace: str | None = Field(default=None, max_length=160)
+    external_id: str | None = Field(default=None, max_length=200)
+    last_verified_at: str | None = Field(default=None, max_length=100)
+    content_changed_at: str | None = Field(default=None, max_length=100)
+    closed_at: str | None = Field(default=None, max_length=100)
+    lifecycle_state: str | None = Field(default=None, max_length=40)
+    repost_count: int | None = None
+    is_reposted: bool | None = None
     description: str | None = Field(default=None, max_length=12000)
     match_reason: str | None = Field(default=None, max_length=1200)
     match_decision: str | None = None
