@@ -1,55 +1,92 @@
 # TinyJobRadar
 
-TinyJobRadar is a local workspace for discovering public job postings, saving roles, and tracking applications. SQLite preserves job identity and saved, applied, read, and first-seen state across syncs.
+TinyJobRadar is a local, personalized inbox for public job postings. Follow career pages and job boards, describe the work and locations you want, and refresh to see new, reposted, updated, and previously known roles. The app keeps an SQLite history so a posting that disappears and returns is not treated as unseen just because its URL changed.
+
+The V3 implementation focuses on reliable incremental discovery: TinyFish leads discovery and page acquisition, a deterministic novelty layer reconciles identities and posting evidence, Jev evaluates JD fit, and DeepSeek is reserved for cached search planning, conditional query refinement, and grounded explanations. Demo mode remains simulated and provider-free.
 
 ## Quick start
 
 Requires Python 3.11+ and Node.js 22.12+.
 
-```sh
+~~~sh
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 npm ci --prefix frontend
 npm run build --prefix frontend
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
-```
+~~~
 
-Open [TinyJobRadar](http://127.0.0.1:8000). Demo mode is the default. It uses clearly labelled simulated jobs and makes no provider requests. For frontend development, run `npm run dev --prefix frontend` alongside FastAPI.
+Open [TinyJobRadar](http://127.0.0.1:8000). Demo mode is the default; it uses visibly simulated jobs and does not call TinyFish, Jev, or DeepSeek. For frontend development, run npm run dev --prefix frontend alongside FastAPI.
 
-## Live discovery
+## Use Live discovery
 
-Copy `.env.example` to `.env`, set `JOBRADAR_MODE=live`, and provide the existing server-side variables:
+Copy .env.example to .env, set JOBRADAR_MODE=live, and configure the server-side keys:
 
-- `TINYFISH_API_KEY` for TinySearch, TinyFetch, and the optional TinyAgent fallback;
-- `JEV_API_KEY` for JD-mode candidate decisions;
-- `DEEPSEEK_API_KEY` for evidence-grounded explanations.
+- TINYFISH_API_KEY for TinySearch, TinyFetch, and the separately confirmed TinyAgent fallback;
+- JEV_API_KEY for canonical JD fit decisions;
+- DEEPSEEK_API_KEY for cached search planning, conditional query refinement, and shortlisted explanations.
 
-Restart FastAPI after changing `.env`. Never put these keys in frontend code. Live use can spend provider credits.
+Restart FastAPI after changing .env. Keep all keys server-side. Live refreshes can use provider credits.
 
-Live sync first uses a public structured feed when the selected career site is recognized: SmartRecruiters, Dover, Greenhouse, and Ashby boards use their public board feeds. The Bosch Vietnam URL maps to Bosch's SmartRecruiters feed with a Vietnam country filter. These feeds provide source-owned posting URLs, full JD text, and a reliable publication date when supplied. Other sites use one domain-scoped TinySearch query and TinyFetch for the listing and up to 20 detail URLs, batched in groups of at most 10. Search results are leads, not verified jobs; unrelated domains, other tenants on shared boards, navigation pages, and unreadable details are excluded. Partial coverage is reported when individual postings cannot be verified.
+## How refresh works
 
-Title mode matches comma-separated role keywords as alternatives and applies clear location/seniority constraints. JD mode sends one Jev Choice plus five Jev Score questions per candidate in context-sized batches. Choice remains the decision band; Jev's overall fit score is normalized to 0–100 for diagnostics and within-band ranking, never as a hiring probability. DeepSeek explains only Strong/Possible decisions. Discover shows current Strong/Possible jobs by default in JD mode; “Show other decisions” reveals review and rejected jobs without deleting them. Python validates CV/JD quotes and constructs displayed claims from Jev's decision and verified evidence. Low-confidence or inconsistent results are routed for review. Unchanged JD/profile/CV/model inputs reuse stored decisions.
+1. TinyFish searches the configured source domain and reads the public listing page. Recognized public ATS feeds remain as structured-data paths.
+2. Search results are leads. Individual posting pages are fetched and checked before becoming job records. TinyFetch sends at most ten URLs per request.
+3. Unseen and unresolved candidates are prioritized. Candidates over the per-source detail budget remain in SQLite for a later refresh, and the run is marked incomplete.
+4. Stable job identities link URL aliases and source observations. Namespaced requisition IDs and exact corroborating fields can resolve an identity; uncertain near matches are recorded for review rather than merged.
+5. Reliable source publication dates remain separate from first discovery and content-change dates. Missing or conflicting dates stay unknown or retain stronger existing evidence.
+6. Jev decides JD relevance. Shared evaluation and explanation caches avoid repeating successful work for identical effective inputs. DeepSeek cannot change Jev's decision.
 
-The Discover feed defaults to reliable source posting dates from the last 30 days and separates undated jobs. Verified postings older than 30 days are excluded from new sync candidates; previously saved jobs remain in the database. **New** means a verified posting date from the last seven days; first discovery is shown separately and never makes an older posting New. The job view can sort by posting date, fit with recency, or first discovery. Fit with recency orders Jev decision bands first, then posting-age groups (up to 7, 14, and 30 days), then Jev's diagnostic score within each group; it does not present a hiring probability. In Preferences, you can upload one private PDF CV, review/edit its locally extracted text, inspect an automatic PII-redacted preview, and explicitly consent before sanitized text is sent to Jev and DeepSeek. The PDF and local file path remain on this computer. Scanned PDFs are not supported (no OCR).
+The search planner is generated from roles, desired responsibilities, location, seniority, and source metadata. It never receives CV text. Plans are cached until relevant preferences or source configuration changes. A single batched refinement request is considered only when deterministic diagnostics show poor search coverage. Zero new jobs alone never triggers it. Python keeps the source domain, location/seniority constraints, and request budgets.
 
-TinyAgent is not part of default sync. From Watchlist, **Interactive fallback…** requires a separate browser confirmation and only reveals first-page listing links. It stops at CAPTCHA, login, or access denial. Blocked sources are skipped by bulk sync; selecting **Retry source** manually retries discovery. A timeout is not replayed automatically; inspect its remote run ID first.
+TinyAgent is off the default path. The Watchlist action requires a separate confirmation, reveals public listing links only, and stops at CAPTCHA, login, or access denial. Uncertain paid requests are not replayed automatically.
 
-Use one Uvicorn worker bound to loopback. Live and Demo use separate database files by default. Set `JOBRADAR_DB` to override the file location. Only public read-only listing acquisition is in scope; LinkedIn postings can be imported manually.
+## Personal profile and privacy
+
+Preferences apply to future refreshes. Existing jobs and saved/applied/read state remain in the local database.
+
+One PDF CV can be extracted locally, previewed, edited, redacted, consented, replaced, or deleted. Only sanitized text may reach Jev or DeepSeek after explicit consent. CV data is not sent to TinyFish discovery or the search planner. Files stay under ignored data/private/cv/.
+
+## Daily refresh
+
+Automatic daily refresh is opt-in under Preferences. It uses the same sync service as a manual refresh and defaults to Asia/Ho_Chi_Minh. The local scheduler only runs while the FastAPI process and host are online; use an external system scheduler if unattended hosting is needed.
 
 ## Verification
 
-```sh
-python -m pytest -q
+~~~sh
+.venv/bin/python -m pytest -q
 npm run build --prefix frontend
 git diff --check
-```
+~~~
 
-Automated provider tests use mocked HTTPX transports. They do not call providers or spend credits. `python live_check.py` is a potentially billable historical validation tool; the V2 default path is exercised by mocked tests. Do not run live checks unless you explicitly intend to use provider credits.
+Provider tests use mocked HTTPX transports. They do not spend provider credits. For the offline browser workflow, start a Demo server on port 8765 with an isolated temporary database, then run node frontend/scripts/smoke.mjs. Read the script before setting any JOBRADAR_QA_* variables; do not set JOBRADAR_QA_PAID_SOURCE unless you intend to authorize a paid live sync.
 
-For an offline browser smoke, start a Demo server with a temporary database on port 8765, then run `node frontend/scripts/smoke.mjs`. Set `CHROMIUM_PATH` if Chrome is not installed at Playwright's default path. Leave `JOBRADAR_QA_LIVE` unset to keep the workflow Demo-only; screenshots go to `docs/screenshots` unless `JOBRADAR_SCREENSHOTS` is set.
+## Engineering notes
 
-## Project notes
+- [V3 architecture](docs/ARCHITECTURE_V3.md)
+- [Novelty Engine](docs/NOVELTY_ENGINE_V3.md)
+- [Search planner](docs/SEARCH_PLANNER_V3.md)
+- [Evaluation status](docs/EVALUATION_V3.md)
+- [V3 decisions](docs/DECISIONS_V3.md)
+- [Implementation progress](PROGRESS.md)
+- [V3 implementation plan](PLAN_V3.md)
 
-- [V2 architecture](docs/ARCHITECTURE_V2.md) · [V2 decisions](docs/DECISIONS_V2.md) · [V2 evaluation](docs/EVALUATION_V2.md) · [Progress](PROGRESS.md)
-- Earlier live sync and benchmark evidence in `docs/evaluation/` and `docs/BENCHMARK.md` records the original TinyAgent MVP and is historical, not V2 Search/Fetch validation.
+The current implementation is a single-user local app: FastAPI, React/TypeScript, and SQLite. TinyFish provides public-web breadth, while deterministic Python orchestration owns URL validation, source restrictions, candidate budgets, identity, caching, and retries. This keeps the TinyFish ecosystem central without turning source discovery into a collection of custom scrapers or an unrestricted agent loop.
+
+## Demo screenshots
+
+Captured from the running, provider-free Demo application during the V3 browser workflow:
+
+![V3 Discover inbox](docs/screenshots/v3/discover-demo.png)
+
+![V3 Sync History](docs/screenshots/v3/sync-history-demo.png)
+
+![V3 Discover on mobile](docs/screenshots/v3/discover-mobile.png)
+
+## Known limits
+
+- Public career pages can redirect, change layout, or block automated access. A blocked or partial source remains visible in coverage.
+- Local discovery tests measure regression behavior, not real-world recall. No V3 paid live extraction or labeled matching benchmark is claimed.
+- A local scheduler cannot run while the app is closed or the host is asleep.
+- The local app has no authentication or multi-user isolation. Bind it to loopback and use one worker.

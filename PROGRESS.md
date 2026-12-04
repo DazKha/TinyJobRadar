@@ -1,4 +1,17 @@
-# V2 implementation progress
+# TinyJobRadar implementation progress
+
+## V3 incremental radar — implementation branch
+
+- Started `implementation/v3-incremental-radar` from the latest `implementation/v2-lean` history after inspecting the repository, local changes, implementation, tests, and provider contracts. The pre-existing untracked `docs/superpowers/plans/2026-11-29-watchlist-delete.md` is user work and is intentionally left untouched.
+- Added additive identity, URL-alias, observation, content, potential-duplicate, deferred-candidate, search-plan, shared evaluation/explanation cache, and sync-summary persistence. Existing job records remain the compatibility surface; migrations preserve saved, applied, unread, and first/last-seen state.
+- Added conservative URL, namespaced requisition, exact corroborating-content, and review-only near-duplicate resolution. Source publication evidence is ranked and kept distinct from discovery time; lower-ranked conflicting dates do not replace stronger evidence.
+- Separated source acquisition from unique-job evaluation. Candidate overflow and retryable failed details persist for later refreshes, sources fail independently, and stored jobs survive a Jev/DeepSeek failure. A per-sync TinyFetch single-flight coordinator coalesces duplicate URL detail work across selected sources.
+- Added local content and shared Jev/explanation caches, bounded cached DeepSeek role planning and conditional refinement, source-locked query construction, opt-in local daily scheduling, employment preferences, and sync coverage/cache telemetry. TinyAgent remains separately confirmed and live-only.
+- Updated Discover, Watchlist, Preferences, and Sync History surfaces for discovery deltas, posting-date uncertainty, coverage, scheduled refresh, employment preferences, cache/provider metrics, and truthful cost reporting.
+- No V3 provider credits or live extraction were used. `docs/EVALUATION_V3.md` records the regression scope and the still-unmeasured live recall, date accuracy, matching quality, and cost targets.
+- Final V3 verification: `.venv/bin/python -m pytest -q` passed 109 tests (five existing Starlette/FastAPI deprecation warnings); `npm run build --prefix frontend` passed TypeScript and Vite; `git diff --check` passed. Chromium smoke passed against a Demo server with `/tmp/tinyjobradar-v3-smoke.sqlite3`, with no provider calls, including the full scripted desktop workflow and a 390px horizontal-overflow check. The actual screenshots are under `docs/screenshots/v3/`.
+
+## V2 implementation history
 
 - Implemented on `implementation/v2-lean`, created from `origin/plan/v2-lean-handoff` before application edits.
 - Default Live discovery now uses one TinySearch query plus TinyFetch listing/link extraction, canonicalized candidate merge, and bounded detail Fetch batches. Demo remains provider-free and visibly simulated.
