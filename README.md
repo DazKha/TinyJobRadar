@@ -17,7 +17,7 @@ flowchart TD
   I --> J[Personalized Radar]
 ```
 
-TinySearch finds individual posting URL leads. TinyFetch reads listing and detail pages, and only verified substantive job descriptions become recommendations. TinyAgent is reserved for genuinely interactive public pages; it does not run automatically. Jev makes the primary fit decision with one Choice and three Scores. DeepSeek Flash creates cached search plans, at most one bounded refinement request when search results are mostly invalid links, and concise explanations for Strong/Possible jobs. DeepSeek cannot override Jev.
+TinySearch finds individual posting URL leads. Deterministic role queries are the baseline; cached DeepSeek search terms are a measured complement. TinyFetch reads listing and detail pages, and only verified substantive job descriptions can be evaluated. TinyAgent is disabled. Jev makes the primary fit decision with one Choice and three Scores. DeepSeek Flash creates cached search plans and concise explanations for Strong/Possible jobs. DeepSeek cannot override Jev. A measured conditional refinement added no verified relevant jobs and is disabled.
 
 Vacancy identity is keyed by canonical posting URL and reliable employer-scoped external IDs. Evaluation identity is a separate SHA-256 fingerprint of normalized job content, preferences, consented sanitized CV, model, rubric, and prompt versions. Different vacancies with the same JD remain separate jobs but may share a cached evaluation. Reliable source publication evidence is kept separate from first-seen and last-verified timestamps; unknown dates stay unknown.
 
@@ -57,30 +57,37 @@ The daily schedule is opt-in and defaults to 08:00 in `Asia/Ho_Chi_Minh`. The ma
 
 ## Provider contracts and budgets
 
-The provider endpoints, request formats, limits, model identifiers, and current prices were checked against official documentation on 2026-12-04. See [provider-contracts.md](docs/provider-contracts.md). Search snippets are never treated as verified job descriptions or publication dates. Website restrictions are respected; blocked pages are surfaced as incomplete.
+The provider endpoints, request formats, limits, model identifiers, and prices were checked against official documentation on 2026-12-05. See [provider-contracts.md](docs/provider-contracts.md). TinyFetch `published_date` is page-level metadata, not proof of a vacancy's publication date. Search snippets and fetch timestamps are never treated as verified job descriptions or posting dates. Website restrictions are respected; blocked pages are surfaced as incomplete.
 
 `LIVE_VALIDATION_MODE=true` enables the local cumulative test caps in `backend/validation_budget.py`. The app's normal local mode leaves this flag false. TinyAgent remains unused unless separately approved for a specific interactive run.
 
 ## Measured live validation
 
-Real calls were authorized and made against a Bosch SmartRecruiters source using an isolated SQLite database. The complete counts, job evidence links, timing, token counts, costs, and limitations are in [evaluation/benchmark.md](evaluation/benchmark.md) and [evaluation/live_validation.json](evaluation/live_validation.json).
+Three real pipeline refreshes used the same isolated SQLite database and preferences across Bosch, TinyFish/Dover, VNG, ITviec, and VietnamWorks. The run verified 12 distinct jobs, of which 11 were recommendations. A full repeat added four previously unresolved Bosch vacancies, skipped detail fetches for four already verified jobs, hit Jev cache four times, and reused three successful explanations. A targeted VietnamWorks refresh reused eight Jev assessments and eight explanations. All five sources remained partial. See [the measured source-by-source benchmark](evaluation/benchmark.md) and [raw run evidence](evaluation/live_discovery_sprint.json).
 
-The observed first refresh verified four jobs; a later incremental search added three and reconciled one SmartRecruiters URL variant. The immediate repeat made zero detail-fetch, Jev, or DeepSeek explanation calls. It reused five detail records, seven Jev cache entries, and five explanation cache entries. Every verified job in this source had no reliable publication-date evidence, so the UI correctly showed **Posting date unavailable** and none counted as verified recently posted. The source's listing page did not expose individual posting links and six detail pages from one search were not substantive, so all live syncs reported partial coverage.
+Publication-date coverage was **0/12**. For every verified posting, TinyFetch's `published_date` was null and no job-associated `JobPosting.datePosted` or explicit visible posting date was found. A date on a non-vacancy page remained page metadata. The parser issue was not the observed cause in this sample; the source pages did not provide trustworthy vacancy-level evidence. The application therefore keeps those dates unknown rather than substituting crawl, page, or discovery time.
 
-The same-source plan comparison returned 11 valid posting URLs for the cached DeepSeek-assisted query plan and 14 for deterministic terms. They overlapped on 9 URLs; the model plan added 2 unique leads and deterministic terms added 5. This is mixed evidence, not a recall improvement. Keep deterministic role aliases enabled for breadth.
+Deterministic query terms produced more leads. Cached planner-only terms added five verified postings in the sampled runs, four recommended by Jev; this small observed marginal yield supports keeping the planner as a complement, not as a replacement or recall claim. One live refinement produced no verified relevant job and is now disabled.
 
 ## Local validation and screenshots
 
-Run the regression suite and frontend build:
+Run the regression suite, Python source syntax check, and frontend production build:
 
 ```sh
 source .venv/bin/activate
 pytest -q
-python -m compileall -q backend evaluation tests
+python - <<'PY'
+from pathlib import Path
+for root in (Path('backend'), Path('evaluation'), Path('tests')):
+    for path in root.rglob('*.py'):
+        if '.venv' not in path.parts:
+            compile(path.read_text(), str(path), 'exec')
+print('Python syntax OK')
+PY
 cd frontend && npm run build
 ```
 
-Rendered application captures from the live-backed test database:
+Rendered application captures from the isolated live-validation database (re-capture with `npm run capture:screenshots` while the API and Vite are running):
 
 - [Radar desktop](evaluation/screenshots/radar-desktop.png)
 - [Job detail drawer](evaluation/screenshots/job-detail-desktop.png)
@@ -90,8 +97,8 @@ Rendered application captures from the live-backed test database:
 
 ## Known limits
 
-- Public sites expose inconsistent posting-date metadata; missing or ambiguous dates remain null. The live Bosch sample did not establish date coverage or accuracy.
-- The Bosch listing page redirects to a general careers page, and several result URLs did not expose a substantive JD through TinyFetch. TinyAgent was not run, so dynamic interaction coverage remains untested.
-- The plan comparison is a bounded sample from one source, not a recall benchmark with complete ground truth.
+- Reliable publication-date coverage remains 0/12 in this sample. Unknown stays unknown; date accuracy cannot be computed without reliable source dates.
+- ITviec was `bot_blocked`, VNG detail fetches intermittently returned `proxy_error`, the public TinyFish/Dover pages did not contain substantive job text, and some VietnamWorks results led to generic or unrelated pages. TinyAgent is disabled; no access restrictions were bypassed.
+- The search comparison is a bounded sample without a complete verified inventory, so it cannot establish recall.
 - The app is local and single-user. Daily scheduling stops when the host process stops.
-- The benchmark records successful sync token usage, but provider token usage for failed or standalone planner requests was not available in the local summaries; total cost is therefore an estimate, not a billing receipt.
+- The benchmark's $0.00957 provider cost is a conservative peak-rate estimate based on recorded token usage, not a billing receipt. TinySearch and TinyFetch were within their published free allowances; TinyAgent usage was zero.

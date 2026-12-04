@@ -1,30 +1,31 @@
-# Provider contracts checked 2026-12-04
+# Provider contracts checked 2026-12-05
 
-Contracts below were checked against official provider documentation before client implementation. Provider-side caching and local application caching are separate; TinyJobRadar persists its own verified content and evaluation caches.
+TinyJobRadar uses TinyFish for public-web acquisition, Jev for the primary fit decision, and DeepSeek Flash for cached search-term expansion and concise explanations. Provider-side caching and local application caches are separate.
 
 ## TinyFish
 
-- TinySearch: `GET https://api.search.tinyfish.ai`, `X-API-Key` header, `query` plus optional location/language/domain filters. Result items contain `title`, `snippet`, and `url`; snippets are discovery leads only. Official docs list 30 requests/minute on Hobby, 12,000 free requests/day, and Builder usage at $0.75 per 1,000 successful requests. Search caching is not documented as a result guarantee.
-- TinyFetch: `POST https://api.fetch.tinyfish.ai`, `X-API-Key`, JSON body with `urls` (maximum 10), `format`, `links`, `ttl`, and per-URL timeout. Results and errors are independent per URL. Optional ETag/Last-Modified validators can be replayed for conditional requests; the service does not store those validators on the caller's behalf. `ttl=0` requests a live fetch. TinyFetch docs list $0.75 per 1,000 successful requests.
-- Private, localhost, and metadata URLs are rejected by TinyFetch. The application also validates source and candidate URLs before requests.
-- TinyAgent remains off by default and is not invoked by ordinary refreshes. Interactive runs require a separately approved budget and must stop on access controls.
+- TinySearch uses `GET https://api.search.tinyfish.ai` with `X-API-Key`; each result is a URL/title/snippet lead. TinyJobRadar restricts results to the watched source domain and never uses snippets as a verified job record or posting date.
+- TinyFetch uses `POST https://api.fetch.tinyfish.ai`. A request accepts up to 10 URLs and returns per-URL `results[]` and `errors[]`. The app uses Markdown for listing pages and HTML for individual postings; HTML preserves the structured markup needed for JSON-LD and microdata. It requests `links`, `iframe_links`, and response latency, and sets `ttl=0` for detail verification.
+- TinyFetch documents `published_date` among **page-level metadata**, alongside `title`, `description`, `language`, and `author`. Its reference calls it “Publication date, if detectable” but does not define it as Schema.org `JobPosting.datePosted`. TinyJobRadar stores it separately and never promotes it to a vacancy date. Actual vacancy dates come from an associated `JobPosting.datePosted`, explicit visible posting labels, or reliable visible relative dates with the observation timestamp.
+- TinyFetch returns the requested `url` separately from `final_url`, which may differ after redirects. It can return `bot_blocked`, `login_required`, `proxy_error`, and other per-URL errors while the batch itself succeeds. TinyJobRadar reports those states and does not retry around access restrictions.
+- The current TinyFish pricing page lists TinySearch at $0/request and TinyFetch at $0/URL within published allowances (30 searches/minute, 500/hour; 150 URLs/minute, 1,000/day). TinyAgent is $0.016/step. This sprint used zero TinyAgent runs.
 
-Official references: [TinySearch Search](https://docs.tinyfish.ai/tinysearch/api/search), [TinyFetch Reference](https://docs.tinyfish.ai/tinyfetch/reference), [TinyFish API pricing](https://docs.tinyfish.ai/quickstart/pricing).
+Official references: [TinySearch API](https://docs.tinyfish.ai/tinysearch/api/search), [TinyFetch API reference](https://docs.tinyfish.ai/tinyfetch/reference), [TinyFish pricing](https://www.tinyfish.ai/pricing).
 
 ## TypeSafe Jev / System One
 
-- `POST https://api.typesafe.ai/v1/systemone`, `Authorization: Bearer <key>`, JSON with `model`, `state`, and named `questions`.
-- Choice questions use `type: "choice"`, instructions, and a map of options. Score questions use `type: "score"`, instructions, and 2–10 ordered levels. Answers return `choice` or numeric `score`, `probabilities`, and `confidence`; response also reports actual model and input/output token usage.
-- Current documented alias: `jev-latest`. Default account limits in the official help page: 100k tokens/second and 80 requests/second. Current price: $0.042 per million input tokens; output tokens free. The account console remains authoritative for account-specific limits.
-- No server-side response cache is documented; TinyJobRadar uses a persistent content-addressed evaluation cache.
+- `POST https://api.typesafe.ai/v1/systemone`, Bearer authentication, JSON body containing `model`, `state`, and named `questions`.
+- The application sends one Choice decision and three Score questions: overall fit, career alignment, and qualification alignment. The Choice answer remains authoritative; scores are normalized to 0–100 for display.
+- The application records provider token usage. Current published Jev pricing is $0.042 per million input tokens; output tokens are free. Jev does not offer trial credits, so live evaluation use is guarded by the cumulative budget.
+- No reusable server-side response cache is assumed. TinyJobRadar reuses persistent assessments by the versioned evaluation fingerprint.
 
-Official references: [System One API](https://docs.typesafe.ai/api/system-one), [Choice](https://docs.typesafe.ai/primitives/choice), [Score](https://docs.typesafe.ai/primitives/score), [Jev pricing and limits](https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost).
+Official references: [System One API](https://docs.typesafe.ai/api/system-one), [Choice](https://docs.typesafe.ai/primitives/choice), [Score](https://docs.typesafe.ai/primitives/score), [Jev pricing](https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost).
 
 ## DeepSeek
 
-- OpenAI-compatible Chat Completions endpoint: `POST https://api.deepseek.com/chat/completions`; use model `deepseek-flash` and `response_format: {"type":"json_object"}` for structured planner and explanation output. Prompts must explicitly request JSON and code validates it.
-- Thinking is enabled by default at high effort for `deepseek-flash`; structured low-budget calls explicitly set `thinking: {"type":"disabled"}` using the documented Chat Completions control so the final JSON is not crowded out by reasoning tokens.
-- The model identifier currently maps to DeepSeek-V4.1-Flash-1017. Official pricing is per million tokens and varies by peak/off-peak and cache hits; docs list cache-miss input $0.15/$0.30, cache-hit input $0.003/$0.006, output $0.60/$1.20 (off-peak/peak). The provider returns token usage; TinyJobRadar records it where available.
-- The API is stateless. TinyJobRadar caches successful plans and explanations locally by complete input fingerprints.
+- OpenAI-compatible Chat Completions endpoint: `POST https://api.deepseek.com/chat/completions`, model `deepseek-flash`, JSON output mode. The current documented model is DeepSeek-V4.1-Flash-1017; `deepseek-flash` is the API model name.
+- TinyJobRadar sends no CV to the search planner. A validated plan is cached by preferences, model, and prompt version. The plan adds complementary terms to deterministic queries; Python still constructs the queries and enforces watched domains.
+- Jev makes the job-fit decision. DeepSeek only explains Strong/Possible decisions using verified job evidence, and its output is validated against the supplied JD/CV evidence before caching.
+- Current peak cache-miss rates for `deepseek-flash` are $0.30 per million input tokens and $1.20 per million output tokens; off-peak and cache-hit rates are lower. The local live-validation guard reserves at peak rates and stops at $0.90 to keep $0.10 below the user’s $1 sprint ceiling.
 
 Official references: [Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion), [JSON Output](https://api-docs.deepseek.com/guides/json_mode), [Models and Pricing](https://api-docs.deepseek.com/quick_start/pricing).

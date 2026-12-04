@@ -30,7 +30,11 @@ CREATE TABLE IF NOT EXISTS cv_profile (
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY, title TEXT NOT NULL, company TEXT NOT NULL, location TEXT,
   employment_type TEXT, description TEXT NOT NULL, posted_at TEXT, posted_at_raw TEXT,
-  posted_at_source TEXT, posted_at_confidence TEXT, job_url TEXT NOT NULL UNIQUE,
+  posted_at_source TEXT, posted_at_confidence TEXT, posted_at_observed_at TEXT,
+  date_evidence_json TEXT NOT NULL DEFAULT '[]', page_metadata_published_date TEXT,
+  page_metadata_published_date_raw TEXT, page_metadata_date_relation TEXT,
+  normalization_version TEXT NOT NULL DEFAULT 'fact-text-v2', identity_version TEXT NOT NULL DEFAULT 'vacancy-identity-v2',
+  job_url TEXT NOT NULL UNIQUE,
   apply_url TEXT, external_namespace TEXT, external_id TEXT, content_fingerprint TEXT NOT NULL,
   first_seen_at TEXT NOT NULL, last_seen_at TEXT NOT NULL, last_verified_at TEXT NOT NULL,
   content_changed_at TEXT, saved INTEGER NOT NULL DEFAULT 0, applied INTEGER NOT NULL DEFAULT 0,
@@ -65,7 +69,7 @@ CREATE TABLE IF NOT EXISTS candidates (
   canonical_url TEXT PRIMARY KEY, original_url TEXT NOT NULL, title TEXT, snippet TEXT,
   source_ids_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued',
   attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, first_seen_at TEXT NOT NULL,
-  last_seen_at TEXT NOT NULL, next_attempt_at TEXT
+  last_seen_at TEXT NOT NULL, next_attempt_at TEXT, recent_hint INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_candidates_status ON candidates(status,next_attempt_at,first_seen_at);
 CREATE TABLE IF NOT EXISTS evaluations (
@@ -120,6 +124,22 @@ def connect() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        job_columns = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+        migrations = {
+            "posted_at_observed_at": "TEXT",
+            "date_evidence_json": "TEXT NOT NULL DEFAULT '[]'",
+            "page_metadata_published_date": "TEXT",
+            "page_metadata_published_date_raw": "TEXT",
+            "page_metadata_date_relation": "TEXT",
+            "normalization_version": "TEXT NOT NULL DEFAULT 'fact-text-v1'",
+            "identity_version": "TEXT NOT NULL DEFAULT 'vacancy-identity-v1'",
+        }
+        for column, declaration in migrations.items():
+            if column not in job_columns:
+                conn.execute(f"ALTER TABLE jobs ADD COLUMN {column} {declaration}")
+        candidate_columns = {row[1] for row in conn.execute("PRAGMA table_info(candidates)")}
+        if "recent_hint" not in candidate_columns:
+            conn.execute("ALTER TABLE candidates ADD COLUMN recent_hint INTEGER NOT NULL DEFAULT 0")
         legacy_cache = any(
             "cv_fingerprint" not in {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
             for table in ("evaluations", "explanations")

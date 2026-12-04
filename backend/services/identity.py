@@ -5,12 +5,16 @@ import ipaddress
 import json
 import re
 import socket
-from datetime import date, datetime, timedelta
+import unicodedata
+from datetime import date, datetime, timezone
 from html import unescape
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 
 TRACKING_KEYS = {"fbclid", "gclid", "dclid", "msclkid", "mc_cid", "mc_eid"}
+FACT_NORMALIZATION_VERSION = "fact-text-v2"
+CONTENT_FINGERPRINT_VERSION = "content-v2"
+VACANCY_IDENTITY_VERSION = "vacancy-identity-v2"
 
 
 def canonicalize_url(url: str) -> str:
@@ -21,8 +25,6 @@ def canonicalize_url(url: str) -> str:
     if not parts.hostname or parts.username or parts.password:
         raise ValueError("URL must have a public hostname and no embedded credentials")
     host = parts.hostname.lower().rstrip(".")
-    if host.startswith("www."):
-        host = host[4:]
     port = parts.port
     netloc = host if not port or (scheme == "http" and port == 80) or (scheme == "https" and port == 443) else f"{host}:{port}"
     query = []
@@ -38,8 +40,13 @@ def canonicalize_url(url: str) -> str:
     return urlunsplit((scheme, netloc, path, urlencode(query, doseq=True), ""))
 
 
-def external_identity(url: str) -> tuple[str, str] | tuple[None, None]:
-    """Extract a namespaced SmartRecruiters requisition id when present."""
+def external_identity(
+    url: str,
+    structured_identifier: str | None = None,
+    identifier_name: str | None = None,
+    employer_name: str | None = None,
+) -> tuple[str, str] | tuple[None, None]:
+    """Return only strong, employer-scoped requisition identity evidence."""
     parts = urlsplit(url)
     host = (parts.hostname or "").lower()
     segments = [unquote(segment) for segment in parts.path.split("/") if segment]
@@ -48,6 +55,14 @@ def external_identity(url: str) -> tuple[str, str] | tuple[None, None]:
         match = re.match(r"(\d{6,})", segments[1])
         if employer and match:
             return f"smartrecruiters.com:{employer}", match.group(1)
+    if structured_identifier:
+        value = " ".join(str(structured_identifier).split()).strip()
+        if 1 <= len(value) <= 160 and not re.fullmatch(r"(?i)(job|jobs|vacancy|position|unknown|none|null)", value):
+            company = re.sub(r"[^a-z0-9]+", "-", normalize_text(employer_name).casefold()).strip("-") if employer_name else ""
+            provider = re.sub(r"[^a-z0-9]+", "-", normalize_text(identifier_name).casefold()).strip("-") if identifier_name else "jobposting"
+            host_scope = (parts.hostname or "").lower().rstrip(".")
+            if company and host_scope:
+                return f"structured-v2:{host_scope}:{company}:{provider}", value
     return None, None
 
 
@@ -76,6 +91,14 @@ def validate_public_url(url: str, resolve_dns: bool = True) -> str:
 
 
 def normalize_text(value: str | None) -> str:
+    """Normalize factual text without erasing punctuation that changes meaning."""
+    value = unicodedata.normalize("NFKC", unescape(value or "")).casefold()
+    value = re.sub(r"https?://[^\s)\]>]+", " <url> ", value)
+    return " ".join(value.split())
+
+
+def legacy_normalize_text(value: str | None) -> str:
+    """Reproduce v1 normalization only to validate a safe historical-cache promotion."""
     value = unescape(value or "").lower()
     value = re.sub(r"https?://\S+", " ", value)
     value = re.sub(r"[^\w+#.]+", " ", value, flags=re.UNICODE)
@@ -90,6 +113,7 @@ def sha256_json(value) -> str:
 def content_fingerprint(title: str, company: str, location: str | None, employment_type: str | None, description: str) -> str:
     substantive = normalize_text(description)
     return sha256_json({
+        "version": CONTENT_FINGERPRINT_VERSION,
         "title": normalize_text(title),
         "company": normalize_text(company),
         "location": normalize_text(location),
@@ -98,87 +122,43 @@ def content_fingerprint(title: str, company: str, location: str | None, employme
     })
 
 
-ISO_DATE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})\b")
-VISIBLE_DATE = re.compile(
-    r"(?i)\b(?:date\s+posted|posted\s+on|posted|published\s+on|published|job\s+posted)\s*[:\-]?\s*"
-    r"((?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+20\d{2}|20\d{2}-\d{2}-\d{2}|\d+\s+(?:days?|weeks?|months?)\s+ago|today|yesterday)"
-)
-DATE_FORMATS = ("%B %d, %Y", "%b %d, %Y", "%B %d %Y", "%b %d %Y", "%d %B %Y", "%d %b %Y", "%Y-%m-%d")
-DATE_VALUE = (
-    r"(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|"
-    r"Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+20\d{2}|"
-    r"\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
-    r"Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+20\d{2}|"
-    r"20\d{2}-\d{2}-\d{2}|\d+\s+(?:days?|weeks?|months?)\s+ago|today|yesterday)"
-)
-EMPLOYER_POSTED = re.compile(rf"(?i)\bemployer\s+posted\s*[:\-]?\s*({DATE_VALUE})")
-EXPLICIT_POSTED = re.compile(rf"(?i)\b(?:date\s+posted|posted\s+on|posted|published\s+on|published|job\s+posted)\s*[:\-]?\s*({DATE_VALUE})")
+def legacy_content_fingerprint(title: str, company: str, location: str | None, employment_type: str | None, description: str) -> str:
+    return sha256_json({
+        "title": legacy_normalize_text(title),
+        "company": legacy_normalize_text(company),
+        "location": legacy_normalize_text(location),
+        "employment_type": legacy_normalize_text(employment_type),
+        "description": legacy_normalize_text(description),
+    })
 
 
-def _parse_date(raw: str, observed_at: datetime) -> tuple[date | None, str | None]:
-    cleaned = raw.strip().replace(",", ",")
-    low = cleaned.lower()
-    if low == "today":
-        return observed_at.date(), "medium"
-    if low == "yesterday":
-        return (observed_at - timedelta(days=1)).date(), "medium"
-    relative = re.fullmatch(r"(\d+)\s+(day|days|week|weeks|month|months)\s+ago", low)
-    if relative:
-        amount = int(relative.group(1))
-        unit = relative.group(2)
-        days = amount * (7 if unit.startswith("week") else 30 if unit.startswith("month") else 1)
-        return (observed_at - timedelta(days=days)).date(), "medium"
-    for fmt in DATE_FORMATS:
-        try:
-            return datetime.strptime(cleaned, fmt).date(), "high"
-        except ValueError:
-            pass
-    return None, None
+def extract_posted_date(text: str, observed_at: datetime, **kwargs) -> dict:
+    """Backward-compatible import; publication evidence rules live in their focused parser."""
+    from services.publication_dates import extract_posted_date as extract
+
+    return extract(text, observed_at, **kwargs)
 
 
-def extract_posted_date(text: str, observed_at: datetime) -> dict:
-    # JobPosting.datePosted is explicit publication evidence; generic page modified dates are ignored.
-    schema = re.search(r'(?is)["\']datePosted["\']\s*:\s*["\']([^"\']+)', text)
-    if schema:
-        raw = schema.group(1).strip()
-        parsed = _date_from_iso_datetime(raw)
-        if parsed:
-            return {"posted_at": parsed, "posted_at_raw": raw, "posted_at_source": "schema_jobposting", "posted_at_confidence": "high"}
-    # Related-job panels often repeat fresh dates. Only inspect the current posting block.
-    posting_text = re.split(r"(?i)\b(?:similar jobs|related jobs|you may also like|recommended jobs)\b", text, maxsplit=1)[0][:18000]
-    employer_posted = EMPLOYER_POSTED.search(posting_text)
-    if employer_posted:
-        raw = employer_posted.group(1).strip()
-        parsed, confidence = _parse_date(raw, observed_at)
-        if parsed:
-            return {"posted_at": parsed, "posted_at_raw": raw, "posted_at_source": "visible_text", "posted_at_confidence": confidence}
-    visible = EXPLICIT_POSTED.search(posting_text) or VISIBLE_DATE.search(posting_text)
-    if visible:
-        raw = visible.group(1).strip()
-        parsed, confidence = _parse_date(raw, observed_at)
-        if parsed:
-            return {"posted_at": parsed, "posted_at_raw": raw, "posted_at_source": "visible_text", "posted_at_confidence": confidence}
-    iso = ISO_DATE.search(posting_text)
-    if iso and re.search(r"(?i)(posted|published|date\s+posted)", posting_text[max(0, iso.start()-80):iso.end()+30]):
-        parsed, confidence = _parse_date(iso.group(1), observed_at)
-        if parsed:
-            return {"posted_at": parsed, "posted_at_raw": iso.group(1), "posted_at_source": "visible_text", "posted_at_confidence": confidence}
-    return {"posted_at": None, "posted_at_raw": None, "posted_at_source": None, "posted_at_confidence": None}
+def observation_date(observed_at: datetime) -> date:
+    """Use the configured user timezone when anchoring and classifying date-only evidence."""
+    from zoneinfo import ZoneInfo
 
+    from config import settings
 
-def _date_from_iso_datetime(raw: str) -> date | None:
+    if observed_at.tzinfo is None:
+        observed_at = observed_at.replace(tzinfo=timezone.utc)
     try:
-        return date.fromisoformat(raw[:10])
-    except ValueError:
-        return None
+        return observed_at.astimezone(ZoneInfo(settings.timezone)).date()
+    except Exception:
+        return observed_at.astimezone(timezone.utc).date()
 
 
 def relative_freshness(posted_at: str | date | None, observed_at: datetime, window_days: int = 30) -> str:
     if not posted_at:
         return "unknown_publication_date"
     parsed = date.fromisoformat(posted_at) if isinstance(posted_at, str) else posted_at
-    age = (observed_at.date() - parsed).days
-    if age < -1:
+    age = (observation_date(observed_at) - parsed).days
+    if age < 0:
         return "unknown_publication_date"
     if age <= window_days:
         return "recently_posted"

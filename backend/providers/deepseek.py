@@ -6,13 +6,22 @@ import httpx
 from pydantic import ValidationError
 
 from config import settings
-from validation_budget import consume
+from validation_budget import begin_deepseek_request, settle_request
 from models import JobExplanation, SearchPlan
 from providers.tinyfish import ProviderError
 
 
 class DeepSeekClient:
     URL = "https://api.deepseek.com/chat/completions"
+
+    @staticmethod
+    def _bounded_utf8(value: str | None, byte_limit: int) -> str | None:
+        if value is None:
+            return None
+        encoded = value.encode("utf-8")
+        if len(encoded) <= byte_limit:
+            return value
+        return encoded[:byte_limit].decode("utf-8", errors="ignore").rsplit(" ", 1)[0].rstrip() + "…"
 
     @staticmethod
     def _shorten(value: str, limit: int) -> str:
@@ -40,19 +49,24 @@ class DeepSeekClient:
             "thinking": {"type": "disabled"},
             "max_tokens": max_tokens,
         }
+        reservation = None
         if settings.live_validation_mode:
-            consume(budget_category)
+            request_bytes = len(json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+            reservation = begin_deepseek_request(budget_category, request_bytes, max_tokens)
         async with httpx.AsyncClient(timeout=60) as client:
             response = await client.post(self.URL, json=body, headers={"Authorization": f"Bearer {settings.deepseek_api_key}", "Content-Type": "application/json"})
             response.raise_for_status()
             data = response.json()
+        usage = data.get("usage", {})
+        if reservation:
+            settle_request(reservation, "deepseek", usage.get("prompt_tokens"), usage.get("completion_tokens"))
         content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
         if not content.strip():
-            raise ProviderError("DeepSeek returned an empty JSON response", data.get("usage", {}))
+            raise ProviderError("DeepSeek returned an empty JSON response", usage)
         try:
-            return json.loads(content), data.get("usage", {})
+            return json.loads(content), usage
         except json.JSONDecodeError as exc:
-            raise ProviderError("DeepSeek returned invalid JSON", data.get("usage", {})) from exc
+            raise ProviderError("DeepSeek returned invalid JSON", usage) from exc
 
     async def plan(self, preferences: dict) -> tuple[SearchPlan, dict]:
         system = "Build a compact job-search keyword plan. Group core and adjacent role aliases. Do not invent new user preferences. Return JSON matching role_groups[{name,keywords}], location_aliases, seniority_aliases."
@@ -101,10 +115,13 @@ class DeepSeekClient:
             "Keep the summary to one sentence under 180 characters and the recommendation under 100 characters. Use at most 3 short strengths and 3 short gaps. If you include evidence, quote a short exact contiguous phrase from the job description or CV; omit evidence rather than paraphrasing. Output JSON with summary, strengths, gaps, recommendation, evidence."
         )
         user = json.dumps({
-            "verified_job": {k: job.get(k) for k in ("title", "company", "location", "employment_type", "description")},
+            "verified_job": {
+                **{k: job.get(k) for k in ("title", "company", "location", "employment_type")},
+                "description": self._bounded_utf8(job.get("description"), 12000),
+            },
             "preferences": {k: preferences.get(k) for k in ("roles", "desired_work", "location", "seniority", "employment_type")},
             "jev": evaluation,
-            "consented_cv_evidence": cv_text,
+            "consented_cv_evidence": self._bounded_utf8(cv_text, 3000),
         }, ensure_ascii=False)
         value, usage = await self._json_completion(system, user, 700, "deepseek_explanations")
         if isinstance(value.get("summary"), str):

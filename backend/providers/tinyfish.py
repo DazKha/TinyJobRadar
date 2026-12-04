@@ -37,12 +37,14 @@ class TinyFishClient:
             response.raise_for_status()
             return response.json()
 
-    async def fetch(self, urls: list[str], *, live: bool = True) -> dict:
+    async def fetch(self, urls: list[str], *, live: bool = True, format: str = "markdown") -> dict:
         if not 1 <= len(urls) <= 10:
             raise ValueError("TinyFetch accepts 1–10 URLs per request")
+        if format not in {"markdown", "html", "json"}:
+            raise ValueError("TinyFetch format must be markdown, html, or json")
         if settings.live_validation_mode:
             consume("tinyfetch_urls", len(urls))
-        body = {"urls": urls, "format": "markdown", "links": True, "include_etag_and_last_modified": True}
+        body = {"urls": urls, "format": format, "links": True, "iframe_links": True, "include_etag_and_last_modified": True}
         if live:
             body["ttl"] = 0
         async with httpx.AsyncClient(timeout=150) as client:
