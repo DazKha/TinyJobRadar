@@ -19,6 +19,10 @@ JOBRADAR_MODE=demo JOBRADAR_DB=/tmp/tinyjobradar-demo.db \
 
 Open [TinyJobRadar](http://127.0.0.1:8000). Demo mode uses visibly simulated jobs and does not call TinyFish, Jev, or DeepSeek. The command above keeps this run's database under `/tmp`; stop the server with Ctrl+C. For frontend development, run `npm run dev --prefix frontend` alongside FastAPI.
 
+### Database files
+
+Without `JOBRADAR_DB`, the app uses persistent `demo.db` or `live.db` in the repository root, selected by `JOBRADAR_MODE`. Demo and Live keep separate job history, sources, and preferences. `JOBRADAR_DB` selects a specific SQLite file; using the same path reuses that database after restart. A `/tmp/...db` path is not automatically deleted, and changing the path creates or opens a different database.
+
 ## Use Live discovery
 
 Copy .env.example to .env, set JOBRADAR_MODE=live, and configure the server-side keys:
@@ -29,7 +33,7 @@ Copy .env.example to .env, set JOBRADAR_MODE=live, and configure the server-side
 
 Restart FastAPI after changing .env. Keep all keys server-side. Live refreshes can use provider credits.
 
-To run Live against a separate temporary database, start FastAPI with `JOBRADAR_MODE=live JOBRADAR_DB=/tmp/tinyjobradar-live.db`. Do not reuse a production database path when you want an isolated run. A manual Live refresh makes real provider requests. For this branch, review the provider-budget accounting caveat in [V3 evaluation](docs/EVALUATION_V3.md) before another Live refresh; the previous validation could not certify the cumulative search-planner request count.
+To use the normal persistent Live database, start FastAPI with `JOBRADAR_MODE=live` and omit `JOBRADAR_DB`; this reuses `live.db`. To keep a test separate, set a fixed path such as `JOBRADAR_DB=/tmp/tinyjobradar-live.db`. Do not reuse a production database path when you want an isolated run. A manual Live refresh makes real provider requests. For this branch, review the provider-budget accounting caveat in [V3 evaluation](docs/EVALUATION_V3.md) before another Live refresh; the previous validation could not certify the cumulative search-planner request count.
 
 ## How refresh works
 
