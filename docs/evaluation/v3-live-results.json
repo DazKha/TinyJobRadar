@@ -1,0 +1,521 @@
+{
+  "schema_version": 1,
+  "title": "TinyJobRadar V3 live validation results",
+  "validation_window_utc": {
+    "start": "2026-12-04T05:45:00Z",
+    "end": "2026-12-04T06:35:45Z"
+  },
+  "branch": "implementation/v3-incremental-radar",
+  "reviewed_baseline_commit": "c470a617316df7c7eda3098afcf5285e02706877",
+  "live_code_revision": "c470a617316df7c7eda3098afcf5285e02706877",
+  "caveat": "Provider-backed runs were performed before this turn's reliability fixes. Post-run normalizer and identity changes were checked against the captured live responses in a deterministic replay database; no provider calls were made by that replay.",
+  "setup": {
+    "mode": "live",
+    "database": "/tmp/tinyjobradar-v3-live-20261204.sqlite3",
+    "isolated_database": true,
+    "existing_local_database_or_cv_modified": false,
+    "private_cv_present_or_sent": false,
+    "profile_kind": "synthetic representative early-career profile",
+    "profile": "Seeking internship, fresher, or junior roles in Ho Chi Minh City across software engineering, backend APIs, applied AI and machine learning. Generic titles can fit when observed responsibilities support the target work. Treat formal experience, seniority and location evidence conservatively.",
+    "source_workers": 2,
+    "detail_candidate_limit_per_source": 4,
+    "tinysearch_queries_per_source": 1,
+    "tinysearch_extra_pages": 0,
+    "tinyagent_calls": 0,
+    "note": "Pagination was disabled for the bounded live runs. A mocked contract test exercises TinySearch continuation pages."
+  },
+  "provider_contracts_and_pricing_checked_before_runs": {
+    "tinyfish": {
+      "search_contract": "GET TinySearch endpoint; 10 search results per observed request in this run.",
+      "fetch_contract": "POST TinyFetch endpoint; URL list batches capped at 10 by the app.",
+      "official_references": [
+        "https://docs.tinyfish.ai/tinysearch/reference",
+        "https://docs.tinyfish.ai/tinyfetch/reference",
+        "https://tinyfish.ai/pricing"
+      ],
+      "wallet_before": {
+        "as_of": "2026-12-04T05:55:46Z",
+        "balance_usd": 37.552
+      },
+      "wallet_after": {
+        "as_of": "2026-12-04T06:35:45Z",
+        "balance_usd": 37.552
+      },
+      "measured_wallet_delta_usd": 0,
+      "rates_returned_by_wallet": {
+        "hobby_search_usd_per_query": 0,
+        "builder_or_contract_search_usd_per_query": 0.005,
+        "hobby_fetch_usd_per_url": 0,
+        "builder_or_contract_fetch_usd_per_url": 0.001
+      },
+      "account_tier_used_by_app_key": "not exposed; unchanged wallet balance is the only billing evidence"
+    },
+    "jev": {
+      "endpoint": "https://api.typesafe.ai/v1/systemone",
+      "model": "jev-1.14.0",
+      "contract": "One Jev Choice plus five Jev Score dimensions per evaluated candidate.",
+      "official_pricing_reference": "https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost",
+      "input_usd_per_million_tokens": 0.042,
+      "output_pricing": "free per published pricing at validation time"
+    },
+    "deepseek": {
+      "endpoint": "https://api.deepseek.com/chat/completions",
+      "configured_model_alias": "deepseek-flash",
+      "concrete_revision_recorded_by_app": false,
+      "official_references": [
+        "https://api-docs.deepseek.com/quick_start/pricing/?model_version=DeepSeek-V4-Pro-0813",
+        "https://api-docs.deepseek.com/news/news260910/"
+      ],
+      "peak_input_usd_per_million_tokens_cache_miss": 0.3,
+      "peak_input_usd_per_million_tokens_cache_hit": 0.044,
+      "peak_output_usd_per_million_tokens": 1.2
+    }
+  },
+  "authorized_usage": {
+    "tinysearch": {
+      "used": 8,
+      "limit": 40,
+      "remaining": 32,
+      "breakdown": {
+        "production_syncs": 7,
+        "search_strategy_benchmark": 1
+      }
+    },
+    "tinyfetch_urls": {
+      "used": 36,
+      "limit": 100,
+      "remaining": 64,
+      "breakdown": {
+        "production_syncs": 31,
+        "manual_source_inventory": 5
+      }
+    },
+    "search_planner_or_refinement_requests": {
+      "production_sync_requests_observed": 4,
+      "limit": 6,
+      "successful_plans": 1,
+      "deterministic_fallbacks": 3,
+      "refinement_requests": 0
+    },
+    "unique_jev_candidate_evaluations": {
+      "used": 13,
+      "limit": 50,
+      "remaining": 37,
+      "candidate_request_batch_count_not_separately_persisted": true
+    },
+    "deepseek_shortlist_explanations": {
+      "used": 1,
+      "limit": 20,
+      "remaining": 19
+    },
+    "tinyagent_runs": {
+      "used": 0,
+      "limit": 0,
+      "separately_approved": false
+    }
+  },
+  "provider_budget_accounting_caveat": {
+    "recorded_at_utc": "2026-12-04T07:11:46Z",
+    "issue": "An early regression-suite invocation inherited the configured DeepSeek key. Generic discovery tests could therefore attempt planner requests instead of remaining fully mocked. Their temporary databases were cleaned up and those requests were not recorded in the live usage ledger.",
+    "test_isolation_fix": "tests/conftest.py now clears TinyFish, Jev, and DeepSeek keys for every test by default; tests supply fake credentials when exercising mocked transports.",
+    "known_cumulative_planner_total": null,
+    "known_production_pipeline_planner_requests": 4,
+    "authorized_limit": 6,
+    "remaining_budget": "unknown; cumulative cap compliance cannot be certified, and the limit may have been exceeded",
+    "follow_up": "No provider calls were made after discovering this issue. Do not run further live validation without resetting/confirming the provider budget."
+  },
+  "cost": {
+    "measured_tinyfish_wallet_debit_usd": 0,
+    "actual_jev_or_deepseek_invoice_cost": "not exposed",
+    "estimated_jev_usd": 0.001134,
+    "estimated_deepseek_peak_usd": 0.002525,
+    "conditional_tinyfish_builder_contract_rate_estimate_usd": 0.076,
+    "combined_upper_estimate_at_those_rates_usd": 0.07966,
+    "calculation": "8 Search x $0.005 + 36 Fetch URLs x $0.001 + (27011 Jev input tokens x $0.042/M) + (2257 DeepSeek input tokens x $0.30/M + 1540 output tokens x $1.20/M). DeepSeek estimate assumes peak rates and all input tokens are cache misses.",
+    "note": "The estimate covers the measured production validation only, is conditional rather than an actual bill, and excludes any untracked DeepSeek requests that may have occurred during the early regression suite. TinyFish wallet balance did not change during the measured window."
+  },
+  "manually_observed_source_scope": {
+    "observation_window_utc": "2026-12-04T05:50:26Z through 2026-12-04T06:12:30Z",
+    "completeness": "bounded examples only; no source is claimed complete",
+    "inventory": [
+      {
+        "source": "Bosch Vietnam",
+        "type": "recognized SmartRecruiters ATS",
+        "source_url": "https://jobs.bosch.com/vi/?pages=1&country=vn",
+        "direct_job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000164986785-ai-engineer-intern",
+        "observed_job": "AI Engineer Intern",
+        "location": "Ho Chi Minh City",
+        "observed_posting_date": "2026-12-03",
+        "evidence": "The acquired SmartRecruiters detail was manually opened and its title and body were visible. ATS API release date agreed with the source page."
+      },
+      {
+        "source": "VNG",
+        "type": "dynamic public career site",
+        "source_url": "https://career.vng.com.vn/en/job-search",
+        "observed_url": "https://career.vng.com.vn/danh-cho-sinh-vien/vnggames-next-gen",
+        "observed_item": "VNGGames NextGen 2026 program",
+        "observed_deadline": "2026-03-30",
+        "evidence": "Page text described multiple positions and a single training program; not an individual vacancy. Other result pages returned HTTP access errors."
+      },
+      {
+        "source": "ITviec",
+        "type": "public job board",
+        "source_url": "https://itviec.com/it-jobs/ai",
+        "observed_jobs": [
+          {
+            "title": "MB Trainee AI Engineer (Fresher / Intern)",
+            "url": "https://itviec.com/it-jobs/mb-trainee-ai-engineer-fresher-intern-mb-bank-0930",
+            "location": "Hanoi",
+            "posting_date_evidence": "source card said posted about 2 hours before the 2026-12-04 observation",
+            "evidence_level": "manual card/search observation; direct board refresh later returned bot_blocked"
+          },
+          {
+            "title": "Agentic AI Engineer (LLM, Python) / Nexlab",
+            "url": "https://itviec.com/it-jobs/agentic-ai-engineer-llm-python-cong-ty-tnhh-nexlab-it-solutions-4439",
+            "location": "Ho Chi Minh City",
+            "posting_date_evidence": "source card said posted about 3 days before the 2026-12-04 observation",
+            "qualification_evidence": "4+ years listed; not a junior-level fit",
+            "evidence_level": "manual card/search observation; direct board refresh later returned bot_blocked"
+          }
+        ]
+      },
+      {
+        "source": "VietnamWorks",
+        "type": "public job board",
+        "source_url": "https://vietnamworks.com/tim-viec-lam/tim-tat-ca-viec-lam",
+        "observed_jobs": [
+          {
+            "title": "AI Developer",
+            "company": "CÔNG TY CỔ PHẦN SUNTEK",
+            "url": "https://vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+            "location": "Hồ Chí Minh",
+            "posting_date": "unknown",
+            "evidence_level": "full detail text fetched by TinyFetch; later direct browser request returned HTTP 403"
+          },
+          {
+            "title": "Backend Engineer (Generative AI)",
+            "company": "Navigos Group",
+            "url": "https://vietnamworks.com/backend-engineer-generative-ai-1793843397252231380-2127940-jv",
+            "location": "Hồ Chí Minh",
+            "posting_date": "unknown",
+            "evidence_level": "full detail text fetched by TinyFetch; later direct browser request returned HTTP 403"
+          }
+        ]
+      },
+      {
+        "source": "FPT Software",
+        "type": "non-ATS public career site",
+        "source_url": "https://career.fpt-software.com/jobs-search",
+        "observed_job": "AI Engineer Tier2 NT",
+        "url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+        "posting_date_evidence": "TinyFetch detail labeled Post Date November 28, 2026; an earlier manual listing observation said November 29, 2026",
+        "location_evidence": "Earlier manual listing observation indicated Nha Trang; later detail text did not label a location and the direct page was Cloudflare challenged. The product replay leaves location unknown rather than inferring from the NT slug.",
+        "evidence_level": "provider detail text with an unresolved one-day date mismatch; direct page could not be reopened"
+      }
+    ]
+  },
+  "experiments": {
+    "A_cold_start_live_sync": {
+      "batch_id": "06c53eea5d244bb9bbd969e3951de0d6",
+      "started_at_utc": "2026-12-04T06:05:19.581751Z",
+      "elapsed_seconds": 48.07,
+      "sources_checked": 5,
+      "sources_completed": 0,
+      "sources_incomplete": 5,
+      "unique_candidate_records": 7,
+      "newly_discovered_identities": 7,
+      "verified_recent_new": 4,
+      "reposts": 0,
+      "material_updates": 0,
+      "already_known": 0,
+      "duplicate_observations": 0,
+      "duplicate_ratio": 0,
+      "raw_posting_date_coverage": "4/7 (57.14%; Bosch ATS dates)",
+      "app_search_metrics": {
+        "requests_including_ats_listing_pages": 7,
+        "smartrecruiters_listing_pages": 3,
+        "search_results_including_ats_rows": 250,
+        "tinyfetch_requests_or_batches": 14,
+        "fetched_urls_recorded_by_app": 16,
+        "failed_urls": 9,
+        "deferred_candidates": 246,
+        "detail_fetches_avoided": 0
+      },
+      "tinyfish_api_usage": {
+        "tinysearch_requests": 4,
+        "tinysearch_results": 40,
+        "tinyfetch_url_records": 16
+      },
+      "jev": {
+        "input_tokens": 13412,
+        "output_tokens": 1717,
+        "cache_hits": 0,
+        "choices": {
+          "not_relevant": 3,
+          "insufficient_evidence": 1,
+          "possible_routed_to_review": 2
+        },
+        "hard_guard_skips": 1
+      },
+      "deepseek": {
+        "explanation_requests": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_hits": 0
+      },
+      "search_planner": {
+        "requests": 4,
+        "successful_llm_plans": 1,
+        "deterministic_fallback_plans": 3,
+        "failure_codes": "not persisted by the pre-hardening live build; exact causes unknown",
+        "input_tokens": 344,
+        "output_tokens": 806
+      },
+      "refinement_requests": 0,
+      "source_results": {
+        "Bosch Vietnam": {
+          "status": "partial",
+          "acquired_individual_jobs": 4,
+          "all_four_have_high_confidence_ATS_dates": true,
+          "relevant_recommendations": 0,
+          "notable_issue": "206 additional candidates deferred; ATS API reported 210 result rows across 3 pages."
+        },
+        "ITviec AI jobs": {
+          "status": "blocked",
+          "acquired_individual_jobs": 0,
+          "search_results": 10,
+          "deferred_candidates": 6,
+          "error": "bot_blocked"
+        },
+        "VNG": {
+          "status": "partial",
+          "acquired_records": 1,
+          "valid_individual_jobs_after_replay": 0,
+          "result_page_failures": 3,
+          "notable_issue": "The acquired record was a multi-position training program with a March 30, 2026 deadline."
+        },
+        "VietnamWorks HCMC jobs": {
+          "status": "partial",
+          "acquired_individual_jobs": 2,
+          "raw_search_results": 10,
+          "failed_or_invalid_urls": 2,
+          "deferred_candidates": 5
+        },
+        "FPT Software careers": {
+          "status": "partial",
+          "acquired_individual_jobs": 0,
+          "selected_detail_failures": 4,
+          "deferred_candidates": 19
+        }
+      }
+    },
+    "B_immediate_repeat_live_sync": {
+      "batch_id": "8875ebaccea7456b9e5f0d703416261b",
+      "started_at_utc": "2026-12-04T06:11:35.699572Z",
+      "elapsed_seconds": 47.89,
+      "sources_checked": 4,
+      "sources_completed": 0,
+      "sources_incomplete": 4,
+      "unique_candidate_records": 7,
+      "newly_discovered_identities": 7,
+      "verified_recent_new": 4,
+      "reposts": 0,
+      "material_updates": 0,
+      "already_known": 0,
+      "duplicate_observations": 0,
+      "duplicate_ratio": 0,
+      "raw_posting_date_coverage": "4/7 (57.14%; after deterministic normalization replay, 7/7 have source-backed date fields, 4 high-confidence ATS and 3 medium-confidence visible-text dates)",
+      "app_search_metrics": {
+        "requests_including_ats_listing_pages": 6,
+        "smartrecruiters_listing_pages": 3,
+        "search_results_including_ats_rows": 240,
+        "tinyfetch_requests_or_batches": 17,
+        "fetched_urls_recorded_by_app": 12,
+        "failed_urls": 9,
+        "deferred_candidates": 240,
+        "detail_fetches_avoided": 0
+      },
+      "tinyfish_api_usage": {
+        "tinysearch_requests": 3,
+        "tinysearch_results": 30,
+        "tinyfetch_url_records": 15
+      },
+      "jev": {
+        "input_tokens": 13599,
+        "output_tokens": 1979,
+        "cache_hits": 0,
+        "choices": {
+          "strong": 1,
+          "not_relevant": 5,
+          "possible_routed_to_review": 1
+        },
+        "hard_guard_skips": 0
+      },
+      "deepseek": {
+        "explanation_requests": 1,
+        "input_tokens": 1913,
+        "output_tokens": 734,
+        "cache_hits": 0
+      },
+      "search_planner": {
+        "requests": 0,
+        "cached_deterministic_plans_reused": 3,
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      "refinement_requests": 0,
+      "new_records": [
+        {
+          "title": "AI Engineer Intern",
+          "source": "Bosch Vietnam",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164986785-ai-engineer-intern",
+          "posted_at": "2026-12-03T09:22:27.909000Z",
+          "posted_at_source": "ats_api",
+          "confidence": "high",
+          "jd_characters": 4732,
+          "jev_choice": "strong",
+          "fit_score_diagnostic": 77,
+          "deepseek_explanation": true
+        },
+        {
+          "title": "Embedded Software Engineer Intern",
+          "source": "Bosch Vietnam",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164987199-embedded-software-engineer-intern",
+          "posted_at": "2026-12-03T09:21:38.279000Z",
+          "posted_at_source": "ats_api",
+          "confidence": "high",
+          "jd_characters": 5359,
+          "jev_choice": "not_relevant"
+        },
+        {
+          "title": "[BSV] Embedded Test Engineer Intern (Matlab/Simulink)",
+          "source": "Bosch Vietnam",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164983569--bsv-embedded-test-engineer-intern-matlab-simulink-",
+          "posted_at": "2026-12-03T09:07:32.510000Z",
+          "posted_at_source": "ats_api",
+          "confidence": "high",
+          "jd_characters": 3964,
+          "jev_choice": "not_relevant"
+        },
+        {
+          "title": "[SO] IT Security Governance Intern",
+          "source": "Bosch Vietnam",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164965819--so-it-security-governance-intern",
+          "posted_at": "2026-12-03T07:31:30.077000Z",
+          "posted_at_source": "ats_api",
+          "confidence": "high",
+          "jd_characters": 3712,
+          "jev_choice": "not_relevant"
+        },
+        {
+          "title": "3D Blender Modeler",
+          "source": "FPT Software",
+          "url": "https://career.fpt-software.com/jobs/3d-blender-modeler",
+          "posted_at": "2026-11-24",
+          "posted_at_source": "visible_text",
+          "confidence": "medium",
+          "jd_characters": 1731,
+          "jev_choice": "not_relevant"
+        },
+        {
+          "title": "AI Champion up to 4000",
+          "source": "FPT Software",
+          "url": "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+          "posted_at": "2025-12-25",
+          "posted_at_source": "visible_text",
+          "confidence": "medium",
+          "lifecycle_after_replay": "closed; Apply Before June 29, 2026",
+          "jd_characters": 3646,
+          "jev_choice": "not_relevant"
+        },
+        {
+          "title": "AI Engineer Tier2 NT",
+          "source": "FPT Software",
+          "url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+          "posted_at": "2026-11-28",
+          "posted_at_source": "visible_text",
+          "confidence": "medium",
+          "location_after_replay": "unknown; not inferred from URL suffix",
+          "jev_choice": "possible confidence 0.32, routed to needs_review",
+          "jd_characters": 4669
+        }
+      ],
+      "preserved_interaction_state": {
+        "saved_jobs": 1,
+        "applied_jobs": 1,
+        "user_marked_read_record_preserved": true
+      }
+    }
+  },
+  "acquired_job_quality": {
+    "total_identity_rows": 14,
+    "individual_vacancies_after_controlled_replay": 13,
+    "active_individual_postings_after_closed_page_and_deadline_checks": 12,
+    "replay_invalid_nonvacancy_pages": 1,
+    "expired_individual_postings_found": 1,
+    "raw_live_posting_date_coverage": "8/14 (57.14%; the 8 Bosch records)",
+    "replay_posting_date_coverage": "11/14 (78.57% overall; 11/13 individually valid postings)",
+    "replayed_substantial_jd_text": "13/13 valid postings contained more than 1,700 characters of acquired JD text (not a manual paragraph-by-paragraph completeness audit)",
+    "directly_manual_date_accuracy": "One Bosch AI Engineer Intern page agreed with its ATS date. One FPT date differed by one day between observations and remains unverified; broad date accuracy is unknown.",
+    "manually_reviewed_full_source_pages": 1,
+    "precision": {
+      "individual_vacancy_precision": "13/14 (92.86%) after deterministic replay",
+      "active_individual_posting_precision": "12/14 (85.71%) after deterministic replay",
+      "limitation": "Exploratory acquisition sample, not a statistically representative precision estimate; the invalid VNG record was present in the pre-fix live database."
+    },
+    "relevant_yield": "Among 13 Jev evaluations: one Strong, three Possible choices routed to needs_review, one insufficient-evidence choice, and eight not_relevant choices. One additional Bosch candidate was rejected by a deterministic location guard before Jev.",
+    "cache_and_revalidation": {
+      "cold_jev_cache_hits": 0,
+      "repeat_jev_cache_hits": 0,
+      "cold_deepseek_cache_hits": 0,
+      "repeat_deepseek_cache_hits": 0,
+      "detail_fetches_avoided": 0,
+      "unchanged_candidate_detail_revalidations_observed_live": 0,
+      "explanation": "All seven repeat candidates were new identities; the previously acquired job URLs did not reappear in the selected detail slice. Live cache-hit efficiency therefore remains unmeasured. The cache and same-effective-input reuse contracts are covered by mocked tests.",
+      "search_plan_cache": "Three unblocked deterministic plans were reused on the repeat sync with zero planner API calls. The ITviec LLM plan was not reused because the source was blocked and excluded."
+    }
+  },
+  "deterministic_replay_experiment": {
+    "database": "/tmp/tinyjobradar-v3-replay-20261204.sqlite3",
+    "provider_calls": 0,
+    "job_count_preserved": 14,
+    "saved_and_applied_state_preserved": true,
+    "changes": [
+      "Rejected the VNGGames NextGen multi-role training program as an individual job; its source deadline was past.",
+      "Normalized three FPT generic source titles to job-slug titles and company FPT Software; parsed three explicitly labeled Post Date values.",
+      "Closed the FPT AI Champion record because Apply Before June 29, 2026 had passed.",
+      "Normalized two VietnamWorks wrapper titles, employer names, and Hồ Chí Minh locations; left posting dates unknown because no reliable posting date was visible.",
+      "Kept Bosch high-confidence ATS dates, locations, and company identity from the structured SmartRecruiters path.",
+      "Did not infer FPT's location from the NT slug."
+    ],
+    "fixtures_and_tests": [
+      "tests/test_v3_identity.py::test_identical_content_without_requisition_ids_stays_separate_and_is_flagged",
+      "tests/test_v3_identity.py::test_shared_evaluation_cache_reuses_effective_inputs_without_merging_vacancies",
+      "tests/test_v3_identity.py::test_repost_and_material_content_change_have_separate_lifecycle_effects",
+      "tests/test_v3_identity.py::test_candidate_priority_prefers_verified_recency_then_oldest_deferred_candidate",
+      "tests/test_v3_discovery.py::test_paginated_tiny_search_continues_when_saturated_pages_overlap",
+      "tests/test_v3_discovery.py::test_detail_revalidation_windows_shorten_only_for_recent_or_high_value_jobs"
+    ]
+  },
+  "browser_evidence": [
+    "docs/screenshots/v3-live/discover-live-before.png",
+    "docs/screenshots/v3-live/sync-progress-live.png",
+    "docs/screenshots/v3-live/sync-history-live.png",
+    "docs/screenshots/v3-live/repeat-progress-live.png",
+    "docs/screenshots/v3-live/repeat-history-live.png",
+    "docs/screenshots/v3-live/discover-live-all-decisions.png",
+    "docs/screenshots/v3-live/discover-live-replayed.png",
+    "docs/screenshots/v3-live/discover-live-replayed-all-decisions.png",
+    "docs/screenshots/v3-live/discover-live-replayed-mobile.png",
+    "docs/screenshots/v3-live/watchlist-live-replayed.png",
+    "docs/screenshots/v3-live/preferences-live-replayed.png",
+    "docs/screenshots/v3-live/sync-history-live-replayed.png"
+  ],
+  "access_restrictions": {
+    "ITviec": "TinyFetch returned bot_blocked; source was marked blocked and skipped on repeat. No bypass or retry.",
+    "VietnamWorks": "Direct browser requests returned HTTP 403, and some TinyFetch URLs redirected to a generic 410 page. No access controls were bypassed.",
+    "FPT": "Direct browser request showed Cloudflare verification. No verification was attempted or bypassed.",
+    "VNG": "Several detail URLs returned target_http_error; partial coverage was retained.",
+    "tinyagent": "Not called."
+  }
+}

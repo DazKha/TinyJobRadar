@@ -134,7 +134,33 @@ def test_same_namespaced_requisition_under_new_url_is_one_canonical_job(tmp_path
     assert {row["job_id"] for row in aliases} == {jobs[0]["job_id"]}
 
 
-def test_exact_identity_merges_cross_source_but_distinct_requisitions_stay_separate(tmp_path, monkeypatch):
+def test_recognized_ats_url_aliases_resolve_cross_source_requisition(tmp_path, monkeypatch):
+    import app as module
+
+    monkeypatch.setattr(module, "DB", tmp_path / "greenhouse-url-identity.db")
+    module.init()
+    detail = {
+        "title": "Backend Engineer", "company": "Acme",
+        "markdown": "Responsibilities: Build reliable Python APIs and maintain production services. Requirements: Python. " * 3,
+    }
+    first = module.normalize_fetch(
+        detail, "https://boards.greenhouse.io/acme/jobs/100?gh_jid=100",
+        {"id": "source-a", "name": "Acme Careers", "kind": "company", "url": "https://careers.acme.example/jobs"},
+    )
+    second = module.normalize_fetch(
+        detail, "https://job-boards.greenhouse.io/acme/jobs/100",
+        {"id": "source-b", "name": "Acme Board", "kind": "board", "url": "https://jobs.acme.example/openings"},
+    )
+    assert (first["external_namespace"], first["external_id"]) == ("greenhouse:acme", "100")
+    assert (second["external_namespace"], second["external_id"]) == ("greenhouse:acme", "100")
+    module.store([first], "source-a", run="ats-a")
+    module.store([second], "source-b", run="ats-b")
+    assert len(module.rows("SELECT * FROM jobs")) == 1
+    assert len(module.rows("SELECT * FROM job_url_aliases")) == 2
+    assert len(module.rows("SELECT * FROM provenance")) >= 2
+
+
+def test_identical_content_without_requisition_ids_stays_separate_and_is_flagged(tmp_path, monkeypatch):
     import app as module
 
     monkeypatch.setattr(module, "DB", tmp_path / "exact-and-distinct.db")
@@ -143,17 +169,68 @@ def test_exact_identity_merges_cross_source_but_distinct_requisitions_stay_separ
     base = {"title": "Backend Engineer", "company": "Acme", "location": "Hanoi, Vietnam", "description": description}
     module.store([{**base, "job_url": "https://careers.acme.example/jobs/first"}], "source-a", run="exact-a")
     module.store([{**base, "job_url": "https://jobs.acme.example/role/second"}], "source-b", run="exact-b")
-    assert len(module.rows("SELECT * FROM jobs")) == 1
+    assert len(module.rows("SELECT * FROM jobs")) == 2
+    assert len(module.rows("SELECT * FROM potential_duplicates")) == 1
 
     identified = {**base, "external_namespace": "greenhouse:acme", "external_id": "req-1"}
     module.store([{**identified, "job_url": "https://boards.greenhouse.io/acme/jobs/1"}], "source-c", run="distinct-a")
     module.store([{**identified, "external_id": "req-2", "job_url": "https://boards.greenhouse.io/acme/jobs/2"}], "source-c", run="distinct-b")
     jobs = module.rows("SELECT * FROM jobs")
-    assert len(jobs) == 2
+    assert len(jobs) == 4
     requisition_ids = module.rows("SELECT external_id,job_id FROM job_url_aliases WHERE external_id IS NOT NULL")
     assert {row["external_id"] for row in requisition_ids} == {"req-1", "req-2"}
     assert len({row["job_id"] for row in requisition_ids}) == 2
     assert len(module.rows("SELECT * FROM potential_duplicates")) >= 1
+
+
+def test_candidate_priority_prefers_verified_recency_then_oldest_deferred_candidate():
+    from jobradar.identity import candidate_priority
+
+    known, external, unresolved = set(), set(), set()
+    recent = {
+        "job_url": "https://jobs.example.com/jobs/recent",
+        "posted_at": "2026-12-03", "posted_at_source": "ats_api", "posted_at_confidence": "high",
+    }
+    older = {
+        "job_url": "https://jobs.example.com/jobs/older",
+        "posted_at": "2026-11-15", "posted_at_source": "ats_api", "posted_at_confidence": "high",
+    }
+    unverified = {
+        "job_url": "https://jobs.example.com/jobs/unverified",
+        "posted_at": "2026-12-04", "posted_at_source": "search_snippet", "posted_at_confidence": "high",
+    }
+    recent_priority = candidate_priority(recent, known, external, unresolved)
+    older_priority = candidate_priority(older, known, external, unresolved)
+    unverified_priority = candidate_priority(unverified, known, external, unresolved)
+    assert recent_priority < older_priority
+    assert unverified_priority[2] == 0
+    assert recent_priority[2] < unverified_priority[2]
+
+    deferred = {
+        "job_url": "https://jobs.example.com/jobs/z-deferred",
+        "queue_discovered_at": "2026-11-01T00:00:00+00:00",
+    }
+    newly_seen = {"job_url": "https://jobs.example.com/jobs/a-new"}
+    assert candidate_priority(deferred, known, external, unresolved) < candidate_priority(
+        newly_seen, known, external, unresolved
+    )
+    recent_queue = {
+        "job_url": "https://jobs.example.com/jobs/a-recent-queued",
+        "queue_discovered_at": "2026-12-03T00:00:00+00:00",
+        "posted_at": "2026-12-04", "posted_at_source": "ats_api", "posted_at_confidence": "high",
+    }
+    old_queue = {
+        "job_url": "https://jobs.example.com/jobs/z-old-queued",
+        "queue_discovered_at": "2026-11-01T00:00:00+00:00",
+        "posted_at": "2026-11-15", "posted_at_source": "ats_api", "posted_at_confidence": "high",
+    }
+    assert candidate_priority(old_queue, known, external, unresolved) < candidate_priority(
+        recent_queue, known, external, unresolved
+    )
+    # Once deferred work ages past the configurable promotion threshold, it
+    # moves ahead of a perpetual stream of otherwise higher-priority new URLs.
+    aged = {"job_url": "https://jobs.example.com/jobs/aged", "queue_discovered_at": "2000-01-01T00:00:00Z"}
+    assert candidate_priority(aged, known, external, unresolved)[0] == -1
 
 
 def test_repost_and_material_content_change_have_separate_lifecycle_effects(tmp_path, monkeypatch):

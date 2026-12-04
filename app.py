@@ -1,11 +1,13 @@
 import asyncio
 import hashlib
 import html
+import ipaddress
 import json
 import math
 import os
 import re
 import sqlite3
+import socket
 import time
 import unicodedata
 import uuid
@@ -207,8 +209,11 @@ def extract_posting_dates(record, content="", today=None):
                 updated = {"updated_at": parsed, "updated_at_source": "schema_date_modified"}
     if not posted or posted.get("posted_at_source") == "unverified_metadata":
         visible = content if isinstance(content, str) else ""
-        for match in re.finditer(r"\b(?:date\s+posted|posted\s+on|posted|published\s+on|published)\s*[:\-]?\s*([^\n|;]{3,70})", visible, re.I):
-            raw = match.group(1).strip(" .,-")
+        for match in re.finditer(
+            r"(?:\b(?:date\s+posted|post\s+date|posted\s+on|posted|published\s+on|published)\b|"
+            r"ngày\s+đăng|đăng\s+ngày)\s*[:\-]?\s*([^\n|;]{3,70})", visible, re.I,
+        ):
+            raw = re.split(r"\b(?:apply\s+(?:before|by)|application\s+deadline|deadline|career\s+level|experience)\b", match.group(1), maxsplit=1, flags=re.I)[0].strip(" .,-")
             parsed = parse_source_date(raw, today=today)
             if parsed:
                 posted = {"posted_at": parsed, "posted_at_raw": raw[:200], "posted_at_source": "visible_text", "posted_at_confidence": "medium"}
@@ -225,6 +230,102 @@ def extract_posting_dates(record, content="", today=None):
 
 RELIABLE_POSTED_DATE_SOURCES = {"ats_api", "schema_date_posted", "visible_text"}
 POSTED_WINDOWS = {"24h": 1, "3d": 3, "7d": 7, "14d": 14, "30d": 30}
+
+
+def _deadline_date(value):
+    raw = str(value or "").strip().rstrip(" .,")
+    if re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{4}", raw):
+        for fmt in ("%d/%m/%Y", "%d.%m.%Y", "%d-%m-%Y"):
+            try:
+                return datetime.strptime(raw, fmt).date()
+            except ValueError:
+                continue
+    parsed = parse_source_date(raw)
+    try:
+        return date.fromisoformat(parsed[:10]) if parsed else None
+    except ValueError:
+        return None
+
+
+def posting_is_closed(content, today=None):
+    """Recognize source-declared closure or an explicitly labeled past application deadline."""
+    text = str(content or "")
+    if re.search(
+        r"\b(?:this (?:job|position|role) (?:is|has been) (?:closed|filled|expired)|"
+        r"no longer accepting applications|applications are closed|job has been expired)\b|"
+        r"(?:đã hết hạn|đã đóng tuyển|không còn nhận hồ sơ|không tiếp nhận hồ sơ)", text, re.I,
+    ):
+        return True
+    deadline_pattern = re.compile(
+        r"(?:\bapply\s+(?:before|by)|\bapplication\s+deadline|\bclosing\s+date|"
+        r"\blast\s+date\s+to\s+apply|\bdeadline|"
+        r"hạn\s+(?:chót|cuối)\s+(?:nộp\s+(?:hồ\s+sơ|đơn)|ứng tuyển)|"
+        r"hạn\s+nộp\s+hồ\s+sơ|hạn\s+cuối\s+ứng tuyển|ngày\s+đóng\s+đơn|"
+        r"hết\s+hạn(?:\s+(?:vào|ngày))?)\s*:?\s*(?:ngày\s*)?([^\n|;]{1,80})",
+        re.I,
+    )
+    reference = today or datetime.now(timezone.utc).date()
+    for match in deadline_pattern.finditer(text):
+        deadline = _deadline_date(match.group(1))
+        if deadline and deadline < reference:
+            return True
+    return False
+
+
+def _generic_source_title(value, source):
+    words = {word for word in normalize_text(value).split() if re.search(r"[a-z0-9]", word)}
+    company = re.sub(r"\s+(?:careers?|jobs?)$", "", str(source.get("name") or ""), flags=re.I)
+    source_words = {word for word in normalize_text(company).split() if re.search(r"[a-z0-9]", word)}
+    generic = {"career", "careers", "job", "jobs", "search", "home", "page"}
+    host = (urlsplit(source.get("url") or "").hostname or "").lower()
+    return bool(words) and (bool(host and host in str(value).lower()) or (bool(words & generic) and words.issubset(source_words | generic)))
+
+
+def _title_from_job_url(value):
+    parts = [part for part in urlsplit(value).path.strip("/").split("/") if part]
+    try:
+        index = next(i for i, part in enumerate(parts) if part.lower() in {"job", "jobs", "role", "roles", "position", "positions"})
+    except StopIteration:
+        return None
+    if index + 1 >= len(parts):
+        return None
+    slug = re.sub(r"\.(?:html?|aspx?)$", "", parts[index + 1], flags=re.I)
+    if re.fullmatch(r"[a-f0-9-]{20,}", slug, re.I) or not re.search(r"[a-z]{3}", slug, re.I):
+        return None
+    acronyms = {"ai", "ml", "llm", "api", "aws", "gcp", "sql", "ui", "ux", "nt", "3d"}
+    minor_words = {"up", "to", "of", "for", "and", "with", "in"}
+    tokens = []
+    for token in re.split(r"[-_]+", slug):
+        if token:
+            tokens.append(token.upper() if token.lower() in acronyms else (token.lower() if tokens and token.lower() in minor_words else token[:1].upper() + token[1:]))
+    return " ".join(tokens)[:300] or None
+
+
+def _observed_location(record, content):
+    raw = record.get("location")
+    if isinstance(raw, dict):
+        raw = raw.get("name") or raw.get("city") or raw.get("addressLocality")
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()[:200]
+    labeled = re.compile(r"^(?:(?:job|work)\s+)?location\b|^địa điểm(?:\s+làm việc)?\b|^nơi làm việc\b", re.I)
+    known_cities = {
+        "ho chi minh city", "ho chi minh", "hồ chí minh", "hcmc", "hcm", "tp.hcm", "tp. hồ chí minh",
+        "hanoi", "ha noi", "hà nội", "da nang", "đà nẵng", "nha trang", "can tho", "cần thơ",
+        "hai phong", "hải phòng", "bien hoa", "biên hòa", "binh duong", "bình dương",
+    }
+    for line in str(content or "").splitlines():
+        clean = re.sub(r"^\s*[-*#>]+\s*", "", line).strip(" :\t*_")
+        if not clean or len(clean) > 200:
+            continue
+        label_text = re.sub(r"[*_`]+", "", clean).strip()
+        match = labeled.search(label_text)
+        if match:
+            value = label_text[match.end():].strip(" :\t-—")
+            if 2 <= len(value) <= 200 and not re.search(r"\b(?:apply|salary|experience|senior|junior|intern)\b", value, re.I):
+                return value
+        if normalize_text(clean).strip(" .,") in known_cities:
+            return clean
+    return None
 
 
 def _date_instant(value, current=None):
@@ -427,6 +528,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_job_identity_external ON job_identities(ex
             },
             "runs": {
                 "search_requests": "INTEGER NOT NULL DEFAULT 0", "search_results": "INTEGER NOT NULL DEFAULT 0",
+                "search_page_requests": "INTEGER NOT NULL DEFAULT 0",
                 "discovered_urls": "INTEGER NOT NULL DEFAULT 0", "fetch_requests": "INTEGER NOT NULL DEFAULT 0",
                 "fetched_urls": "INTEGER NOT NULL DEFAULT 0", "failed_urls": "INTEGER NOT NULL DEFAULT 0",
                 "matched_jobs": "INTEGER NOT NULL DEFAULT 0", "rejected_jobs": "INTEGER NOT NULL DEFAULT 0",
@@ -442,6 +544,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_job_identity_external ON job_identities(ex
                 "detail_fetches_avoided": "INTEGER NOT NULL DEFAULT 0", "jev_cache_hits": "INTEGER NOT NULL DEFAULT 0",
                 "deepseek_cache_hits": "INTEGER NOT NULL DEFAULT 0", "material_changes": "INTEGER NOT NULL DEFAULT 0",
                 "coalesced_detail_fetches_avoided": "INTEGER NOT NULL DEFAULT 0", "tinyfetch_batches": "INTEGER NOT NULL DEFAULT 0",
+                "planner_failures": "INTEGER NOT NULL DEFAULT 0", "planner_error_code": "TEXT",
+                "refinement_failures": "INTEGER NOT NULL DEFAULT 0", "refinement_error_code": "TEXT",
+                "refinement_search_failures": "INTEGER NOT NULL DEFAULT 0",
                 "planner_calls": "INTEGER NOT NULL DEFAULT 0", "refinement_calls": "INTEGER NOT NULL DEFAULT 0",
                 "coverage_complete": "INTEGER NOT NULL DEFAULT 0", "deferred_candidates": "INTEGER NOT NULL DEFAULT 0",
                 "invalid_candidates": "INTEGER NOT NULL DEFAULT 0", "ownership_mismatches": "INTEGER NOT NULL DEFAULT 0",
@@ -550,6 +655,38 @@ def canonical(value):
         and k.lower() not in {"fbclid", "gclid", "trk", "trackingid", "refid"}
     ]
     return urlunsplit((u.scheme, host, u.path or "/", urlencode(sorted(q)), ""))
+
+
+def _resolved_addresses(host):
+    """Resolve a direct-fetch hostname without exposing the result in logs."""
+    try:
+        return [ipaddress.ip_address(host)]
+    except ValueError:
+        pass
+    try:
+        answers = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except OSError:
+        return []
+    addresses = set()
+    for answer in answers:
+        try:
+            addresses.add(ipaddress.ip_address(answer[4][0]))
+        except (IndexError, ValueError):
+            continue
+    return sorted(addresses, key=str)
+
+
+async def is_public_outbound_url(value):
+    """Allow direct HTTP fallback only when every resolved address is globally routable."""
+    try:
+        parsed = urlsplit(canonical(value))
+        port = parsed.port
+    except (TypeError, ValueError):
+        return False
+    if port not in {None, 80, 443}:
+        return False
+    addresses = await asyncio.to_thread(_resolved_addresses, parsed.hostname or "")
+    return bool(addresses) and all(address.is_global for address in addresses)
 
 
 class Source(BaseModel):
@@ -678,14 +815,6 @@ def resolve_job_identity(connection, candidate, url):
             "SELECT id,canonical_url,external_namespace,external_id FROM job_identities WHERE exact_fingerprint=? LIMIT 20",
             (exact,),
         )]
-        compatible = []
-        for identity in exact_rows:
-            existing = {**candidate, **identity}
-            if not has_distinct_external_ids(candidate, existing):
-                compatible.append(identity)
-        if len(compatible) == 1:
-            identity = compatible[0]
-            return identity["id"], identity["canonical_url"], "exact_content"
 
     job_id = _legacy_job_id(url)
     created = now()
@@ -701,10 +830,15 @@ def resolve_job_identity(connection, candidate, url):
          candidate.get("lifecycle_state") or "active", created, created),
     )
 
-    # An exact text/metadata match blocked by distinct requisition IDs is reviewable,
-    # but it must remain a distinct vacancy.
+    # Identical public-facing content is a useful duplicate hint, not sufficient
+    # vacancy evidence. Keep both records unless URL or namespaced ID resolved them.
     for identity in exact_rows:
-        _record_potential_duplicate(connection, job_id, identity["id"], 1.0, "exact fields but separate external requisition IDs")
+        reason = (
+            "identical posting content but distinct namespaced requisition IDs"
+            if has_distinct_external_ids(candidate, identity)
+            else "identical posting content without sufficient vacancy identity evidence"
+        )
+        _record_potential_duplicate(connection, job_id, identity["id"], 1.0, reason)
 
     company_key = normalized_employer(candidate.get("company"))
     location_key = normalized_location(candidate.get("location"))
@@ -729,6 +863,118 @@ def _reliable_candidate_posted(job):
     if source not in RELIABLE_POSTED_DATE_SOURCES or confidence not in {"high", "medium"}:
         return None
     return parse_source_date(job.get("posted_at"))
+
+
+def _revalidation_setting(name, fallback, maximum=90):
+    try:
+        value = int(os.getenv(name, str(fallback)))
+    except (TypeError, ValueError):
+        value = fallback
+    return max(1, min(maximum, value))
+
+
+def detail_revalidation_days(job, today=None):
+    """Choose a bounded local-cache window; high-value roles can be checked sooner."""
+    base = _revalidation_setting("JOBRADAR_DETAIL_REVALIDATE_DAYS", 7)
+    windows = [base]
+    if job.get("saved"):
+        windows.append(min(base, _revalidation_setting("JOBRADAR_DETAIL_REVALIDATE_SAVED_DAYS", 3)))
+    if job.get("applied"):
+        windows.append(min(base, _revalidation_setting("JOBRADAR_DETAIL_REVALIDATE_APPLIED_DAYS", 3)))
+    posted = _reliable_candidate_posted(job)
+    if posted:
+        try:
+            posted_day = date.fromisoformat(posted[:10])
+        except ValueError:
+            posted_day = None
+        reference_day = today or datetime.now(timezone.utc).date()
+        if posted_day and date.min <= posted_day <= reference_day and posted_day >= reference_day - timedelta(days=7):
+            windows.append(min(base, _revalidation_setting("JOBRADAR_DETAIL_REVALIDATE_RECENT_DAYS", 3)))
+    return min(windows)
+
+
+def _detail_candidate_limit():
+    return _revalidation_setting("JOBRADAR_DETAIL_CANDIDATE_LIMIT_PER_SOURCE", 20, maximum=20)
+
+
+def _tinysearch_query_limit():
+    """Bound initial query fanout per source; defaults preserve the two-query behavior."""
+    return _revalidation_setting("JOBRADAR_TINYSEARCH_QUERIES_PER_SOURCE", 2, maximum=2)
+
+
+def limit_source_candidates(items, source, metrics):
+    """Persist overflow and return a bounded, fair slice for every acquisition path."""
+    by_url = {}
+    for raw in items:
+        if not isinstance(raw, dict):
+            continue
+        try:
+            url = canonical(raw.get("job_url") or raw.get("url"))
+        except (TypeError, ValueError):
+            continue
+        candidate = {**raw, "job_url": url}
+        by_url.setdefault(url, candidate)
+    with db() as connection:
+        known_rows = [dict(row) for row in connection.execute(
+            "SELECT a.url,a.external_namespace,a.external_id,c.last_verified_at,c.status "
+            "FROM job_url_aliases a LEFT JOIN job_content_cache c ON c.url=a.url"
+        )]
+        queued_rows = [dict(row) for row in connection.execute(
+            "SELECT url,candidate_json,discovered_at,attempts,retry_after,status FROM discovery_queue "
+            "WHERE source_id=? AND status IN ('pending','failed') ORDER BY discovered_at",
+            (source["id"],),
+        )]
+    known_urls, known_external_ids, unresolved_urls = set(), set(), set()
+    for row in known_rows:
+        try:
+            known_urls.add(normalize_url(row["url"]))
+        except ValueError:
+            continue
+        if row.get("external_namespace") and row.get("external_id"):
+            known_external_ids.add((row["external_namespace"], str(row["external_id"]).casefold()))
+        if not row.get("last_verified_at") or row.get("status") != "verified":
+            unresolved_urls.add(normalize_url(row["url"]))
+    queue_by_url, retry_not_due = {}, set()
+    current = now()
+    for row in queued_rows:
+        try:
+            url = normalize_url(row["url"])
+        except ValueError:
+            continue
+        queue_by_url[url] = row
+        if row.get("retry_after") and row["retry_after"] > current:
+            retry_not_due.add(url)
+    ordered = []
+    for url, candidate in by_url.items():
+        normalized_url = normalize_url(url)
+        queued = queue_by_url.get(normalized_url)
+        if queued and normalized_url in retry_not_due:
+            continue
+        if queued:
+            candidate["queue_discovered_at"] = queued.get("discovered_at")
+            candidate["queue_attempts"] = queued.get("attempts", 0)
+        ordered.append((candidate_priority(candidate, known_urls, known_external_ids, unresolved_urls), candidate))
+    ordered.sort(key=lambda item: item[0])
+    limit = _detail_candidate_limit()
+    selected, deferred = ordered[:limit], ordered[limit:]
+    metrics["discovered_urls"] = len(ordered) + len(retry_not_due)
+    metrics["deferred_candidates"] = len(deferred) + len(retry_not_due)
+    with db() as connection:
+        for _, candidate in deferred:
+            url = candidate["job_url"]
+            connection.execute(
+                """INSERT INTO discovery_queue(source_id,url,candidate_json,discovered_at,last_seen_at,status)
+                   VALUES(?,?,?,?,?,'pending') ON CONFLICT(source_id,url) DO UPDATE SET
+                   candidate_json=excluded.candidate_json,last_seen_at=excluded.last_seen_at,status='pending'""",
+                (source["id"], url, json.dumps(candidate, ensure_ascii=False), now(), now()),
+            )
+        for _, candidate in selected:
+            connection.execute(
+                "UPDATE discovery_queue SET status='resolved',attempts=attempts+1,last_attempt_at=?,last_error=NULL "
+                "WHERE source_id=? AND url=?",
+                (now(), source["id"], candidate["job_url"]),
+            )
+    return [candidate for _, candidate in selected]
 
 
 def store(items, source, profile=None, run=None, coverage=None):
@@ -1281,10 +1527,14 @@ def select_sync_sources(blocked_only, sources):
     return [source["id"] for source in sources if source.get("active") and (blocked_only or not source.get("blocked"))]
 
 
-async def tiny_search(query, location="VN", language="en", purpose=None):
+async def tiny_search(query, location="VN", language="en", purpose=None, page=0):
     if not KEY:
         raise RuntimeError("Missing TINYFISH_API_KEY; configure .env and restart")
-    params = {"query": query, "location": location or "VN", "language": language if language in {"en", "vi"} else "en"}
+    try:
+        page = max(0, min(10, int(page)))
+    except (TypeError, ValueError):
+        page = 0
+    params = {"query": query, "location": location or "VN", "language": language if language in {"en", "vi"} else "en", "page": page}
     if purpose:
         params["purpose"] = purpose[:500]
     async with httpx.AsyncClient(timeout=httpx.Timeout(45, connect=10)) as client:
@@ -1788,6 +2038,20 @@ async def _generate_search_plan(source, prefs):
     return parsed, payload.get("model") or DEEPSEEK_MODEL, int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
 
 
+def _llm_failure_code(error):
+    if isinstance(error, httpx.HTTPStatusError):
+        return f"http_{error.response.status_code}"
+    if isinstance(error, httpx.TimeoutException):
+        return "timeout"
+    if isinstance(error, httpx.ConnectError):
+        return "connection_error"
+    if isinstance(error, json.JSONDecodeError):
+        return "invalid_json"
+    if isinstance(error, ValueError):
+        return "invalid_response"
+    return "provider_error"
+
+
 async def cached_search_plan(source, prefs, metrics):
     cache_key = canonical_plan_key(prefs, source, DEEPSEEK_MODEL)
     with db() as connection:
@@ -1802,8 +2066,10 @@ async def cached_search_plan(source, prefs, metrics):
     metrics["planner_calls"] = metrics.get("planner_calls", 0) + int(bool(DEEPSEEK_KEY))
     try:
         plan, model, input_tokens, output_tokens = await _generate_search_plan(source, prefs)
-    except Exception:
+    except Exception as error:
         plan, model, input_tokens, output_tokens = deterministic_search_plan(prefs), "deterministic-fallback", 0, 0
+        metrics["planner_failures"] = metrics.get("planner_failures", 0) + 1
+        metrics["planner_error_code"] = _llm_failure_code(error)
     metrics["planner_input_tokens"] = metrics.get("planner_input_tokens", 0) + input_tokens
     metrics["planner_output_tokens"] = metrics.get("planner_output_tokens", 0) + output_tokens
     with db() as connection:
@@ -1927,7 +2193,7 @@ async def discover_lever(source, prefs, run):
                     "SELECT url,external_namespace,external_id,last_verified_at FROM job_url_aliases"
                 )]
                 queued_rows = [dict(row) for row in connection.execute(
-                    "SELECT url,candidate_json,retry_after,status FROM discovery_queue WHERE source_id=? AND status IN ('pending','failed') ORDER BY discovered_at",
+                    "SELECT url,candidate_json,discovered_at,attempts,retry_after,status FROM discovery_queue WHERE source_id=? AND status IN ('pending','failed') ORDER BY discovered_at",
                     (source["id"],),
                 )]
             known_urls = {normalize_url(row["url"]) for row in known_rows}
@@ -1949,10 +2215,12 @@ async def discover_lever(source, prefs, run):
             for row in queued_rows:
                 try:
                     queued = json.loads(row["candidate_json"])
-                    if normalize_url(queued.get("job_url") or row["url"]) in retry_not_due:
+                    queued_url = normalize_url(queued.get("job_url") or row["url"])
+                    if queued_url in retry_not_due:
                         continue
                     external_id = str(queued.get("external_id") or "")
                     if external_id and external_id in by_id:
+                        by_id[external_id]["queue_discovered_at"] = row.get("discovered_at")
                         continue
                     candidates.append({
                         "id": external_id,
@@ -1961,6 +2229,7 @@ async def discover_lever(source, prefs, run):
                         "descriptionPlain": queued.get("description"),
                         "categories": {"location": queued.get("location"), "commitment": queued.get("employment_type")},
                         "createdAt": queued.get("posted_at_raw"),
+                        "queue_discovered_at": row.get("discovered_at"),
                     })
                 except (TypeError, ValueError):
                     continue
@@ -1978,17 +2247,29 @@ async def discover_lever(source, prefs, run):
                 if not source_owned_url(canonical_url, source):
                     metrics["ownership_mismatches"] += 1
                     continue
+                posted = parse_source_date(record.get("createdAt"))
+                try:
+                    created_value = int(record.get("createdAt") or 0)
+                    if created_value > 10_000_000_000:
+                        created_value /= 1000
+                    if not posted and created_value > 0:
+                        posted = datetime.fromtimestamp(created_value, timezone.utc).date().isoformat()
+                except (TypeError, ValueError, OSError, OverflowError):
+                    posted = None
                 candidate = {
                     "job_url": canonical_url,
                     "title": record.get("text"),
                     "company": source["name"],
                     "external_namespace": tenant_namespace,
                     "external_id": str(record.get("id") or "") or None,
+                    "posted_at": posted, "posted_at_source": "ats_api" if posted else "unknown",
+                    "posted_at_confidence": "high" if posted else "unknown",
                 }
                 prioritized.append((candidate_priority(candidate, known_urls, known_external_ids, unresolved_urls), record, candidate))
             prioritized.sort(key=lambda item: item[0])
-            selected = prioritized[:20]
-            deferred = prioritized[20:]
+            candidate_limit = _detail_candidate_limit()
+            selected = prioritized[:candidate_limit]
+            deferred = prioritized[candidate_limit:]
             if deferred or retry_not_due:
                 incomplete = True
             metrics["deferred_candidates"] = len(deferred) + len(retry_not_due)
@@ -2127,9 +2408,11 @@ async def discover_ashby(source, prefs, run):
                            "description": html.unescape(re.sub(r"<[^>]+>", " ", content)).strip()[:12000],
                            "discovery_method": "ashby_api"})
     metrics["discovered_urls"] = len(normalized) + metrics["failed_urls"]
+    normalized = limit_source_candidates(normalized, source, metrics)
     metrics["fetched_urls"] = len(normalized)
-    coverage = "partial" if metrics["failed_urls"] else "complete"
-    return normalized, coverage, metrics, "Some Ashby postings had no readable JD" if coverage == "partial" else None
+    coverage = "partial" if metrics["failed_urls"] or metrics.get("deferred_candidates") else "complete"
+    detail = "Some Ashby postings were unreadable or deferred" if coverage == "partial" else None
+    return normalized, coverage, metrics, detail
 
 
 async def discover_greenhouse(source, prefs, run):
@@ -2182,9 +2465,11 @@ async def discover_greenhouse(source, prefs, run):
                            "description": html.unescape(re.sub(r"<[^>]+>", " ", raw_content)).strip()[:12000],
                            "discovery_method": "greenhouse_api"})
     metrics["discovered_urls"] = len(normalized) + metrics["failed_urls"]
+    normalized = limit_source_candidates(normalized, source, metrics)
     metrics["fetched_urls"] = len(normalized)
-    coverage = "partial" if metrics["failed_urls"] else "complete"
-    return normalized, coverage, metrics, "Some Greenhouse postings had no readable JD" if coverage == "partial" else None
+    coverage = "partial" if metrics["failed_urls"] or metrics.get("deferred_candidates") else "complete"
+    detail = "Some Greenhouse postings were unreadable or deferred" if coverage == "partial" else None
+    return normalized, coverage, metrics, detail
 
 
 async def discover_dover(source, prefs, run):
@@ -2230,9 +2515,11 @@ async def discover_dover(source, prefs, run):
                            "source_updated_at": parse_source_date(record.get("updated_at")),
                            "description": description[:12000], "discovery_method": "dover_feed"})
     metrics["discovered_urls"] = len(normalized) + metrics["failed_urls"]
+    normalized = limit_source_candidates(normalized, source, metrics)
     metrics["fetched_urls"] = len(normalized)
-    coverage = "partial" if metrics["failed_urls"] else "complete"
-    return normalized, coverage, metrics, "Some Dover postings could not be read" if coverage == "partial" else None
+    coverage = "partial" if metrics["failed_urls"] or metrics.get("deferred_candidates") else "complete"
+    detail = "Some Dover postings were unreadable or deferred" if coverage == "partial" else None
+    return normalized, coverage, metrics, detail
 
 
 def smartrecruiters_job(record, tenant="BoschGroup", country="vn", source_name="Bosch"):
@@ -2311,7 +2598,22 @@ async def discover_smartrecruiters(source, prefs, run):
         metrics["search_results"] = len(postings)
         candidates = [p for p in postings if isinstance(p, dict) and p.get("id") and
                       (not country or str((p.get("location") or {}).get("country") or "").lower() == country)]
-        metrics["discovered_urls"] = len(candidates)
+        priority_items = []
+        for posting in candidates:
+            posting_id = str(posting.get("id") or "")
+            url = posting.get("postingUrl") or f"https://jobs.smartrecruiters.com/{tenant}/{posting_id}"
+            location = posting.get("location") if isinstance(posting.get("location"), dict) else {}
+            posted = parse_source_date(posting.get("releasedDate"))
+            priority_items.append({
+                "job_url": url, "title": posting.get("name"), "company": source["name"],
+                "location": location.get("fullLocation") or location.get("city"),
+                "posted_at": posted, "posted_at_source": "ats_api" if posted else "unknown",
+                "posted_at_confidence": "high" if posted else "unknown",
+                "external_namespace": f"smartrecruiters:{tenant.lower()}", "external_id": posting_id,
+            })
+        selected_items = limit_source_candidates(priority_items, source, metrics)
+        selected_ids = {item["external_id"] for item in selected_items}
+        candidates = [posting for posting in candidates if str(posting.get("id")) in selected_ids]
         semaphore = asyncio.Semaphore(8)
 
         async def detail(posting):
@@ -2328,7 +2630,7 @@ async def discover_smartrecruiters(source, prefs, run):
     normalized = [item for item in results if item]
     metrics["fetched_urls"] = len(normalized)
     metrics["failed_urls"] = len(candidates) - len(normalized)
-    coverage = "partial" if failures or metrics["failed_urls"] else "complete"
+    coverage = "partial" if failures or metrics["failed_urls"] or metrics.get("deferred_candidates") else "complete"
     return normalized, coverage, metrics, "Some SmartRecruiters postings could not be read" if coverage == "partial" else None
 
 
@@ -2387,10 +2689,12 @@ async def direct_public_fetch(urls):
     """Read public HTML when TinyFetch has a transient proxy/read failure."""
     output = {}
     semaphore = asyncio.Semaphore(8)
-    async with httpx.AsyncClient(timeout=httpx.Timeout(15, connect=5)) as client:
+    async with httpx.AsyncClient(timeout=httpx.Timeout(15, connect=5), follow_redirects=False) as client:
         async def read(url):
             async with semaphore:
                 try:
+                    if not await is_public_outbound_url(url):
+                        return
                     async with client.stream("GET", url) as response:
                         response.raise_for_status()
                         chunks, size = [], 0
@@ -2443,6 +2747,8 @@ def _location_group(value):
 
 
 def hard_mismatch(candidate, prefs):
+    if candidate.get("lifecycle_state") == "closed":
+        return "closed"
     location = str(candidate.get("location") or "").strip()
     desired_locations = [part.strip() for part in str(prefs.get("location") or "").split(",") if part.strip()]
     if location and desired_locations:
@@ -2493,6 +2799,39 @@ def _employment_group(value):
     return next((group for group, aliases in groups.items() if text in aliases), None)
 
 
+def _ats_identity_from_url(value):
+    """Extract a namespaced requisition only from recognized public ATS URL shapes."""
+    try:
+        parsed = urlsplit(canonical(value))
+    except (TypeError, ValueError):
+        return None
+    host = (parsed.hostname or "").lower()
+    parts = [part for part in parsed.path.strip("/").split("/") if part]
+    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    if host in {"boards.greenhouse.io", "job-boards.greenhouse.io"} and len(parts) >= 3 and parts[1].lower() == "jobs":
+        requisition = query.get("gh_jid") or parts[2]
+        namespace = f"greenhouse:{parts[0].lower()}"
+    elif host == "jobs.ashbyhq.com" and len(parts) >= 2:
+        requisition = parts[1]
+        namespace = f"ashby:{parts[0].lower()}"
+    elif host in {"jobs.lever.co", "jobs.eu.lever.co"} and len(parts) >= 2:
+        requisition = parts[1]
+        namespace = f"lever:{parts[0].lower()}"
+    elif host == "jobs.smartrecruiters.com" and len(parts) >= 2:
+        smartrecruiters_path_id = re.match(r"^(\d{6,})(?:-|$)", parts[1])
+        requisition = smartrecruiters_path_id.group(1) if smartrecruiters_path_id else parts[1]
+        namespace = f"smartrecruiters:{parts[0].lower()}"
+    elif host == "jobs.dover.com" and len(parts) >= 2:
+        requisition = parts[2] if len(parts) >= 3 and parts[1].lower() == "careers" else parts[1]
+        namespace = f"dover:{parts[0].lower()}"
+    else:
+        return None
+    requisition = re.sub(r"\s+", "", str(requisition or ""))[:200]
+    if not requisition or requisition.casefold() in {"jobs", "careers", "openings"}:
+        return None
+    return namespace, requisition
+
+
 def normalize_fetch(record, url, source, search_record=None):
     if not isinstance(record, dict) or record.get("error"):
         return None
@@ -2500,17 +2839,30 @@ def normalize_fetch(record, url, source, search_record=None):
     if not isinstance(content, str):
         content = ""
     title = record.get("title") or record.get("job_title")
-    if not title and isinstance(search_record, dict):
-        title = search_record.get("title")
+    company = record.get("company") or record.get("employer")
+    wrapped = re.match(r"^\s*Tuyển\s+(.+?)\s+tại\s+(.+?)(?:\s+T\d{1,2}/\d{4})?\s*$", str(title or ""), re.I)
+    if wrapped:
+        title = wrapped.group(1).strip()
+        company = company or wrapped.group(2).strip()
+    if _generic_source_title(title, source):
+        search_title = search_record.get("title") if isinstance(search_record, dict) else None
+        title = search_title if search_title and not _generic_source_title(search_title, source) else None
+    if not title:
+        headings = [re.sub(r"^#{1,6}\s*", "", line).strip(" -*") for line in content.splitlines() if re.match(r"^\s*#{1,6}\s+", line)]
+        title = next((line for line in headings if 5 <= len(line) <= 180 and normalize_text(line) not in {
+            "job description", "about", "about us", "responsibilities", "requirements", "qualifications",
+        }), None)
+    if not title:
+        title = _title_from_job_url(url)
     if not title:
         lines = [re.sub(r"^#{1,6}\s*", "", line).strip(" -*") for line in content.splitlines() if line.strip()]
         title = next((line for line in lines if 5 <= len(line) <= 180), None)
     if not title:
         return None
-    company = record.get("company") or record.get("employer")
     if not company and source.get("kind") == "company":
-        company = source["name"]
+        company = re.sub(r"\s+(?:careers?|jobs?)$", "", str(source["name"]), flags=re.I).strip()
     dates = extract_posting_dates(record, content)
+    lifecycle_state = "closed" if posting_is_closed(content) else None
     metadata = record.get("metadata") if isinstance(record.get("metadata"), dict) else {}
     external_id = None
     for container in (record, metadata):
@@ -2527,14 +2879,19 @@ def normalize_fetch(record, url, source, search_record=None):
             if key.casefold() in {"gh_jid", "jobid", "job_id", "requisitionid", "requisition_id", "positionid"} and value:
                 external_id = str(value)[:200]
                 break
+    ats_identity = _ats_identity_from_url(url)
     source_host = urlsplit(source.get("url") or url).hostname or "unknown"
+    external_namespace = ats_identity[0] if ats_identity else (f"site:{source_host.lower()}:{source.get('kind', 'source')}" if external_id else None)
+    if ats_identity:
+        external_id = ats_identity[1]
     return {
         "title": str(title)[:300], "company": str(company)[:200] if company else None,
-        "job_url": url, "location": record.get("location") or None,
+        "job_url": url, "location": _observed_location(record, content),
         "employment_type": record.get("employment_type") or record.get("employmentType") or None,
+        "lifecycle_state": lifecycle_state,
         **dates,
         "source_updated_at": dates.get("updated_at"),
-        "external_namespace": f"site:{source_host.lower()}:{source.get('kind', 'source')}" if external_id else None,
+        "external_namespace": external_namespace,
         "external_id": external_id,
         "description": content[:12000] or None,
         "discovery_method": "search_fetch",
@@ -2552,6 +2909,13 @@ def is_individual_job_detail(record, url, source):
     if not job_path and re.search(r"\b(careers?|talent community|about us|about vng|events?|privacy|legal notice)\b", title):
         return False
     content = str(record.get("markdown") or record.get("content") or record.get("text") or record.get("html") or "")
+    multi_role_hub = bool(re.search(
+        r"\b(?:open positions|positions open|choose (?:one|a) position|select (?:one|a) position|"
+        r"choose one role|select one role)\b|vị trí mở tuyển|ứng viên sẽ lựa chọn\s+\d*\s*vị trí",
+        content, re.I,
+    ))
+    if multi_role_hub and not job_path:
+        return False
     has_jd = bool(re.search(r"\b(responsibilities|requirements|qualifications|job description|apply now|experience|skills)\b|mô tả|yêu cầu|nhiệm vụ", content, re.I))
     return bool((job_path and len(content.strip()) >= 20) or (has_jd and len(content.strip()) >= 150))
 
@@ -2638,7 +3002,8 @@ async def match_candidates(normalized, prefs, run, metrics):
         if mismatch:
             item.update(
                 match_decision="not_relevant", match_details={"hard_constraint": mismatch},
-                match_reason=f"Not recommended: the observed {mismatch} conflicts with your selected preference.",
+                match_reason=("Not recommended: the source marks this posting closed or its application deadline has passed."
+                              if mismatch == "closed" else f"Not recommended: the observed {mismatch} conflicts with your selected preference."),
                 match_confidence=None, explanation_status="not_applicable", match_profile=current_profile,
                 match_cache_key=None, match_model=None, last_run_id=run,
             )
@@ -2831,7 +3196,7 @@ async def discover_search_fetch(source, prefs, run):
     metrics = {"search_requests": 0, "search_results": 0, "discovered_urls": 0, "fetch_requests": 1,
                "fetched_urls": 0, "failed_urls": 0, "jev_input_tokens": 0, "jev_output_tokens": 0,
                "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "planner_calls": 0,
-               "planner_input_tokens": 0, "planner_output_tokens": 0, "matched_jobs": 0,
+               "planner_input_tokens": 0, "planner_output_tokens": 0, "search_page_requests": 0, "matched_jobs": 0,
                "rejected_jobs": 0, "needs_review_jobs": 0}
     listing_task = asyncio.create_task(tiny_fetch([source["url"]], "Read public job listing links and visible career page content"))
     plan = await cached_search_plan(source, prefs, metrics)
@@ -2840,12 +3205,62 @@ async def discover_search_fetch(source, prefs, run):
     if employment_terms:
         employment_query = " OR ".join(f'"{term}"' for term in employment_terms[:3])
         queries = [f"{query} {employment_query}"[:500] for query in queries]
+    query_limit = _tinysearch_query_limit()
+    source_queries = queries[:query_limit]
     search_tasks = [asyncio.create_task(tiny_search(
         query, location="VN", language="en", purpose=f"Find public job posting URLs for {source.get('kind', 'source')} {source.get('name', '')} in the configured domain"
-    )) for query in queries[:2]]
+    )) for query in source_queries]
     gathered = await asyncio.gather(listing_task, *search_tasks, return_exceptions=True)
     listing_result, search_results_raw = gathered[0], gathered[1:]
     metrics["search_requests"] = len(search_tasks)
+    query_page_pairs = list(zip(source_queries, search_results_raw))
+    candidate_limit = _detail_candidate_limit()
+    page_size = _revalidation_setting("JOBRADAR_TINYSEARCH_PAGE_SIZE", 10, maximum=100)
+    try:
+        extra_page_budget = int(os.getenv("JOBRADAR_TINYSEARCH_EXTRA_PAGES", "1"))
+    except ValueError:
+        extra_page_budget = 1
+    extra_page_budget = max(0, min(2, extra_page_budget))
+    if extra_page_budget and query_page_pairs:
+        unique_source_postings = set()
+        base_listing = listing_result.get(canonical(source["url"]), {}) if isinstance(listing_result, dict) else {}
+        for listing_link in _link_values(base_listing.get("links")) + _link_values(base_listing.get("iframe_links")):
+            try:
+                listing_url = canonical(listing_link)
+            except (TypeError, ValueError):
+                continue
+            if linked_posting_url(listing_url, source):
+                unique_source_postings.add(normalize_url(listing_url))
+        per_query = []
+        for query, response in query_page_pairs:
+            result_items = response.get("results", []) if isinstance(response, dict) else []
+            query_postings = set()
+            for hit in result_items:
+                if not isinstance(hit, dict):
+                    continue
+                try:
+                    hit_url = canonical(hit.get("url"))
+                except (TypeError, ValueError):
+                    continue
+                if not is_obvious_navigation_url(hit_url) and source_owned_url(hit_url, source):
+                    query_postings.add(normalize_url(hit_url))
+            unique_source_postings.update(query_postings)
+            if len(result_items) >= page_size:
+                per_query.append((len(query_postings), query, len(result_items)))
+        if len(unique_source_postings) < candidate_limit and per_query:
+            per_query.sort(key=lambda item: (item[0], item[1]))
+            for _, query, _ in per_query[:extra_page_budget]:
+                try:
+                    page_result = await tiny_search(
+                        query, location="VN", language="en", page=1,
+                        purpose=f"Continue public job posting discovery on the configured {source.get('kind', 'source')} domain",
+                    )
+                except Exception as error:
+                    search_results_raw.append(error)
+                else:
+                    search_results_raw.append(page_result)
+                metrics["search_requests"] += 1
+                metrics["search_page_requests"] += 1
     search_errors = [result for result in search_results_raw if isinstance(result, Exception)]
     search_error = search_errors[0] if search_errors else None
     listing_error = listing_result if isinstance(listing_result, Exception) else None
@@ -2902,12 +3317,12 @@ async def discover_search_fetch(source, prefs, run):
                       c.last_verified_at AS content_verified_at,c.source_updated_at AS cached_source_updated_at,
                       c.content,c.status,j.title,j.company,j.location,j.employment_type,j.posted_at,
                       j.posted_at_source,j.posted_at_confidence,j.posted_at_raw,j.updated_at,j.updated_at_source,
-                      j.description,j.discovery_method,j.lifecycle_state
+                      j.description,j.discovery_method,j.lifecycle_state,j.saved,j.applied
                FROM job_url_aliases a LEFT JOIN job_content_cache c ON c.url=a.url
                LEFT JOIN jobs j ON j.job_id=a.job_id"""
         )]
         queued_rows = [dict(row) for row in connection.execute(
-            "SELECT url,candidate_json,retry_after,status FROM discovery_queue WHERE source_id=? AND status IN ('pending','failed') ORDER BY discovered_at",
+            "SELECT url,candidate_json,discovered_at,attempts,last_attempt_at,retry_after,status FROM discovery_queue WHERE source_id=? AND status IN ('pending','failed') ORDER BY discovered_at",
             (source["id"],),
         )]
     retry_not_due = set()
@@ -2924,6 +3339,12 @@ async def discover_search_fetch(source, prefs, run):
             if normalize_url(url) in retry_not_due:
                 continue
             queued["job_url"] = url
+            queued["queue_discovered_at"] = row.get("discovered_at")
+            queued["queue_attempts"] = row.get("attempts", 0)
+            existing_candidate = candidates_by_url.get(url)
+            if existing_candidate is not None:
+                existing_candidate.setdefault("queue_discovered_at", row.get("discovered_at"))
+                existing_candidate.setdefault("queue_attempts", row.get("attempts", 0))
             candidates_by_url.setdefault(url, queued)
         except (TypeError, ValueError):
             continue
@@ -2942,8 +3363,6 @@ async def discover_search_fetch(source, prefs, run):
             unresolved_urls.add(normalize_url(row["url"]))
 
     candidates = []
-    revalidation_days = max(1, min(90, int(os.getenv("JOBRADAR_DETAIL_REVALIDATE_DAYS", "7"))))
-    cutoff = datetime.now(timezone.utc) - timedelta(days=revalidation_days)
     ordered_candidates = []
     for url, candidate in candidates_by_url.items():
         candidate = {**candidate, "job_url": url}
@@ -2954,6 +3373,7 @@ async def discover_search_fetch(source, prefs, run):
         source_signal = candidate.get("source_updated_at") or candidate.get("updated_at")
         cached_signal = (cached or {}).get("cached_source_updated_at") or (cached or {}).get("source_updated_at")
         changed_signal = bool(source_signal and cached_signal and str(source_signal) != str(cached_signal))
+        cutoff = datetime.now(timezone.utc) - timedelta(days=detail_revalidation_days(cached or candidate))
         due = cached is not None and (verified is None or verified < cutoff or changed_signal)
         candidate_namespace = candidate.get("external_namespace")
         candidate_external = candidate.get("external_id") or candidate.get("requisition_id") or candidate.get("job_id")
@@ -2964,8 +3384,8 @@ async def discover_search_fetch(source, prefs, run):
         ordered_candidates.append((candidate_priority(candidate, known_urls, known_external_ids, unresolved_urls, due), candidate))
     ordered_candidates.sort(key=lambda pair: pair[0])
     metrics["discovered_urls"] = len(ordered_candidates) + len(retry_not_due)
-    selected = ordered_candidates[:20]
-    deferred = ordered_candidates[20:]
+    selected = ordered_candidates[:candidate_limit]
+    deferred = ordered_candidates[candidate_limit:]
     metrics["deferred_candidates"] = len(deferred) + len(retry_not_due)
     metrics["cross_source_duplicates"] = max(0, len(candidates_by_url) - len({normalize_url(url) for url in candidates_by_url}))
     valid_search_urls = {normalize_url(url) for url in search_by_url}
@@ -2978,7 +3398,7 @@ async def discover_search_fetch(source, prefs, run):
         refinement_reason = "Search results were dominated by navigation or unrelated domains"
     elif listing_failure and valid_search_urls and len(known_search_urls) == len(valid_search_urls):
         refinement_reason = "The listing could not be checked and search only returned known postings"
-    remaining_detail_budget = max(0, 20 - len(selected))
+    remaining_detail_budget = max(0, candidate_limit - len(selected))
     if refinement_reason and remaining_detail_budget:
         metrics["_refinement"] = {
             "source_id": source["id"], "source_name": source.get("name"),
@@ -3010,7 +3430,8 @@ async def discover_search_fetch(source, prefs, run):
     unique = [candidate["job_url"] for _, candidate in selected]
     for candidate in candidates_by_url.values():
         search_by_url.setdefault(candidate["job_url"], candidate)
-    update(run, search_requests=metrics["search_requests"], search_results=metrics["search_results"], discovered_urls=metrics["discovered_urls"], fetch_requests=1,
+    update(run, search_requests=metrics["search_requests"], search_page_requests=metrics.get("search_page_requests", 0),
+           search_results=metrics["search_results"], discovered_urls=metrics["discovered_urls"], fetch_requests=1,
            deferred_candidates=metrics["deferred_candidates"], ownership_mismatches=metrics.get("ownership_mismatches", 0),
            navigation_candidates=metrics.get("navigation_candidates", 0), invalid_candidates=metrics.get("invalid_candidates", 0), coverage_complete=0)
     listing_blocked = _blocked_error(listing_page)
@@ -3082,6 +3503,8 @@ async def discover_search_fetch(source, prefs, run):
             async def read_schema(url, record):
                 async with semaphore:
                     try:
+                        if not await is_public_outbound_url(url):
+                            return
                         async with client.stream("GET", url) as response:
                             response.raise_for_status()
                             chunks, size = [], 0
@@ -3307,8 +3730,11 @@ async def _conditional_refinement(acquired, prefs):
     eligible[0][0]["metrics"]["refinement_calls"] = 1
     try:
         suggestions, input_tokens, output_tokens = await _request_search_refinements(request_items)
-    except Exception:
+    except Exception as error:
         # Preserve useful initial acquisition; a failed refinement does not fail the source.
+        metrics = eligible[0][0]["metrics"]
+        metrics["refinement_failures"] = metrics.get("refinement_failures", 0) + 1
+        metrics["refinement_error_code"] = _llm_failure_code(error)
         return
     eligible[0][0]["metrics"]["planner_input_tokens"] = eligible[0][0]["metrics"].get("planner_input_tokens", 0) + input_tokens
     eligible[0][0]["metrics"]["planner_output_tokens"] = eligible[0][0]["metrics"].get("planner_output_tokens", 0) + output_tokens
@@ -3344,6 +3770,8 @@ async def _conditional_refinement(acquired, prefs):
                 search_result = await tiny_search(query, location="VN", language="en",
                     purpose=f"Refine public job discovery on the configured {source.get('kind')} domain")
             except Exception:
+                metrics = result["metrics"]
+                metrics["refinement_search_failures"] = metrics.get("refinement_search_failures", 0) + 1
                 return
         metrics = result["metrics"]
         metrics["search_requests"] = metrics.get("search_requests", 0) + 1
@@ -3467,6 +3895,7 @@ def _run_batch_summary(batch, source_results, unique_job_ids, started_at, match_
     duplicates = max(0, source_observations - len(unique_job_ids))
     dated_candidates = sum(1 for item in observed if reliable_posted_instant(item))
     search_requests = sum(int(result["metrics"].get("search_requests", 0)) for result in source_results)
+    search_page_requests = sum(int(result["metrics"].get("search_page_requests", 0)) for result in source_results)
     fetch_requests = sum(int(result["metrics"].get("fetch_requests", 0)) for result in source_results)
     failed_urls = sum(int(result["metrics"].get("failed_urls", 0)) for result in source_results)
     deferred_candidates = sum(int(result["metrics"].get("deferred_candidates", 0)) for result in source_results)
@@ -3495,6 +3924,7 @@ def _run_batch_summary(batch, source_results, unique_job_ids, started_at, match_
         "posting_date_coverage": round(dated_candidates / len(unique_job_ids), 4) if unique_job_ids else 0.0,
         "coverage_complete": bool(statuses) and all(status == "completed" for status in statuses),
         "search_requests": search_requests,
+        "search_page_requests": search_page_requests,
         "search_results": sum(int(result["metrics"].get("search_results", 0)) for result in source_results),
         "fetch_requests": fetch_requests,
         "fetched_urls": sum(int(result["metrics"].get("fetched_urls", 0)) for result in source_results),
@@ -3515,7 +3945,12 @@ def _run_batch_summary(batch, source_results, unique_job_ids, started_at, match_
         "deepseek_input_tokens": int(match_metrics.get("deepseek_input_tokens", 0)),
         "deepseek_output_tokens": int(match_metrics.get("deepseek_output_tokens", 0)),
         "planner_calls": sum(int(result["metrics"].get("planner_calls", 0)) for result in source_results),
+        "planner_failures": sum(int(result["metrics"].get("planner_failures", 0)) for result in source_results),
+        "planner_error_codes": sorted({str(result["metrics"].get("planner_error_code")) for result in source_results if result["metrics"].get("planner_error_code")}),
         "refinement_calls": sum(int(result["metrics"].get("refinement_calls", 0)) for result in source_results),
+        "refinement_failures": sum(int(result["metrics"].get("refinement_failures", 0)) for result in source_results),
+        "refinement_error_codes": sorted({str(result["metrics"].get("refinement_error_code")) for result in source_results if result["metrics"].get("refinement_error_code")}),
+        "refinement_search_failures": sum(int(result["metrics"].get("refinement_search_failures", 0)) for result in source_results),
         "planner_input_tokens": sum(int(result["metrics"].get("planner_input_tokens", 0)) for result in source_results),
         "planner_output_tokens": sum(int(result["metrics"].get("planner_output_tokens", 0)) for result in source_results),
         "matching_status": "failed" if match_error else ("completed" if match_metrics else "not_needed"),
@@ -3524,6 +3959,44 @@ def _run_batch_summary(batch, source_results, unique_job_ids, started_at, match_
                              "coverage": result.get("coverage"), "error": result.get("error")}
                             for result in source_results],
     }
+
+
+def _persist_source_match_counts(source_results, matched_items):
+    """Attribute each canonical outcome to its first source observation in this batch."""
+    run_ids = [result["run"] for result in source_results]
+    if not run_ids:
+        return {}
+    placeholders = ",".join("?" for _ in run_ids)
+    with db() as connection:
+        observations = connection.execute(
+            f"SELECT run_id,job_id FROM job_observations WHERE run_id IN ({placeholders}) AND job_id IS NOT NULL ORDER BY observed_at,job_id",
+            tuple(run_ids),
+        ).fetchall()
+        unique_ids = list(dict.fromkeys(row["job_id"] for row in observations))
+        decisions = {}
+        if unique_ids:
+            job_placeholders = ",".join("?" for _ in unique_ids)
+            decisions = {row["job_id"]: row["match_decision"] for row in connection.execute(
+                f"SELECT job_id,match_decision FROM jobs WHERE job_id IN ({job_placeholders})", tuple(unique_ids)
+            )}
+    outcome_by_id = {item.get("job_id"): item for item in matched_items if item.get("job_id")}
+    run_for_job = {}
+    for result in source_results:
+        for row in observations:
+            if row["run_id"] == result["run"]:
+                run_for_job.setdefault(row["job_id"], result["run"])
+    counts = {result["run"]: {"matched_jobs": 0, "rejected_jobs": 0, "needs_review_jobs": 0} for result in source_results}
+    for job_id, run_id in run_for_job.items():
+        decision = decisions.get(job_id)
+        if job_id not in outcome_by_id or decision == "not_relevant":
+            counts[run_id]["rejected_jobs"] += 1
+        elif decision in {"strong", "possible", None}:
+            counts[run_id]["matched_jobs"] += 1
+        elif decision == "needs_review":
+            counts[run_id]["needs_review_jobs"] += 1
+    for run_id, values in counts.items():
+        update(run_id, **values)
+    return counts
 
 
 async def batch_run(sources, prefs, runs, batch=None):
@@ -3606,6 +4079,7 @@ async def batch_run(sources, prefs, runs, batch=None):
         match_metrics = {"jev_cache_hits": 0, "deepseek_cache_hits": 0, "matched_jobs": 0, "rejected_jobs": 0, "needs_review_jobs": 0,
                          "jev_input_tokens": 0, "jev_output_tokens": 0, "deepseek_input_tokens": 0, "deepseek_output_tokens": 0}
         match_error = None
+        matched_items = []
         if MODE != "demo" and canonical_jobs:
             for job in canonical_jobs:
                 job["job_url"] = job["url"]
@@ -3615,13 +4089,14 @@ async def batch_run(sources, prefs, runs, batch=None):
                     except (TypeError, ValueError):
                         job[field] = {}
             try:
-                matched = await match_candidates(canonical_jobs, prefs, batch, match_metrics)
-                _persist_matches(matched)
+                matched_items = await match_candidates(canonical_jobs, prefs, batch, match_metrics)
+                _persist_matches(matched_items)
             except Exception as error:
                 match_error = str(error).replace(KEY, "[redacted]") if KEY else str(error)
                 match_error = match_error[:350] or type(error).__name__
 
         # Matching is an independent phase: acquisition remains usable if Jev or DeepSeek fails.
+        source_match_counts = _persist_source_match_counts(source_results, matched_items) if not match_error and MODE != "demo" else {}
         for result in source_results:
             run = result["run"]
             if result["status"] in {"failed", "blocked", "needs_agent"}:
@@ -3632,7 +4107,7 @@ async def batch_run(sources, prefs, runs, batch=None):
                        finished=now(), elapsed_seconds=round(time.monotonic() - result["started"], 2))
             else:
                 update(run, matching_status="completed" if MODE != "demo" else "simulated",
-                       progress=f"Acquired {result['found']} unique jobs; matching {match_metrics.get('matched_jobs', 0)} recommendations",
+                       progress=f"Acquired {result['found']} unique jobs; matching {source_match_counts.get(run, {}).get('matched_jobs', 0)} recommendations",
                        finished=now(), elapsed_seconds=round(time.monotonic() - result["started"], 2),
                        **(match_metrics if len(source_results) == 1 else {}))
 

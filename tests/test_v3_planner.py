@@ -47,6 +47,20 @@ def test_fallback_expands_meaningful_terms_and_queries_stay_on_source_domain():
     assert canonical_plan_key(prefs, source, "model-a") != canonical_plan_key({**prefs, "employment_preferences": "Internship"}, source, "model-a")
 
 
+def test_search_plan_key_ignores_inputs_unused_by_the_current_mode():
+    source = {"id": "one", "name": "Example", "kind": "company", "url": "https://careers.example.com/jobs"}
+    other_id = {**source, "id": "two", "url": "https://careers.example.com/other-path"}
+    title_prefs = {"keywords": "AI Engineer", "desired_jd": "Old text", "location": "HCMC", "seniority": "Junior", "search_mode": "title"}
+    title_key = canonical_plan_key(title_prefs, source, "deepseek-flash")
+    assert canonical_plan_key({**title_prefs, "desired_jd": "Changed but unused"}, source, "deepseek-flash") == title_key
+    assert canonical_plan_key(title_prefs, other_id, "deepseek-flash") == title_key
+    assert canonical_plan_key({**title_prefs, "search_mode": "jd"}, source, "deepseek-flash") != title_key
+    jd_prefs = {**title_prefs, "search_mode": "jd"}
+    assert canonical_plan_key(jd_prefs, source, "deepseek-flash") != canonical_plan_key(
+        {**jd_prefs, "desired_jd": "New relevant responsibilities"}, source, "deepseek-flash"
+    )
+
+
 def test_cached_deepseek_plan_uses_no_cv_and_reuses_validated_result(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "DB", tmp_path / "planner.db")
     module.init()
@@ -81,3 +95,30 @@ def test_cached_deepseek_plan_uses_no_cv_and_reuses_validated_result(tmp_path, m
     assert first == second == expected
     assert len(calls) == metrics["planner_calls"] == 1
     assert metrics["planner_input_tokens"] == 90 and metrics["planner_output_tokens"] == 30
+
+
+def test_cached_planner_records_failure_code_and_keeps_deterministic_fallback(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "planner-failure.db")
+    module.init()
+    monkeypatch.setattr(module, "DEEPSEEK_KEY", "planner-test-key")
+
+    def handler(request):
+        return httpx.Response(401, json={"error": {"message": "Unauthorized"}})
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
+    source = {"id": "planner-source", "name": "Example", "kind": "company", "url": "https://example.com/jobs"}
+    prefs = {"keywords": "AI Engineer", "location": "HCMC", "seniority": "Intern", "search_mode": "title"}
+    metrics = {}
+
+    plan = asyncio.run(module.cached_search_plan(source, prefs, metrics))
+
+    assert plan == deterministic_search_plan(prefs)
+    assert metrics["planner_calls"] == metrics["planner_failures"] == 1
+    assert metrics["planner_error_code"] == "http_401"
+    assert module.rows("SELECT model FROM search_plans WHERE source_id='planner-source'")[0]["model"] == "deterministic-fallback"
+    summary = module._run_batch_summary("summary", [{
+        "status": "completed", "found": 0, "source": source,
+        "metrics": {**metrics, "refinement_calls": 0},
+    }], [], module.now())
+    assert summary["planner_failures"] == 1 and summary["planner_error_codes"] == ["http_401"]

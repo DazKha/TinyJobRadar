@@ -79,6 +79,7 @@ export interface Run {
   remote_id: string | null
   elapsed_seconds: number | null
   search_requests: number
+  search_page_requests: number
   search_results: number
   discovered_urls: number
   fetch_requests: number
@@ -123,6 +124,7 @@ export interface SyncSummary {
   posting_date_coverage?: number
   coverage_complete?: boolean
   search_requests?: number
+  search_page_requests?: number
   search_results?: number
   fetch_requests?: number
   fetched_urls?: number

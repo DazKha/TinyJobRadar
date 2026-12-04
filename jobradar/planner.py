@@ -13,16 +13,22 @@ REFINEMENT_PROMPT_VERSION = "conditional-query-refinement-v1"
 
 
 def canonical_plan_key(preferences: dict, source: dict, model: str) -> str:
+    mode = str(preferences.get("search_mode") or "title").strip().casefold()
+    prompt_preferences = {
+        key: re.sub(r"\s+", " ", str(preferences.get(key) or "")).strip().casefold()
+        for key in ("keywords", "location", "seniority", "employment_preferences", "search_mode")
+    }
+    if mode == "jd":
+        prompt_preferences["desired_jd"] = re.sub(
+            r"\s+", " ", str(preferences.get("desired_jd") or "")
+        ).strip().casefold()
+    source_url = urlsplit(str(source.get("url") or ""))
     relevant = {
-        "preferences": {
-            key: re.sub(r"\s+", " ", str(preferences.get(key) or "")).strip().casefold()
-            for key in ("keywords", "desired_jd", "location", "seniority", "employment_preferences", "search_mode")
-        },
+        "preferences": prompt_preferences,
         "source": {
-            "id": str(source.get("id") or ""),
             "name": re.sub(r"\s+", " ", str(source.get("name") or "")).strip().casefold(),
             "kind": str(source.get("kind") or "").casefold(),
-            "url": str(source.get("url") or "").rstrip("/").casefold(),
+            "domain": (source_url.hostname or "").rstrip(".").encode("idna").decode("ascii").lower(),
         },
         "model": model,
         "prompt_version": PROMPT_VERSION,

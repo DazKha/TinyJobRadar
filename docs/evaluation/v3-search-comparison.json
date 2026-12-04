@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "title": "TinyJobRadar V3 bounded search strategy comparison",
+  "observation_date": "2026-12-04",
+  "scope": {
+    "source": "ITviec AI jobs",
+    "source_url": "https://itviec.com/it-jobs/ai",
+    "profile": "Synthetic early-career software/backend/applied-AI profile in Ho Chi Minh City; internship, fresher, or junior; job responsibilities can qualify generic titles.",
+    "ground_truth": "Two manually observed ITviec postings (MB Trainee AI Engineer and Nexlab Agentic AI Engineer); direct refresh was later bot_blocked. This is not a complete inventory.",
+    "controls": "One TinySearch request per measured strategy, 10 returned result rows, same profile and ITviec source constraint, no TinyFetch detail calls for the strategy comparison. Live product syncs and strategy calls used separate history.",
+    "limitation": "A small exploratory query comparison, not a powered recall benchmark. Result ranking can vary over time. Candidate detail reuse, full precision, and recall are unknown because the board blocked follow-up detail validation."
+  },
+  "strategies": {
+    "A_deterministic_templates": {
+      "query": "site:itviec.com \"AI Engineer\" OR \"Backend Engineer\" OR \"Software Engineer\" \"Ho Chi Minh City\"",
+      "tinysearch_requests": 1,
+      "result_rows": 10,
+      "unique_urls_after_manual_alias_review": 10,
+      "urls_with_explicit_mid_senior_or_three_plus_year_evidence": 8,
+      "level_unknown": 2,
+      "verified_relevant_jobs": 0,
+      "observed_scope_hit": "The manually observed Nexlab Agentic AI Engineer role appeared among the broad result set; its 4+ year requirement made it a poor early-career fit.",
+      "ground_truth_urls_found": [
+        "https://itviec.com/it-jobs/agentic-ai-engineer-llm-python-cong-ty-tnhh-nexlab-it-solutions-4439"
+      ],
+      "duplicate_result_ratio": 0,
+      "posting_date_coverage": "Not validated at detail level",
+      "tinyfetch_urls": 0,
+      "planner_requests": 0,
+      "latency_seconds": null,
+      "marginal_relevant_yield": null
+    },
+    "B_cached_llm_search_plan": {
+      "plan_model": "DeepSeek configured alias deepseek-flash",
+      "query": "site:itviec.com \"applied AI\" OR \"machine learning\" OR \"LLM applications\" OR \"retrieval augmented generation\" OR \"model evaluation\" OR \"Python services\" \"Ho Chi Minh City\" OR \"HCMC\" OR \"HCM City\" \"Intern\" OR \"Internship\" OR \"Fresher\"",
+      "tinysearch_requests": 1,
+      "result_rows": 10,
+      "unique_urls_after_manual_alias_review": 7,
+      "duplicate_alias_rows": 3,
+      "observed_title_groups": {
+        "distinct_ai_internship_titles": 5,
+        "ios_engineer_intern": 1,
+        "ai_engineer_level_unknown": 1
+      },
+      "verified_relevant_jobs": 0,
+      "ground_truth_urls_found": [],
+      "duplicate_result_ratio": 0.3,
+      "posting_date_coverage": "Not validated at detail level",
+      "tinyfetch_urls": 0,
+      "planner_requests": 1,
+      "planner_input_tokens": 344,
+      "planner_output_tokens": 806,
+      "latency_seconds": null,
+      "marginal_relevant_yield": "More early-career AI title coverage than A in the returned titles; no source-verified relevant-job increase can be claimed."
+    },
+    "C_cached_plan_with_conditional_refinement": {
+      "tinysearch_requests": 0,
+      "refinement_requests": 0,
+      "tinyfetch_urls": 0,
+      "additional_verified_relevant_jobs": 0,
+      "duplicate_result_ratio": null,
+      "posting_date_coverage": null,
+      "planner_tokens": 0,
+      "latency_seconds": null,
+      "comparison_status": "No refinement trigger fired under the bounded run; C produced no separate search result set and is not an independent measured strategy. The product sync did reuse three deterministic plans on the repeat, with no planner call."
+    }
+  },
+  "provider_usage_attribution": {
+    "standalone_strategy_search_request": {
+      "tinyfish_search_usage_id": "6d838d60-8d6d-464d-ae5f-380247cbbe24",
+      "strategy": "A_deterministic_templates",
+      "query_timestamp_utc": "2026-12-04T06:21:52Z"
+    },
+    "planned_query": {
+      "search_result_observed_during": "cold-start production sync batch 06c53eea5d244bb9bbd969e3951de0d6",
+      "planner": "One successful DeepSeek plan among four planner calls across unblocked sources."
+    },
+    "totals_for_entire_validation_window": {
+      "tinysearch_requests": 8,
+      "tinyfetch_url_records": 36,
+      "planner_or_refinement_requests": 4,
+      "unique_jev_candidates": 13,
+      "deepseek_explanations": 1,
+      "tinyagent_runs": 0
+    }
+  },
+  "decision": "The planned query returned more early-career AI-flavored titles, but it also returned three alias duplicates and did not surface the two manually observed ground-truth URLs. The deterministic result set included the senior Nexlab role. Because detail-level validation was blocked and the sample is tiny, there is no evidence that planner or adaptive search improves verified relevant-job recall or precision. Keep the measured conclusion inconclusive; do not claim C improves search."
+}

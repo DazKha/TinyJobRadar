@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import html
+import os
 import re
 import unicodedata
+from datetime import date, datetime, timezone
 from difflib import SequenceMatcher
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -67,7 +69,7 @@ def normalized_location(value: object) -> str:
 
 
 def exact_identity_fingerprint(candidate: dict) -> str | None:
-    """Fingerprint corroborating fields; missing employer/location stays unresolved."""
+    """Fingerprint matching content for review; it is not proof of vacancy identity."""
     company = normalized_employer(candidate.get("company"))
     title = normalize_text(candidate.get("title"))
     location = normalized_location(candidate.get("location"))
@@ -91,6 +93,44 @@ def external_identity(candidate: dict) -> tuple[str, str] | None:
 def has_distinct_external_ids(left: dict, right: dict) -> bool:
     a, b = external_identity(left), external_identity(right)
     return bool(a and b and a != b)
+
+
+def verified_posting_ordinal(candidate: dict) -> int | None:
+    """Return a date rank only for recognized, source-backed posting dates."""
+    if candidate.get("posted_at_source") not in {"ats_api", "schema_date_posted", "visible_text"}:
+        return None
+    if candidate.get("posted_at_confidence") not in {"high", "medium"}:
+        return None
+    raw = str(candidate.get("posted_at") or "").strip()
+    if not raw:
+        return None
+    try:
+        parsed_date = date.fromisoformat(raw[:10])
+    except ValueError:
+        try:
+            parsed_date = datetime.fromisoformat(raw.replace("Z", "+00:00")).date()
+        except ValueError:
+            return None
+    return parsed_date.toordinal()
+
+
+def _deferred_queue_age_hours(candidate: dict) -> float:
+    raw = str(candidate.get("queue_discovered_at") or "").strip()
+    if not raw:
+        return 0.0
+    try:
+        discovered = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return 0.0
+    if discovered.tzinfo is None:
+        discovered = discovered.replace(tzinfo=timezone.utc)
+    try:
+        promotion_hours = float(os.getenv("JOBRADAR_DEFERRED_PROMOTION_HOURS", "24"))
+    except (TypeError, ValueError):
+        promotion_hours = 24.0
+    promotion_hours = min(720.0, max(1.0, promotion_hours))
+    age_hours = (datetime.now(timezone.utc) - discovered.astimezone(timezone.utc)).total_seconds() / 3600
+    return age_hours if age_hours >= promotion_hours else 0.0
 
 
 def _shingles(value: object, width: int = 3) -> set[str]:
@@ -135,20 +175,23 @@ def candidate_priority(
     known_external_ids: set[tuple[str, str]],
     unresolved_urls: set[str],
     revalidation_due: bool = False,
-) -> tuple[int, str]:
-    """Lower is sooner; URL is the stable tie-breaker for deterministic paging."""
+) -> tuple[int, str, int, str]:
+    """Lower is sooner; preserve queue order, then prefer verified recent dates."""
     try:
         url = normalize_url(candidate.get("job_url") or candidate.get("url") or "")
     except ValueError:
         url = str(candidate.get("job_url") or candidate.get("url") or "")
     ext = external_identity(candidate)
+    queue_age_hours = _deferred_queue_age_hours(candidate)
     if url in unresolved_urls:
         band = 1
+    elif queue_age_hours:
+        # Aged overflow gets a service slot so a steady stream of fresh results
+        # cannot defer the same posting forever.
+        band = -1
     elif url not in known_urls and (ext is None or ext not in known_external_ids):
         band = 0
-    elif candidate.get("posted_at") and candidate.get("posted_at_source") in {
-        "ats_api", "schema_date_posted", "visible_text"
-    }:
+    elif verified_posting_ordinal(candidate) is not None:
         band = 2
     elif candidate.get("source_updated_at") or candidate.get("updated_at"):
         band = 3
@@ -156,4 +199,10 @@ def candidate_priority(
         band = 4
     else:
         band = 5
-    return band, url
+    ordinal = verified_posting_ordinal(candidate)
+    recency_rank = -ordinal if ordinal is not None else 0
+    # Queue age is a fairness tie-breaker. Fresh arrivals cannot repeatedly
+    # overtake older deferred work, while jobs within the same queue slot still
+    # prefer verified recent posting dates.
+    queue_rank = str(candidate.get("queue_discovered_at") or "9999")
+    return band, queue_rank, recency_rank, url

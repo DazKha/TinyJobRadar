@@ -1,6 +1,7 @@
 import asyncio
 from datetime import datetime, timezone
 import json
+import ipaddress
 import sqlite3
 import stat
 
@@ -255,6 +256,7 @@ def test_generic_fetch_enriches_source_date_from_jobposting_schema(tmp_path, mon
     monkeypatch.setattr(module, "tiny_fetch", fetch)
     original = httpx.AsyncClient
     monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    monkeypatch.setattr(module, "_resolved_addresses", lambda host: [ipaddress.ip_address("8.8.8.8")])
     jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(
         source, {"search_mode": "title", "keywords": "AI Engineer", "location": "", "seniority": ""}, "run"))
     assert coverage == "complete" and error is None
@@ -284,6 +286,7 @@ def test_generic_public_html_recovers_tinyfetch_proxy_errors(tmp_path, monkeypat
     monkeypatch.setattr(module, "tiny_fetch", fetch)
     original = httpx.AsyncClient
     monkeypatch.setattr(module.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(respond), **kwargs))
+    monkeypatch.setattr(module, "_resolved_addresses", lambda host: [ipaddress.ip_address("8.8.8.8")])
     jobs, coverage, metrics, error = asyncio.run(module.discover_search_fetch(
         source, {"search_mode": "title", "keywords": "AI Engineer", "location": "", "seniority": ""}, "run"))
     assert len(jobs) == 1 and jobs[0]["job_url"] == detail_url
@@ -816,6 +819,7 @@ def test_resync_clears_stale_match_band_but_preserves_user_flags():
 
 def test_tinysearch_and_tinyfetch_contracts_are_mockable(monkeypatch):
     requests = []
+    monkeypatch.setattr(module, "KEY", "tinyfish-mock")
 
     async def handler(request):
         requests.append(request)
@@ -1003,7 +1007,10 @@ def test_deepseek_prompt_requires_exact_candidate_ids_and_quote_shape(monkeypatc
         assert expected.casefold() in system.casefold()
 
 
-def test_deepseek_failure_keeps_jev_decision_with_labelled_fallback(monkeypatch):
+def test_deepseek_failure_keeps_jev_decision_with_labelled_fallback(tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DB", tmp_path / "deepseek-failure.db")
+    module.init()
+
     async def jev(profile, candidates):
         candidate_id = candidates[0]["candidate_id"]
         score = {"score": 3, "confidence": 0.9, "legend": {str(i): str(i) for i in range(5)}, "probabilities": {str(i): float(i == 3) for i in range(5)}}
