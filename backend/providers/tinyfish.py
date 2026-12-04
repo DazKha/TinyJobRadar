@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+from urllib.parse import urlsplit
+
+import httpx
+
+from config import settings
+from validation_budget import consume
+
+
+class ProviderError(RuntimeError):
+    def __init__(self, message: str, usage: dict | None = None):
+        super().__init__(message)
+        self.usage = usage or {}
+
+
+class TinyFishClient:
+    SEARCH_URL = "https://api.search.tinyfish.ai"
+    FETCH_URL = "https://api.fetch.tinyfish.ai"
+
+    def __init__(self):
+        self.key = settings.tinyfish_api_key
+
+    def _headers(self):
+        if not self.key:
+            raise ProviderError("TINYFISH_API_KEY is not configured")
+        return {"X-API-Key": self.key}
+
+    async def search(self, query: str, *, include_domains: list[str] | None = None, location: str = "VN", language: str = "en") -> dict:
+        if settings.live_validation_mode:
+            consume("tinysearch")
+        params = {"query": query[:2000], "location": location, "language": language}
+        if include_domains:
+            params["include_domains"] = ",".join(sorted(set(include_domains)))
+        async with httpx.AsyncClient(timeout=25) as client:
+            response = await client.get(self.SEARCH_URL, params=params, headers=self._headers())
+            response.raise_for_status()
+            return response.json()
+
+    async def fetch(self, urls: list[str], *, live: bool = True) -> dict:
+        if not 1 <= len(urls) <= 10:
+            raise ValueError("TinyFetch accepts 1–10 URLs per request")
+        if settings.live_validation_mode:
+            consume("tinyfetch_urls", len(urls))
+        body = {"urls": urls, "format": "markdown", "links": True, "include_etag_and_last_modified": True}
+        if live:
+            body["ttl"] = 0
+        async with httpx.AsyncClient(timeout=150) as client:
+            response = await client.post(self.FETCH_URL, json=body, headers={**self._headers(), "Content-Type": "application/json"})
+            response.raise_for_status()
+            return response.json()
+
+    @staticmethod
+    def domain_for(url: str) -> str:
+        return (urlsplit(url).hostname or "").removeprefix("www.")

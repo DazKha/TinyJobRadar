@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field, HttpUrl, field_validator
+
+
+SourceType = Literal["company", "job_board"]
+Decision = Literal["strong", "possible", "not_relevant", "insufficient_evidence", "needs_review"]
+
+
+class SourceInput(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    url: str = Field(min_length=8, max_length=2048)
+    source_type: SourceType
+    enabled: bool = True
+
+
+class SourceUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    url: str | None = Field(default=None, min_length=8, max_length=2048)
+    source_type: SourceType | None = None
+    enabled: bool | None = None
+
+
+class Preferences(BaseModel):
+    roles: list[str] = Field(default_factory=list, max_length=20)
+    desired_work: str = Field(default="", max_length=5000)
+    location: list[str] = Field(default_factory=list, max_length=20)
+    seniority: list[str] = Field(default_factory=list, max_length=12)
+    employment_type: list[str] = Field(default_factory=list, max_length=12)
+    daily_refresh_enabled: bool = False
+    daily_refresh_time: str = "08:00"
+    timezone: str = "Asia/Ho_Chi_Minh"
+
+    @field_validator("daily_refresh_time")
+    @classmethod
+    def valid_time(cls, value: str) -> str:
+        datetime.strptime(value, "%H:%M")
+        return value
+
+
+class JobStatusUpdate(BaseModel):
+    saved: bool | None = None
+    applied: bool | None = None
+
+
+class CVTextUpdate(BaseModel):
+    text: str = Field(max_length=30000)
+    consented: bool = False
+
+
+class PlanGroup(BaseModel):
+    name: str
+    keywords: list[str] = Field(max_length=12)
+
+
+class SearchPlan(BaseModel):
+    role_groups: list[PlanGroup] = Field(max_length=4)
+    location_aliases: list[str] = Field(default_factory=list, max_length=12)
+    seniority_aliases: list[str] = Field(default_factory=list, max_length=12)
+
+
+class JobExplanation(BaseModel):
+    summary: str = Field(max_length=260)
+    strengths: list[str] = Field(max_length=4)
+    gaps: list[str] = Field(max_length=4)
+    recommendation: str = Field(max_length=180)
+    evidence: list[dict[str, str]] = Field(max_length=6)
+
+
+class VerifiedJob(BaseModel):
+    id: str
+    title: str
+    company: str
+    location: str | None = None
+    employment_type: str | None = None
+    description: str
+    posted_at: date | None = None
+    posted_at_raw: str | None = None
+    posted_at_source: str | None = None
+    posted_at_confidence: Literal["high", "medium", "low"] | None = None
+    job_url: str
+    apply_url: str | None = None
+    external_namespace: str | None = None
+    external_id: str | None = None
+    first_seen_at: datetime
+    last_seen_at: datetime
+    last_verified_at: datetime

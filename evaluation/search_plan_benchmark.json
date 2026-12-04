@@ -1,0 +1,144 @@
+{
+  "checked_at": "2026-12-04T09:38:44.935987+00:00",
+  "source": {
+    "name": "Bosch careers",
+    "url": "https://jobs.smartrecruiters.com/BoschGroup"
+  },
+  "plans": {
+    "deepseek_cached": {
+      "query_count": 2,
+      "search_result_counts": [
+        1,
+        10
+      ],
+      "valid_individual_posting_urls": 11,
+      "leads": [
+        {
+          "title": "Bosch Group AI Engineer Intern",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164986785-ai-engineer-intern"
+        },
+        {
+          "title": "[Internship Program Q4] AI Engineer Intern",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000141874159--internship-program-q4-ai-engineer-intern"
+        },
+        {
+          "title": "[Internship Program Q1 2027] AI Engineer Intern",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000159329040--internship-program-q1-2027-ai-engineer-intern"
+        },
+        {
+          "title": "[SO] Intern Software Engineer",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000129654279"
+        },
+        {
+          "title": "Bosch Group [SO] Intern Software Engineer",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000129654279--so-intern-software-engineer"
+        },
+        {
+          "title": "[Internship Program Q1 2027] Embedded Software ...",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164490295--internship-program-q1-2027-embedded-software-engineer-intern-c-c-linux-"
+        },
+        {
+          "title": "[ETA] AI Engineer Intern (6-month fulltime Internship)",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000145938529"
+        },
+        {
+          "title": "[Bosch HcP - Internship] Industrial AI Engineer Intern",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000147750000--bosch-hcp-internship-industrial-ai-engineer-intern"
+        },
+        {
+          "title": "[BD] AI Engineer Intern (AI-Native Global Product | Agentic AI | Real-World Enterprise Systems) - 6-month Internship",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000128918241--bd-ai-engineer-intern-ai-native-global-product-agentic-ai-real-world-enterprise-systems-6-month-internship"
+        },
+        {
+          "title": "[BD] AI Engineer Intern (6-month fulltime Internship)",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000140394944--bd-ai-engineer-intern-6-month-fulltime-internship-"
+        },
+        {
+          "title": "[EMC] Intern for Embedded Software (C++/Java/Python) (Pref. JP speaking)",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000129879190"
+        }
+      ]
+    },
+    "deterministic": {
+      "query_count": 2,
+      "search_result_counts": [
+        10,
+        10
+      ],
+      "valid_individual_posting_urls": 14,
+      "leads": [
+        {
+          "title": "[Internship Program Q4] AI Engineer Intern",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000141874159--internship-program-q4-ai-engineer-intern"
+        },
+        {
+          "title": "[Internship Program Q1 2027] AI Engineer Intern",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000159329040--internship-program-q1-2027-ai-engineer-intern"
+        },
+        {
+          "title": "[SO] Intern Software Engineer",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000129654279--so-intern-software-engineer"
+        },
+        {
+          "title": "[ETA] AI Engineer Intern (6-month fulltime Internship)",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000145938529"
+        },
+        {
+          "title": "[BD] AI Engineer Intern (AI-Native Global Product | Agentic AI | Real-World Enterprise Systems) - 6-month Internship",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000116095988--bd-ai-engineer-intern"
+        },
+        {
+          "title": "[Bosch HcP - Internship] Industrial AI Engineer Intern",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000147750000--bosch-hcp-internship-industrial-ai-engineer-intern"
+        },
+        {
+          "title": "[BD] AI Engineer Intern (6-month fulltime Internship)",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000140394944--bd-ai-engineer-intern-6-month-fulltime-internship-"
+        },
+        {
+          "title": "[EPM] AI Engineer (1 year Contractor)",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000151590529"
+        },
+        {
+          "title": "[EPC3] 2 Fresher Embedded Software Engineers",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000160163259--epc3-2-fresher-embedded-software-engineers"
+        },
+        {
+          "title": "[BGSV/PJ-NE] Software Engineer Intern (Python, JavaScript/TypeScript, Java)",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000140405355--bgsv-pj-ne-software-engineer-intern-python-javascript-typescript-java-"
+        },
+        {
+          "title": "[SO] Intern Software Engineer",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000129654279"
+        },
+        {
+          "title": "Bosch Group AI Engineer Intern",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164986785-ai-engineer-intern"
+        },
+        {
+          "title": "[R&D] AI Engineer (focus AI Agent)",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000116325994--r-d-ai-engineer"
+        },
+        {
+          "title": "[Internship Program Q1 2027] Embedded Software ...",
+          "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164490295--internship-program-q1-2027-embedded-software-engineer-intern-c-c-linux-"
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "overlap": 9,
+    "deepseek_only": 2,
+    "deterministic_only": 5,
+    "deepseek_unique_urls": 11,
+    "deterministic_unique_urls": 14
+  },
+  "provider_usage": {
+    "tinysearch": 22,
+    "tinyfetch_urls": 46,
+    "jev_evaluations": 12,
+    "deepseek_planning": 5,
+    "deepseek_explanations": 11,
+    "tinyagent_runs": 0
+  }
+}

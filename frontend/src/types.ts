@@ -1,0 +1,79 @@
+export type Source = {
+  id: string
+  name: string
+  url: string
+  source_type: 'company' | 'job_board'
+  enabled: boolean
+  health: 'unchecked' | 'success' | 'partial' | 'blocked' | 'failed'
+  last_check?: string | null
+  last_successful_check?: string | null
+  last_error?: string | null
+}
+
+export type Evaluation = {
+  decision: 'strong' | 'possible' | 'not_relevant' | 'insufficient_evidence' | 'needs_review'
+  overall_fit: number
+  career_alignment: number
+  qualification_alignment: number
+  confidence?: number | null
+}
+
+export type Explanation = {
+  summary: string
+  strengths: string[]
+  gaps: string[]
+  recommendation: string
+  evidence: { source: 'jd' | 'cv'; quote: string }[]
+}
+
+export type Job = {
+  id: string
+  title: string
+  company: string
+  location?: string | null
+  employment_type?: string | null
+  description?: string
+  posted_at?: string | null
+  posted_at_raw?: string | null
+  posted_at_source?: string | null
+  posted_at_confidence?: string | null
+  job_url: string
+  apply_url?: string | null
+  first_seen_at: string
+  last_seen_at: string
+  saved: boolean
+  applied: boolean
+  discovery_state: string
+  freshness: string
+  evaluation?: Evaluation | null
+  explanation?: Explanation | null
+  publication_history?: { posted_at?: string | null; posted_at_raw?: string | null; evidence_source?: string | null; confidence: string; observed_at: string; event_type: string }[]
+}
+
+export type Preferences = {
+  roles: string[]
+  desired_work: string
+  location: string[]
+  seniority: string[]
+  employment_type: string[]
+  daily_refresh_enabled: boolean
+  daily_refresh_time: string
+  timezone: string
+}
+
+export type SyncSummary = {
+  status: string
+  message?: string
+  sources_checked?: number
+  sources_incomplete?: number
+  new_discoveries?: number
+  recently_posted?: number
+  new_recommendations?: number
+  already_known_jobs?: number
+  updated_jobs?: number
+  reposted_jobs?: number
+  detail_fetches_avoided?: number
+  jev_cache_hits?: number
+  deepseek_cache_hits?: number
+  source_results?: { id: string; name: string; status: string; error?: string | null }[]
+}

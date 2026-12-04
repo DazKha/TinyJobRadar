@@ -1,0 +1,129 @@
+{
+  "validated_at": "2026-12-04",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "source": {
+    "name": "Bosch careers",
+    "url": "https://jobs.smartrecruiters.com/BoschGroup"
+  },
+  "isolated_database": "runtime/live_validation_product.sqlite3",
+  "authorization_caps": {
+    "tinysearch_requests": 30,
+    "tinyfetch_url_fetches": 80,
+    "jev_candidate_evaluations": 30,
+    "deepseek_planning_and_refinement_requests": 5,
+    "deepseek_explanations": 15,
+    "tinyagent_runs": 0
+  },
+  "recorded_cumulative_attempts": {
+    "tinysearch_requests": 26,
+    "tinyfetch_url_fetches": 56,
+    "jev_candidate_evaluations": 15,
+    "deepseek_planning_and_refinement_requests": 5,
+    "deepseek_explanations": 14,
+    "tinyagent_runs": 0
+  },
+  "product_syncs": [
+    {
+      "started_at": "2026-12-04T09:34:23.983591+00:00",
+      "elapsed_seconds": 6.53,
+      "source_status": "partial",
+      "candidates": 4,
+      "detail_urls_attempted": 4,
+      "verified_jobs": 4,
+      "new_discoveries": 4,
+      "jev_calls": 4,
+      "jev_cache_hits": 0,
+      "deepseek_explanations": 2,
+      "deepseek_cache_hits": 0,
+      "publication_dates_available": 0
+    },
+    {
+      "started_at": "2026-12-04T09:42:19.603151+00:00",
+      "elapsed_seconds": 6.98,
+      "source_status": "partial",
+      "search_candidates": 11,
+      "detail_urls_attempted": 10,
+      "verified_jobs": 4,
+      "unverified_detail_pages": 6,
+      "new_discoveries": 3,
+      "duplicate_reconciliations": 1,
+      "jev_calls": 3,
+      "jev_cache_hits": 4,
+      "deepseek_explanations": 3,
+      "deepseek_cache_hits": 2,
+      "publication_dates_available": 0
+    },
+    {
+      "started_at": "2026-12-04T09:42:42.740525+00:00",
+      "elapsed_seconds": 2.15,
+      "source_status": "partial",
+      "search_candidates": 11,
+      "new_discoveries": 0,
+      "already_known_jobs": 5,
+      "detail_urls_fetched": 0,
+      "detail_fetches_avoided": 5,
+      "jev_calls": 0,
+      "jev_cache_hits": 7,
+      "deepseek_explanations": 0,
+      "deepseek_cache_hits": 5,
+      "search_plan_cache_hit": true
+    }
+  ],
+  "verified_posting_examples": [
+    {
+      "title": "AI Engineer Intern",
+      "company": "Bosch Global Software Technologies Company Limited",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000164986785-ai-engineer-intern",
+      "posted_at": null,
+      "decision": "strong",
+      "overall_fit": 77
+    },
+    {
+      "title": "[Internship Program Q1 2027] AI Engineer Intern",
+      "company": "Bosch Global Software Technologies Company Limited",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000159329040--internship-program-q1-2027-ai-engineer-intern",
+      "posted_at": null,
+      "decision": "strong",
+      "overall_fit": 75
+    },
+    {
+      "title": "[BD] Software Developer Intern (Backend/ JavaScript / APIs / CI/CD )",
+      "company": "Bosch Global Software Technologies Company Limited",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000158706539--bd-software-developer-intern-backend-javascript-apis-ci-cd-",
+      "posted_at": null,
+      "decision": "possible",
+      "overall_fit": 58
+    }
+  ],
+  "posting_date_quality": {
+    "verified_jobs_in_product_database": 7,
+    "jobs_with_reliable_publication_date": 0,
+    "search_index_timestamps_used": false,
+    "recently_posted_classifications": 0
+  },
+  "search_plan_comparison": {
+    "checked_at": "2026-12-04T09:38:44.935987+00:00",
+    "tinysearch_requests": 4,
+    "cached_deepseek_plan_valid_posting_urls": 11,
+    "deterministic_plan_valid_posting_urls": 14,
+    "overlap": 9,
+    "deepseek_only": 2,
+    "deterministic_only": 5,
+    "interpretation": "Mixed coverage in a small single-source sample; no recall improvement claim."
+  },
+  "product_sync_token_totals": {
+    "jev_input_tokens": 13039,
+    "jev_output_tokens": 741,
+    "deepseek_prompt_tokens": 6738,
+    "deepseek_completion_tokens": 854,
+    "planner_tokens": null,
+    "unrecorded_failed_or_standalone_calls": true
+  },
+  "coverage_notes": [
+    "The watched SmartRecruiters listing redirected to a general Bosch careers page without individual posting links.",
+    "Six detail pages from the incremental search were not substantive enough to verify.",
+    "Some separate provider-probe URLs were blocked or returned errors; access restrictions were not bypassed.",
+    "TinyAgent was not used because it requires separate approval.",
+    "Conditional search refinement is implemented but was not live-triggered within the capped validation run."
+  ]
+}
