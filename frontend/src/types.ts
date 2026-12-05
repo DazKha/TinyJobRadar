@@ -18,12 +18,15 @@ export type Evaluation = {
   confidence?: number | null
 }
 
+export type ExplanationEvidence = { id: string; source: 'jd' | 'cv' | 'profile' | 'jev' | 'preferences' | 'job'; quote: string }
+export type GroundedClaim = { text: string; evidence: ExplanationEvidence[] }
 export type Explanation = {
-  summary: string
-  strengths: string[]
-  gaps: string[]
-  recommendation: string
-  evidence: { source: 'jd' | 'cv'; quote: string }[]
+  summary: GroundedClaim
+  strengths: GroundedClaim[]
+  gaps: GroundedClaim[]
+  recommendation: GroundedClaim
+  fallback: boolean
+  provider: 'deepseek' | 'deterministic_fallback'
 }
 
 export type Job = {

@@ -14,7 +14,8 @@ CAPS = {
     "tinyfetch_urls": 306,
     "jev_evaluations": 115,
     "deepseek_planning": 20,
-    "deepseek_explanations": 65,
+    # Cumulative ledger was 37 at this sprint's start; the user approved 50 more.
+    "deepseek_explanations": 87,
     "tinyagent_runs": 0,
 }
 BASELINE_USAGE = {

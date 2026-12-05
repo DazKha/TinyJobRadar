@@ -10,11 +10,12 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import FastAPI, File, HTTPException, UploadFile, Response
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import ValidationError
 from pypdf import PdfReader
 
 from config import ROOT, settings
 from db import connect, init_db, json_load
-from models import CVTextUpdate, JobStatusUpdate, Preferences, SourceInput, SourceUpdate
+from models import CVTextUpdate, JobExplanation, JobStatusUpdate, Preferences, SourceInput, SourceUpdate
 from scheduler import daily_scheduler_loop
 from services.identity import relative_freshness, validate_public_url
 from services.matching import invalidate_cv_cache, sanitize_cv
@@ -187,7 +188,14 @@ def _job_payload(row, latest_start: str | None, include_description: bool = Fals
     job["saved"] = bool(job["saved"])
     job["applied"] = bool(job["applied"])
     job["evaluation"] = json_load(evaluation["result_json"], None) if evaluation else None
-    job["explanation"] = json_load(explanation["result_json"], None) if explanation else None
+    explanation_value = json_load(explanation["result_json"], None) if explanation else None
+    # Only return the current per-claim source-grounded schema to the UI.
+    if explanation_value:
+        try:
+            explanation_value = JobExplanation.model_validate(explanation_value).model_dump()
+        except (ValidationError, TypeError):
+            explanation_value = None
+    job["explanation"] = explanation_value
     job["sources"] = [dict(source) for source in source_rows]
     job["discovery_state"] = "new_since_last_refresh" if latest_start and job["first_seen_at"] >= latest_start else "existing"
     job["freshness"] = relative_freshness(job.get("posted_at"), now_utc(), settings.max_posting_age_days)

@@ -142,6 +142,10 @@ a { color: inherit; }
 .score-grid div { padding: 9px 10px; border: 1px solid #edf0ee; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; }
 .score-grid span { color: #838d95; font-size: 9px; }.score-grid strong { font-size: 12px; color: #3f6f56; }
 .fit-summary { margin: 12px 0; color: #505a63; font-size: 11px; line-height: 1.6; }
+.fallback-label { display: block; margin: -5px 0 8px; color: #9a793f; font-size: 9px; }
+.claim-evidence { margin: 5px 0 8px; color: #8c959c; font-size: 9px; line-height: 1.5; }
+.claim-evidence summary { width: fit-content; cursor: pointer; color: #76847b; }
+.claim-evidence blockquote { margin: 5px 0 4px; padding: 5px 8px; border-left: 2px solid #dce8df; color: #737d84; background: #fafcfb; white-space: pre-wrap; }
 .drawer-section h4 { color: #59636d; font-size: 10px; margin: 13px 0 6px; }
 .evidence-list { color: #6d7780; font-size: 10px; line-height: 1.65; margin: 0; padding-left: 16px; }.gap-list li::marker { color: #b58a47; }
 .recommendation-line { display: flex; gap: 6px; color: #4f785f; font-size: 10px; line-height: 1.5; margin: 12px 0 0; }

@@ -1,0 +1,1516 @@
+{
+  "run_at": "2026-12-05T05:33:44.164030+00:00",
+  "isolated_database": "runtime/matching_evidence_sprint_20261205T053341Z_c39cba.sqlite3",
+  "source_database": "runtime/acquisition_smartrecruiters.sqlite3",
+  "model": "deepseek-flash",
+  "source_discovery_calls": 0,
+  "jev_calls": 0,
+  "sample_job_count": 4,
+  "first_pass": {
+    "jev_cache_hits": 4,
+    "deepseek_cache_hits": 0,
+    "deepseek_fallback_cache_hits": 0,
+    "evaluation_failures": 0,
+    "explanation_failures": 0,
+    "explanation_fallbacks": 0,
+    "explanation_deferred": 0,
+    "deepseek_explanations": 4,
+    "deepseek_input_tokens": 7238,
+    "deepseek_output_tokens": 1425,
+    "errors": [],
+    "unique_jev_inputs": 0,
+    "unique_explanation_inputs": 4
+  },
+  "repeat_pass": {
+    "jev_cache_hits": 4,
+    "deepseek_cache_hits": 4,
+    "deepseek_fallback_cache_hits": 0,
+    "evaluation_failures": 0,
+    "explanation_failures": 0,
+    "explanation_fallbacks": 0,
+    "explanation_deferred": 0,
+    "deepseek_explanations": 0,
+    "deepseek_input_tokens": 0,
+    "deepseek_output_tokens": 0,
+    "errors": [],
+    "unique_jev_inputs": 0,
+    "unique_explanation_inputs": 0
+  },
+  "first_pass_latency_ms": 2314.56,
+  "repeat_pass_latency_ms": 12.42,
+  "first_pass_results": [
+    {
+      "id": "51235364-8a02-4995-8c0d-489813bb54a9",
+      "title": "DevOps Engineer Intern",
+      "company": "Bosch Group",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000164987409-devops-engineer-intern",
+      "posted_at": "2026-12-03",
+      "decision": "possible",
+      "overall_fit": 38,
+      "provider": "deepseek",
+      "fallback": false,
+      "schema_version": "deepseek-explanation-evidence-id-v1",
+      "explanation_fingerprint": null,
+      "summary": "Jev rated this DevOps Engineer Intern role at Bosch Group in Ho Chi Minh as a possible fit overall, with modest career alignment and very low qualification alignment due to missing consented CV evidence.",
+      "strengths": [
+        "The role is an internship in Ho Chi Minh, matching the candidate's preferred location, seniority level, and employment type."
+      ],
+      "gaps": [
+        "No consented CV evidence was supplied, so the candidate's qualifications cannot be verified against the role's requirements.",
+        "The role centers on DevOps and CI/CD automation work rather than the candidate's stated interest in AI agents, LLM applications, and RAG systems.",
+        "A stamped official university recommendation letter is mandatory and graduates or applicants unable to provide it are not eligible."
+      ],
+      "recommendation": "Proceed only if the candidate can obtain the mandatory university recommendation letter and is comfortable with a DevOps-focused internship, and treat qualification alignment as…",
+      "evidence": [
+        {
+          "claim": "Jev rated this DevOps Engineer Intern role at Bosch Group in Ho Chi Minh as a possible fit overall, with modest career alignment and very low qualification alignment due to missing consented CV evidence.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "job:title",
+              "source": "job",
+              "quote": "DevOps Engineer Intern"
+            },
+            {
+              "id": "jev:overall_fit",
+              "source": "jev",
+              "quote": "overall_fit: 38"
+            },
+            {
+              "id": "jev:career_alignment",
+              "source": "jev",
+              "quote": "career_alignment: 40"
+            },
+            {
+              "id": "jev:qualification_alignment",
+              "source": "jev",
+              "quote": "qualification_alignment: 2"
+            },
+            {
+              "id": "job:company",
+              "source": "job",
+              "quote": "Bosch Group"
+            }
+          ]
+        },
+        {
+          "claim": "The role is an internship in Ho Chi Minh, matching the candidate's preferred location, seniority level, and employment type.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "preferences:seniority",
+              "source": "preferences",
+              "quote": "Intern; Fresher; Junior"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            }
+          ]
+        },
+        {
+          "claim": "No consented CV evidence was supplied, so the candidate's qualifications cannot be verified against the role's requirements.",
+          "references": [
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            }
+          ]
+        },
+        {
+          "claim": "The role centers on DevOps and CI/CD automation work rather than the candidate's stated interest in AI agents, LLM applications, and RAG systems.",
+          "references": [
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "jd:31068570d452c9b7",
+              "source": "jd",
+              "quote": "Participate in design and develop CI/CD."
+            },
+            {
+              "id": "jd:dabde26526ef961b",
+              "source": "jd",
+              "quote": "Design python script, build, and maintain Jenkins."
+            }
+          ]
+        },
+        {
+          "claim": "A stamped official university recommendation letter is mandatory and graduates or applicants unable to provide it are not eligible.",
+          "references": [
+            {
+              "id": "jd:aaf2787da7ff56ee",
+              "source": "jd",
+              "quote": "Graduates or applicants who\ncannot\nsubmit a university recommendation letter (with official stamp from university) are\nnot eligible\nto apply."
+            },
+            {
+              "id": "jd:6e9ba94a5bf18ee9",
+              "source": "jd",
+              "quote": "Official university recommendation letter with the university stamp\n(mandatory)."
+            }
+          ]
+        },
+        {
+          "claim": "Proceed only if the candidate can obtain the mandatory university recommendation letter and is comfortable with a DevOps-focused internship, and treat qualification alignment as…",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "jd:6e9ba94a5bf18ee9",
+              "source": "jd",
+              "quote": "Official university recommendation letter with the university stamp\n(mandatory)."
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            }
+          ]
+        }
+      ],
+      "citation_refs": 25,
+      "invalid_refs": 0,
+      "unsupported_claims": 0,
+      "all_references_exact": true,
+      "all_claims_supported": true
+    },
+    {
+      "id": "5e71ad79-3e14-4bd8-9f9e-fa99f7e279e4",
+      "title": "[Internship Program Q1 2027] Embedded Software Engineer Intern (C/C++/Linux)",
+      "company": "Bosch Group",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000164490295--internship-program-q1-2027-embedded-software-engineer-intern-c-c-linux-",
+      "posted_at": "2026-12-01",
+      "decision": "possible",
+      "overall_fit": 34,
+      "provider": "deepseek",
+      "fallback": false,
+      "schema_version": "deepseek-explanation-evidence-id-v1",
+      "explanation_fingerprint": null,
+      "summary": "Jev rated this Bosch Group embedded software internship as 'possible' with modest overall fit, and no consented CV was supplied to verify qualifications.",
+      "strengths": [
+        "The internship's Ho Chi Minh location and internship employment type match the candidate's stated preferences.",
+        "The role is an internship aligned with the candidate's intern-level seniority preference."
+      ],
+      "gaps": [
+        "Qualification alignment cannot be confirmed because no consented CV evidence was available.",
+        "The candidate's preferred focus on AI agents, LLM applications, RAG systems, and backend APIs does not clearly match this embedded C/C++ role.",
+        "The role requires strong C/C++ and embedded knowledge that cannot be verified without CV evidence."
+      ],
+      "recommendation": "Proceed cautiously: this internship fits location, employment type, and seniority preferences, but candidate qualification evidence is unavailable and Jev confidence is low, so…",
+      "evidence": [
+        {
+          "claim": "Jev rated this Bosch Group embedded software internship as 'possible' with modest overall fit, and no consented CV was supplied to verify qualifications.",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:overall_fit",
+              "source": "jev",
+              "quote": "overall_fit: 34"
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            }
+          ]
+        },
+        {
+          "claim": "The internship's Ho Chi Minh location and internship employment type match the candidate's stated preferences.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            }
+          ]
+        },
+        {
+          "claim": "The role is an internship aligned with the candidate's intern-level seniority preference.",
+          "references": [
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:seniority",
+              "source": "preferences",
+              "quote": "Intern; Fresher; Junior"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            }
+          ]
+        },
+        {
+          "claim": "Qualification alignment cannot be confirmed because no consented CV evidence was available.",
+          "references": [
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:qualification_alignment",
+              "source": "jev",
+              "quote": "qualification_alignment: 2"
+            }
+          ]
+        },
+        {
+          "claim": "The candidate's preferred focus on AI agents, LLM applications, RAG systems, and backend APIs does not clearly match this embedded C/C++ role.",
+          "references": [
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "jd:cc83eadbb7534813",
+              "source": "jd",
+              "quote": "Strong in C/C++ programming language\nEmbedded knowledge is a must\nExposure to Micro-controllers or Microprocessors\nNice to have: scripting language (Python, Perl);"
+            },
+            {
+              "id": "jev:career_alignment",
+              "source": "jev",
+              "quote": "career_alignment: 36"
+            }
+          ]
+        },
+        {
+          "claim": "The role requires strong C/C++ and embedded knowledge that cannot be verified without CV evidence.",
+          "references": [
+            {
+              "id": "jd:cc83eadbb7534813",
+              "source": "jd",
+              "quote": "Strong in C/C++ programming language\nEmbedded knowledge is a must\nExposure to Micro-controllers or Microprocessors\nNice to have: scripting language (Python, Perl);"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            }
+          ]
+        },
+        {
+          "claim": "Proceed cautiously: this internship fits location, employment type, and seniority preferences, but candidate qualification evidence is unavailable and Jev confidence is low, so…",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            },
+            {
+              "id": "preferences:seniority",
+              "source": "preferences",
+              "quote": "Intern; Fresher; Junior"
+            },
+            {
+              "id": "jev:confidence",
+              "source": "jev",
+              "quote": "confidence: 0.36"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            }
+          ]
+        }
+      ],
+      "citation_refs": 29,
+      "invalid_refs": 0,
+      "unsupported_claims": 0,
+      "all_references_exact": true,
+      "all_claims_supported": true
+    },
+    {
+      "id": "68bb184d-4c67-4fbe-96ab-f22d7f4d2c55",
+      "title": "[BD] JavaScript Developer Intern (6-month fulltime internship)",
+      "company": "Bosch Group",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000163835629--bd-javascript-developer-intern-6-month-fulltime-internship-",
+      "posted_at": "2026-11-26",
+      "decision": "possible",
+      "overall_fit": 47,
+      "provider": "deepseek",
+      "fallback": false,
+      "schema_version": "deepseek-explanation-evidence-id-v1",
+      "explanation_fingerprint": null,
+      "summary": "Bosch Group offers a six-month full-time JavaScript Developer Internship in Ho Chi Minh, Vietnam, focused on building business workflow applications and developing JavaScript logic within a global product team.",
+      "strengths": [
+        "The verified role is an internship at Ho Chi Minh, matching the candidate's stated internship preference and location preference."
+      ],
+      "gaps": [
+        "No consented CV evidence was supplied, so the candidate's qualifications cannot be assessed against the JavaScript and web development requirements."
+      ],
+      "recommendation": "Confirm the candidate's eligibility and technical fit before applying, as the overall fit is possible with low confidence and the role centers on JavaScript rather than the…",
+      "evidence": [
+        {
+          "claim": "Bosch Group offers a six-month full-time JavaScript Developer Internship in Ho Chi Minh, Vietnam, focused on building business workflow applications and developing JavaScript logic within a global product team.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "jd:d24a7e17c17da210",
+              "source": "jd",
+              "quote": "We are seeking passionate and high potential talents for our\nJavaScript Developer Internship Program\n, where you will gain real-world experience shaping software that serves haft million users across the globe."
+            },
+            {
+              "id": "jd:a1d1fe8433ba5160",
+              "source": "jd",
+              "quote": "Implement custom actions and logic using\nJavaScript\nwhere advance feature / logic / validation required."
+            },
+            {
+              "id": "jd:edcdfb1504c335bb",
+              "source": "jd",
+              "quote": "Analyze, design, and develop business workflows application."
+            }
+          ]
+        },
+        {
+          "claim": "The verified role is an internship at Ho Chi Minh, matching the candidate's stated internship preference and location preference.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            }
+          ]
+        },
+        {
+          "claim": "No consented CV evidence was supplied, so the candidate's qualifications cannot be assessed against the JavaScript and web development requirements.",
+          "references": [
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jd:1e254352f146f358",
+              "source": "jd",
+              "quote": "Previous experience in web development through coursework, personal projects, or prior internships is an advantage."
+            },
+            {
+              "id": "jd:b2bfe4666a6e8bad",
+              "source": "jd",
+              "quote": "Able to provide a university recommendation or introduction letter for the internship\nBasic understanding of\nJavaScript\nand\nHTML\n."
+            }
+          ]
+        },
+        {
+          "claim": "Confirm the candidate's eligibility and technical fit before applying, as the overall fit is possible with low confidence and the role centers on JavaScript rather than the…",
+          "references": [
+            {
+              "id": "jev:overall_fit",
+              "source": "jev",
+              "quote": "overall_fit: 47"
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            },
+            {
+              "id": "jev:confidence",
+              "source": "jev",
+              "quote": "confidence: 0.51"
+            },
+            {
+              "id": "jd:a1d1fe8433ba5160",
+              "source": "jd",
+              "quote": "Implement custom actions and logic using\nJavaScript\nwhere advance feature / logic / validation required."
+            },
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            }
+          ]
+        }
+      ],
+      "citation_refs": 18,
+      "invalid_refs": 0,
+      "unsupported_claims": 0,
+      "all_references_exact": true,
+      "all_claims_supported": true
+    },
+    {
+      "id": "f2610731-f80b-4460-ba56-7289714c7a9f",
+      "title": "Embedded Software Engineer Intern",
+      "company": "Bosch Group",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000164987199-embedded-software-engineer-intern",
+      "posted_at": "2026-12-03",
+      "decision": "possible",
+      "overall_fit": 36,
+      "provider": "deepseek",
+      "fallback": false,
+      "schema_version": "deepseek-explanation-evidence-id-v1",
+      "explanation_fingerprint": null,
+      "summary": "Jev rated overall fit at 36 with low qualification alignment, reflecting that no consented CV evidence was available to verify the candidate's qualifications for this internship.",
+      "strengths": [
+        "The role matches the candidate's stated interest in software engineering roles.",
+        "The internship seniority and internship employment type align with the candidate's stated preferences.",
+        "The position is located in Ho Chi Minh, Vietnam, matching the candidate's preferred location."
+      ],
+      "gaps": [
+        "No consented CV evidence was supplied, so the candidate's qualifications cannot be verified against the role.",
+        "Qualification alignment is low, so the fit to the role's technical requirements is uncertain.",
+        "The candidate's stated goal of building AI agents, LLM applications, RAG systems and backend APIs is not reflected in this embedded software role's scope."
+      ],
+      "recommendation": "Proceed cautiously: Jev assessed this as a possible fit, but without a consented CV the candidate should supply qualification evidence before prioritizing this internship…",
+      "evidence": [
+        {
+          "claim": "Jev rated overall fit at 36 with low qualification alignment, reflecting that no consented CV evidence was available to verify the candidate's qualifications for this internship.",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:overall_fit",
+              "source": "jev",
+              "quote": "overall_fit: 36"
+            },
+            {
+              "id": "jev:qualification_alignment",
+              "source": "jev",
+              "quote": "qualification_alignment: 2"
+            }
+          ]
+        },
+        {
+          "claim": "The role matches the candidate's stated interest in software engineering roles.",
+          "references": [
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "job:title",
+              "source": "job",
+              "quote": "Embedded Software Engineer Intern"
+            },
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            }
+          ]
+        },
+        {
+          "claim": "The internship seniority and internship employment type align with the candidate's stated preferences.",
+          "references": [
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:seniority",
+              "source": "preferences",
+              "quote": "Intern; Fresher; Junior"
+            }
+          ]
+        },
+        {
+          "claim": "The position is located in Ho Chi Minh, Vietnam, matching the candidate's preferred location.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            }
+          ]
+        },
+        {
+          "claim": "No consented CV evidence was supplied, so the candidate's qualifications cannot be verified against the role.",
+          "references": [
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            }
+          ]
+        },
+        {
+          "claim": "Qualification alignment is low, so the fit to the role's technical requirements is uncertain.",
+          "references": [
+            {
+              "id": "jev:qualification_alignment",
+              "source": "jev",
+              "quote": "qualification_alignment: 2"
+            }
+          ]
+        },
+        {
+          "claim": "The candidate's stated goal of building AI agents, LLM applications, RAG systems and backend APIs is not reflected in this embedded software role's scope.",
+          "references": [
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "jd:c59308c66431238e",
+              "source": "jd",
+              "quote": "Clarify and Analyze software requirement\nBe responsible for software development, integration and test execution based on requirements\nSupport in low and high level design for software modules\nDocument results, report problems and debug if required"
+            }
+          ]
+        },
+        {
+          "claim": "Proceed cautiously: Jev assessed this as a possible fit, but without a consented CV the candidate should supply qualification evidence before prioritizing this internship…",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            }
+          ]
+        }
+      ],
+      "citation_refs": 20,
+      "invalid_refs": 0,
+      "unsupported_claims": 0,
+      "all_references_exact": true,
+      "all_claims_supported": true
+    }
+  ],
+  "provider_response_diagnostics": [],
+  "results_after_repeat": [
+    {
+      "id": "51235364-8a02-4995-8c0d-489813bb54a9",
+      "title": "DevOps Engineer Intern",
+      "company": "Bosch Group",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000164987409-devops-engineer-intern",
+      "posted_at": "2026-12-03",
+      "decision": "possible",
+      "overall_fit": 38,
+      "provider": "deepseek",
+      "fallback": false,
+      "schema_version": "deepseek-explanation-evidence-id-v1",
+      "explanation_fingerprint": null,
+      "summary": "Jev rated this DevOps Engineer Intern role at Bosch Group in Ho Chi Minh as a possible fit overall, with modest career alignment and very low qualification alignment due to missing consented CV evidence.",
+      "strengths": [
+        "The role is an internship in Ho Chi Minh, matching the candidate's preferred location, seniority level, and employment type."
+      ],
+      "gaps": [
+        "No consented CV evidence was supplied, so the candidate's qualifications cannot be verified against the role's requirements.",
+        "The role centers on DevOps and CI/CD automation work rather than the candidate's stated interest in AI agents, LLM applications, and RAG systems.",
+        "A stamped official university recommendation letter is mandatory and graduates or applicants unable to provide it are not eligible."
+      ],
+      "recommendation": "Proceed only if the candidate can obtain the mandatory university recommendation letter and is comfortable with a DevOps-focused internship, and treat qualification alignment as…",
+      "evidence": [
+        {
+          "claim": "Jev rated this DevOps Engineer Intern role at Bosch Group in Ho Chi Minh as a possible fit overall, with modest career alignment and very low qualification alignment due to missing consented CV evidence.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "job:title",
+              "source": "job",
+              "quote": "DevOps Engineer Intern"
+            },
+            {
+              "id": "jev:overall_fit",
+              "source": "jev",
+              "quote": "overall_fit: 38"
+            },
+            {
+              "id": "jev:career_alignment",
+              "source": "jev",
+              "quote": "career_alignment: 40"
+            },
+            {
+              "id": "jev:qualification_alignment",
+              "source": "jev",
+              "quote": "qualification_alignment: 2"
+            },
+            {
+              "id": "job:company",
+              "source": "job",
+              "quote": "Bosch Group"
+            }
+          ]
+        },
+        {
+          "claim": "The role is an internship in Ho Chi Minh, matching the candidate's preferred location, seniority level, and employment type.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "preferences:seniority",
+              "source": "preferences",
+              "quote": "Intern; Fresher; Junior"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            }
+          ]
+        },
+        {
+          "claim": "No consented CV evidence was supplied, so the candidate's qualifications cannot be verified against the role's requirements.",
+          "references": [
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            }
+          ]
+        },
+        {
+          "claim": "The role centers on DevOps and CI/CD automation work rather than the candidate's stated interest in AI agents, LLM applications, and RAG systems.",
+          "references": [
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "jd:31068570d452c9b7",
+              "source": "jd",
+              "quote": "Participate in design and develop CI/CD."
+            },
+            {
+              "id": "jd:dabde26526ef961b",
+              "source": "jd",
+              "quote": "Design python script, build, and maintain Jenkins."
+            }
+          ]
+        },
+        {
+          "claim": "A stamped official university recommendation letter is mandatory and graduates or applicants unable to provide it are not eligible.",
+          "references": [
+            {
+              "id": "jd:aaf2787da7ff56ee",
+              "source": "jd",
+              "quote": "Graduates or applicants who\ncannot\nsubmit a university recommendation letter (with official stamp from university) are\nnot eligible\nto apply."
+            },
+            {
+              "id": "jd:6e9ba94a5bf18ee9",
+              "source": "jd",
+              "quote": "Official university recommendation letter with the university stamp\n(mandatory)."
+            }
+          ]
+        },
+        {
+          "claim": "Proceed only if the candidate can obtain the mandatory university recommendation letter and is comfortable with a DevOps-focused internship, and treat qualification alignment as…",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "jd:6e9ba94a5bf18ee9",
+              "source": "jd",
+              "quote": "Official university recommendation letter with the university stamp\n(mandatory)."
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            }
+          ]
+        }
+      ],
+      "citation_refs": 25,
+      "invalid_refs": 0,
+      "unsupported_claims": 0,
+      "all_references_exact": true,
+      "all_claims_supported": true
+    },
+    {
+      "id": "5e71ad79-3e14-4bd8-9f9e-fa99f7e279e4",
+      "title": "[Internship Program Q1 2027] Embedded Software Engineer Intern (C/C++/Linux)",
+      "company": "Bosch Group",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000164490295--internship-program-q1-2027-embedded-software-engineer-intern-c-c-linux-",
+      "posted_at": "2026-12-01",
+      "decision": "possible",
+      "overall_fit": 34,
+      "provider": "deepseek",
+      "fallback": false,
+      "schema_version": "deepseek-explanation-evidence-id-v1",
+      "explanation_fingerprint": null,
+      "summary": "Jev rated this Bosch Group embedded software internship as 'possible' with modest overall fit, and no consented CV was supplied to verify qualifications.",
+      "strengths": [
+        "The internship's Ho Chi Minh location and internship employment type match the candidate's stated preferences.",
+        "The role is an internship aligned with the candidate's intern-level seniority preference."
+      ],
+      "gaps": [
+        "Qualification alignment cannot be confirmed because no consented CV evidence was available.",
+        "The candidate's preferred focus on AI agents, LLM applications, RAG systems, and backend APIs does not clearly match this embedded C/C++ role.",
+        "The role requires strong C/C++ and embedded knowledge that cannot be verified without CV evidence."
+      ],
+      "recommendation": "Proceed cautiously: this internship fits location, employment type, and seniority preferences, but candidate qualification evidence is unavailable and Jev confidence is low, so…",
+      "evidence": [
+        {
+          "claim": "Jev rated this Bosch Group embedded software internship as 'possible' with modest overall fit, and no consented CV was supplied to verify qualifications.",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:overall_fit",
+              "source": "jev",
+              "quote": "overall_fit: 34"
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            }
+          ]
+        },
+        {
+          "claim": "The internship's Ho Chi Minh location and internship employment type match the candidate's stated preferences.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            }
+          ]
+        },
+        {
+          "claim": "The role is an internship aligned with the candidate's intern-level seniority preference.",
+          "references": [
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:seniority",
+              "source": "preferences",
+              "quote": "Intern; Fresher; Junior"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            }
+          ]
+        },
+        {
+          "claim": "Qualification alignment cannot be confirmed because no consented CV evidence was available.",
+          "references": [
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:qualification_alignment",
+              "source": "jev",
+              "quote": "qualification_alignment: 2"
+            }
+          ]
+        },
+        {
+          "claim": "The candidate's preferred focus on AI agents, LLM applications, RAG systems, and backend APIs does not clearly match this embedded C/C++ role.",
+          "references": [
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "jd:cc83eadbb7534813",
+              "source": "jd",
+              "quote": "Strong in C/C++ programming language\nEmbedded knowledge is a must\nExposure to Micro-controllers or Microprocessors\nNice to have: scripting language (Python, Perl);"
+            },
+            {
+              "id": "jev:career_alignment",
+              "source": "jev",
+              "quote": "career_alignment: 36"
+            }
+          ]
+        },
+        {
+          "claim": "The role requires strong C/C++ and embedded knowledge that cannot be verified without CV evidence.",
+          "references": [
+            {
+              "id": "jd:cc83eadbb7534813",
+              "source": "jd",
+              "quote": "Strong in C/C++ programming language\nEmbedded knowledge is a must\nExposure to Micro-controllers or Microprocessors\nNice to have: scripting language (Python, Perl);"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            }
+          ]
+        },
+        {
+          "claim": "Proceed cautiously: this internship fits location, employment type, and seniority preferences, but candidate qualification evidence is unavailable and Jev confidence is low, so…",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            },
+            {
+              "id": "preferences:seniority",
+              "source": "preferences",
+              "quote": "Intern; Fresher; Junior"
+            },
+            {
+              "id": "jev:confidence",
+              "source": "jev",
+              "quote": "confidence: 0.36"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            }
+          ]
+        }
+      ],
+      "citation_refs": 29,
+      "invalid_refs": 0,
+      "unsupported_claims": 0,
+      "all_references_exact": true,
+      "all_claims_supported": true
+    },
+    {
+      "id": "68bb184d-4c67-4fbe-96ab-f22d7f4d2c55",
+      "title": "[BD] JavaScript Developer Intern (6-month fulltime internship)",
+      "company": "Bosch Group",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000163835629--bd-javascript-developer-intern-6-month-fulltime-internship-",
+      "posted_at": "2026-11-26",
+      "decision": "possible",
+      "overall_fit": 47,
+      "provider": "deepseek",
+      "fallback": false,
+      "schema_version": "deepseek-explanation-evidence-id-v1",
+      "explanation_fingerprint": null,
+      "summary": "Bosch Group offers a six-month full-time JavaScript Developer Internship in Ho Chi Minh, Vietnam, focused on building business workflow applications and developing JavaScript logic within a global product team.",
+      "strengths": [
+        "The verified role is an internship at Ho Chi Minh, matching the candidate's stated internship preference and location preference."
+      ],
+      "gaps": [
+        "No consented CV evidence was supplied, so the candidate's qualifications cannot be assessed against the JavaScript and web development requirements."
+      ],
+      "recommendation": "Confirm the candidate's eligibility and technical fit before applying, as the overall fit is possible with low confidence and the role centers on JavaScript rather than the…",
+      "evidence": [
+        {
+          "claim": "Bosch Group offers a six-month full-time JavaScript Developer Internship in Ho Chi Minh, Vietnam, focused on building business workflow applications and developing JavaScript logic within a global product team.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "jd:d24a7e17c17da210",
+              "source": "jd",
+              "quote": "We are seeking passionate and high potential talents for our\nJavaScript Developer Internship Program\n, where you will gain real-world experience shaping software that serves haft million users across the globe."
+            },
+            {
+              "id": "jd:a1d1fe8433ba5160",
+              "source": "jd",
+              "quote": "Implement custom actions and logic using\nJavaScript\nwhere advance feature / logic / validation required."
+            },
+            {
+              "id": "jd:edcdfb1504c335bb",
+              "source": "jd",
+              "quote": "Analyze, design, and develop business workflows application."
+            }
+          ]
+        },
+        {
+          "claim": "The verified role is an internship at Ho Chi Minh, matching the candidate's stated internship preference and location preference.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            }
+          ]
+        },
+        {
+          "claim": "No consented CV evidence was supplied, so the candidate's qualifications cannot be assessed against the JavaScript and web development requirements.",
+          "references": [
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jd:1e254352f146f358",
+              "source": "jd",
+              "quote": "Previous experience in web development through coursework, personal projects, or prior internships is an advantage."
+            },
+            {
+              "id": "jd:b2bfe4666a6e8bad",
+              "source": "jd",
+              "quote": "Able to provide a university recommendation or introduction letter for the internship\nBasic understanding of\nJavaScript\nand\nHTML\n."
+            }
+          ]
+        },
+        {
+          "claim": "Confirm the candidate's eligibility and technical fit before applying, as the overall fit is possible with low confidence and the role centers on JavaScript rather than the…",
+          "references": [
+            {
+              "id": "jev:overall_fit",
+              "source": "jev",
+              "quote": "overall_fit: 47"
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            },
+            {
+              "id": "jev:confidence",
+              "source": "jev",
+              "quote": "confidence: 0.51"
+            },
+            {
+              "id": "jd:a1d1fe8433ba5160",
+              "source": "jd",
+              "quote": "Implement custom actions and logic using\nJavaScript\nwhere advance feature / logic / validation required."
+            },
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            }
+          ]
+        }
+      ],
+      "citation_refs": 18,
+      "invalid_refs": 0,
+      "unsupported_claims": 0,
+      "all_references_exact": true,
+      "all_claims_supported": true
+    },
+    {
+      "id": "f2610731-f80b-4460-ba56-7289714c7a9f",
+      "title": "Embedded Software Engineer Intern",
+      "company": "Bosch Group",
+      "job_url": "https://jobs.smartrecruiters.com/BoschGroup/744000164987199-embedded-software-engineer-intern",
+      "posted_at": "2026-12-03",
+      "decision": "possible",
+      "overall_fit": 36,
+      "provider": "deepseek",
+      "fallback": false,
+      "schema_version": "deepseek-explanation-evidence-id-v1",
+      "explanation_fingerprint": null,
+      "summary": "Jev rated overall fit at 36 with low qualification alignment, reflecting that no consented CV evidence was available to verify the candidate's qualifications for this internship.",
+      "strengths": [
+        "The role matches the candidate's stated interest in software engineering roles.",
+        "The internship seniority and internship employment type align with the candidate's stated preferences.",
+        "The position is located in Ho Chi Minh, Vietnam, matching the candidate's preferred location."
+      ],
+      "gaps": [
+        "No consented CV evidence was supplied, so the candidate's qualifications cannot be verified against the role.",
+        "Qualification alignment is low, so the fit to the role's technical requirements is uncertain.",
+        "The candidate's stated goal of building AI agents, LLM applications, RAG systems and backend APIs is not reflected in this embedded software role's scope."
+      ],
+      "recommendation": "Proceed cautiously: Jev assessed this as a possible fit, but without a consented CV the candidate should supply qualification evidence before prioritizing this internship…",
+      "evidence": [
+        {
+          "claim": "Jev rated overall fit at 36 with low qualification alignment, reflecting that no consented CV evidence was available to verify the candidate's qualifications for this internship.",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:overall_fit",
+              "source": "jev",
+              "quote": "overall_fit: 36"
+            },
+            {
+              "id": "jev:qualification_alignment",
+              "source": "jev",
+              "quote": "qualification_alignment: 2"
+            }
+          ]
+        },
+        {
+          "claim": "The role matches the candidate's stated interest in software engineering roles.",
+          "references": [
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "job:title",
+              "source": "job",
+              "quote": "Embedded Software Engineer Intern"
+            },
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            }
+          ]
+        },
+        {
+          "claim": "The internship seniority and internship employment type align with the candidate's stated preferences.",
+          "references": [
+            {
+              "id": "preferences:employment_type",
+              "source": "preferences",
+              "quote": "Internship; Full-time"
+            },
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "preferences:seniority",
+              "source": "preferences",
+              "quote": "Intern; Fresher; Junior"
+            }
+          ]
+        },
+        {
+          "claim": "The position is located in Ho Chi Minh, Vietnam, matching the candidate's preferred location.",
+          "references": [
+            {
+              "id": "job:location",
+              "source": "job",
+              "quote": "Ho Chi Minh, , Vietnam"
+            },
+            {
+              "id": "preferences:location",
+              "source": "preferences",
+              "quote": "Ho Chi Minh City; HCMC"
+            }
+          ]
+        },
+        {
+          "claim": "No consented CV evidence was supplied, so the candidate's qualifications cannot be verified against the role.",
+          "references": [
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            }
+          ]
+        },
+        {
+          "claim": "Qualification alignment is low, so the fit to the role's technical requirements is uncertain.",
+          "references": [
+            {
+              "id": "jev:qualification_alignment",
+              "source": "jev",
+              "quote": "qualification_alignment: 2"
+            }
+          ]
+        },
+        {
+          "claim": "The candidate's stated goal of building AI agents, LLM applications, RAG systems and backend APIs is not reflected in this embedded software role's scope.",
+          "references": [
+            {
+              "id": "preferences:desired_work",
+              "source": "preferences",
+              "quote": "Build AI agents, LLM applications, RAG systems and backend APIs"
+            },
+            {
+              "id": "preferences:roles",
+              "source": "preferences",
+              "quote": "AI Engineer; Software Engineer; Backend Engineer"
+            },
+            {
+              "id": "jd:c59308c66431238e",
+              "source": "jd",
+              "quote": "Clarify and Analyze software requirement\nBe responsible for software development, integration and test execution based on requirements\nSupport in low and high level design for software modules\nDocument results, report problems and debug if required"
+            }
+          ]
+        },
+        {
+          "claim": "Proceed cautiously: Jev assessed this as a possible fit, but without a consented CV the candidate should supply qualification evidence before prioritizing this internship…",
+          "references": [
+            {
+              "id": "job:employment_type",
+              "source": "job",
+              "quote": "Internship"
+            },
+            {
+              "id": "profile:no-consented-cv",
+              "source": "profile",
+              "quote": "No consented CV evidence was supplied for this evaluation."
+            },
+            {
+              "id": "jev:decision",
+              "source": "jev",
+              "quote": "decision: possible"
+            }
+          ]
+        }
+      ],
+      "citation_refs": 20,
+      "invalid_refs": 0,
+      "unsupported_claims": 0,
+      "all_references_exact": true,
+      "all_claims_supported": true
+    }
+  ],
+  "new_explanation_cache_entries": 4,
+  "provider_usage_before": {
+    "deepseek_explanations": 77,
+    "deepseek_input_tokens": 91631,
+    "deepseek_output_tokens": 21122,
+    "deepseek_planning": 7,
+    "estimated_cost_usd": 0.05463581,
+    "jev_evaluations": 42,
+    "jev_input_tokens": 42860,
+    "jev_output_tokens": 2872,
+    "reserved_costs": {},
+    "tinyagent_runs": 0,
+    "tinyfetch_urls": 151,
+    "tinysearch": 49
+  },
+  "provider_usage_after_first": {
+    "deepseek_explanations": 81,
+    "deepseek_input_tokens": 98869,
+    "deepseek_output_tokens": 22547,
+    "deepseek_planning": 7,
+    "estimated_cost_usd": 0.05851721,
+    "jev_evaluations": 42,
+    "jev_input_tokens": 42860,
+    "jev_output_tokens": 2872,
+    "reserved_costs": {},
+    "tinyagent_runs": 0,
+    "tinyfetch_urls": 151,
+    "tinysearch": 49
+  },
+  "provider_usage_after_repeat": {
+    "deepseek_explanations": 81,
+    "deepseek_input_tokens": 98869,
+    "deepseek_output_tokens": 22547,
+    "deepseek_planning": 7,
+    "estimated_cost_usd": 0.05851721,
+    "jev_evaluations": 42,
+    "jev_input_tokens": 42860,
+    "jev_output_tokens": 2872,
+    "reserved_costs": {},
+    "tinyagent_runs": 0,
+    "tinyfetch_urls": 151,
+    "tinysearch": 49
+  },
+  "usage_delta": {
+    "deepseek_explanations": 4,
+    "deepseek_input_tokens": 7238,
+    "deepseek_output_tokens": 1425,
+    "estimated_cost_usd": 0.0038814
+  },
+  "live_checks": {
+    "cv_consent_enabled": false,
+    "valid_job_fit_evaluations_reused": 4,
+    "unchanged_repeat_jev_calls": 0,
+    "unchanged_repeat_deepseek_calls": 0,
+    "all_persisted_citations_exact": true,
+    "all_persisted_claims_linked": true,
+    "new_explanation_schema": true
+  }
+}

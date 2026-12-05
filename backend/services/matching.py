@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from config import settings
+from services.evidence import EVIDENCE_SEGMENTATION_VERSION
 from services.identity import FACT_NORMALIZATION_VERSION, legacy_normalize_text, normalize_text, sha256_json
 
 RUBRIC_VERSION = "job-fit-v1"
 JEV_PROMPT_VERSION = "jev-fit-v1"
 EVALUATION_FINGERPRINT_VERSION = "evaluation-v2"
-EXPLANATION_PROMPT_VERSION = "deepseek-explanation-v2"
-EXPLANATION_FINGERPRINT_VERSION = "explanation-v3"
+EXPLANATION_PROMPT_VERSION = "deepseek-explanation-evidence-id-v1"
+EXPLANATION_FINGERPRINT_VERSION = "explanation-v4-evidence-id"
 PLANNER_PROMPT_VERSION = "search-plan-v1"
 
 
@@ -120,6 +121,7 @@ def evaluation_fingerprint(job: dict, preferences: dict, cv_text: str | None) ->
 def explanation_fingerprint(job: dict, evaluation: dict, cv_text: str | None, preferences: dict) -> str:
     return sha256_json({
         "fingerprint_version": EXPLANATION_FINGERPRINT_VERSION,
+        "evidence_segmentation_version": EVIDENCE_SEGMENTATION_VERSION,
         "normalization_version": FACT_NORMALIZATION_VERSION,
         "job_evidence": {
             "title": normalize_text(job.get("title")),

@@ -62,12 +62,36 @@ class SearchPlan(BaseModel):
     seniority_aliases: list[str] = Field(default_factory=list, max_length=12)
 
 
+class ExplanationDraftClaim(BaseModel):
+    text: str = Field(min_length=3, max_length=260)
+    evidence_ids: list[str] = Field(min_length=1, max_length=8)
+
+
+class ExplanationDraft(BaseModel):
+    summary: ExplanationDraftClaim
+    strengths: list[ExplanationDraftClaim] = Field(max_length=3)
+    gaps: list[ExplanationDraftClaim] = Field(max_length=3)
+    recommendation: ExplanationDraftClaim
+
+
+class ResolvedEvidence(BaseModel):
+    id: str
+    source: Literal["jd", "cv", "profile", "jev", "preferences", "job"]
+    quote: str = Field(min_length=1, max_length=520)
+
+
+class GroundedClaim(BaseModel):
+    text: str = Field(min_length=3, max_length=260)
+    evidence: list[ResolvedEvidence] = Field(min_length=1, max_length=8)
+
+
 class JobExplanation(BaseModel):
-    summary: str = Field(max_length=260)
-    strengths: list[str] = Field(max_length=4)
-    gaps: list[str] = Field(max_length=4)
-    recommendation: str = Field(max_length=180)
-    evidence: list[dict[str, str]] = Field(max_length=6)
+    summary: GroundedClaim
+    strengths: list[GroundedClaim] = Field(max_length=3)
+    gaps: list[GroundedClaim] = Field(max_length=3)
+    recommendation: GroundedClaim
+    fallback: bool = False
+    provider: Literal["deepseek", "deterministic_fallback"] = "deepseek"
 
 
 class VerifiedJob(BaseModel):

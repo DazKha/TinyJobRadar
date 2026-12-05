@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from config import settings
 from db import connect, json_load
-from providers.deepseek import DeepSeekClient
+from providers.deepseek import DeepSeekClient, deterministic_explanation
 from providers.jev import JevClient
 from providers.tinyfish import ProviderError, TinyFishClient
 from providers.smartrecruiters import SourceAccessError, company_identifier, discover_postings, fetch_posting_detail
@@ -29,6 +29,7 @@ from services.identity import (
 )
 from services.publication_dates import inspect_html
 from services.matching import (
+    EXPLANATION_PROMPT_VERSION,
     cv_cache_fingerprint,
     evaluation_fingerprint,
     explanation_fingerprint,
@@ -37,6 +38,7 @@ from services.matching import (
     legacy_explanation_fingerprint,
     normalization_is_legacy_equivalent,
 )
+from services.evidence import build_evidence_registry, upgrade_legacy_explanation
 from services.search_planner import get_search_plan
 
 SYNC_LOCK = asyncio.Lock()
@@ -567,6 +569,13 @@ def _promote_compatible_legacy_explanation(conn, job_id: str, job: dict, evaluat
         return None
     if cached["evaluation_fingerprint"] != old_eval_fp or cached["cv_fingerprint"] != legacy_cv_cache_fingerprint(cv_text):
         return None
+    legacy_value = json_load(cached["result_json"], {})
+    upgraded = upgrade_legacy_explanation(
+        legacy_value,
+        build_evidence_registry(job.get("description") or "", cv_text, title=job.get("title"), metadata=job, preferences=preferences, evaluation=evaluation),
+    )
+    if not upgraded:
+        return None
     linked = conn.execute(
         "SELECT j.* FROM job_explanations je JOIN jobs j ON j.id=je.job_id WHERE je.fingerprint=?",
         (old_exp_fp,),
@@ -583,9 +592,15 @@ def _promote_compatible_legacy_explanation(conn, job_id: str, job: dict, evaluat
             return None
         if not _cache_created_after_verification(cached["created_at"], linked_job["last_verified_at"]):
             return None
+        linked_upgrade = upgrade_legacy_explanation(
+            legacy_value,
+            build_evidence_registry(linked_job.get("description") or "", cv_text, title=linked_job.get("title"), metadata=linked_job, preferences=preferences, evaluation=evaluation),
+        )
+        if not linked_upgrade or linked_upgrade.model_dump() != upgraded.model_dump():
+            return None
     conn.execute(
         "INSERT OR IGNORE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)",
-        (new_fp, new_eval_fp, cached["result_json"], cached["model"], cached["prompt_version"], cached["input_tokens"], cached["output_tokens"], cached["created_at"], cv_cache_fingerprint(cv_text)),
+        (new_fp, new_eval_fp, upgraded.model_dump_json(), cached["model"], EXPLANATION_PROMPT_VERSION, cached["input_tokens"], cached["output_tokens"], cached["created_at"], cv_cache_fingerprint(cv_text)),
     )
     for row in linked:
         conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (row["id"], new_fp, now_iso()))
@@ -671,27 +686,31 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                 continue
             eval_fp = evaluation_fingerprint(job, preferences, cv_text)
             exp_fp = explanation_fingerprint(job, evaluation, cv_text, preferences)
-            cached = conn.execute("SELECT 1 FROM explanations WHERE fingerprint=?", (exp_fp,)).fetchone()
+            cached = conn.execute("SELECT result_json FROM explanations WHERE fingerprint=?", (exp_fp,)).fetchone()
             if not cached:
                 cached = _promote_compatible_legacy_explanation(conn, jid, job, evaluation, preferences, cv_text, exp_fp, eval_fp)
-            if cached:
+            cached_result = json_load(cached["result_json"], {}) if cached else {}
+            if cached and not cached_result.get("fallback"):
                 conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, now_iso()))
                 summary["deepseek_cache_hits"] += 1
-            else:
-                retry_state = conn.execute("SELECT next_attempt_at FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()
-                if retry_state:
-                    try:
-                        next_attempt = datetime.fromisoformat(retry_state["next_attempt_at"])
-                        if next_attempt > now_utc():
-                            if exp_fp not in retry_deferred_fingerprints:
-                                retry_deferred_fingerprints.add(exp_fp)
-                                summary["deepseek_retry_deferred"] = summary.get("deepseek_retry_deferred", 0) + 1
-                                summary["explanation_deferred"] += 1
-                            continue
-                    except (TypeError, ValueError):
-                        pass
-                item = eligible.setdefault(exp_fp, {"job": job, "evaluation": evaluation, "eval_fp": eval_fp, "job_ids": []})
-                item["job_ids"].append(jid)
+                continue
+            retry_state = conn.execute("SELECT next_attempt_at FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()
+            if retry_state:
+                try:
+                    next_attempt = datetime.fromisoformat(retry_state["next_attempt_at"])
+                    if next_attempt > now_utc():
+                        if cached and cached_result.get("fallback"):
+                            conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, now_iso()))
+                            summary["deepseek_fallback_cache_hits"] = summary.get("deepseek_fallback_cache_hits", 0) + 1
+                        if exp_fp not in retry_deferred_fingerprints:
+                            retry_deferred_fingerprints.add(exp_fp)
+                            summary["deepseek_retry_deferred"] = summary.get("deepseek_retry_deferred", 0) + 1
+                            summary["explanation_deferred"] += 1
+                        continue
+                except (TypeError, ValueError):
+                    pass
+            item = eligible.setdefault(exp_fp, {"job": job, "evaluation": evaluation, "eval_fp": eval_fp, "job_ids": []})
+            item["job_ids"].append(jid)
     summary["unique_explanation_inputs"] = len(eligible)
     remaining_explanations = max(0, 15 - summary.get("deepseek_explanations", 0))
     if settings.live_validation_mode:
@@ -705,7 +724,7 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
             try:
                 explanation, usage = await deepseek.explain(job, preferences, evaluation, cv_text)
                 with connect() as conn:
-                    conn.execute("INSERT OR REPLACE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)", (exp_fp, eval_fp, explanation.model_dump_json(), settings.deepseek_model, "deepseek-explanation-v2", usage.get("prompt_tokens"), usage.get("completion_tokens"), now_iso(), cv_fingerprint))
+                    conn.execute("INSERT OR REPLACE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)", (exp_fp, eval_fp, explanation.model_dump_json(), settings.deepseek_model, EXPLANATION_PROMPT_VERSION, usage.get("prompt_tokens"), usage.get("completion_tokens"), now_iso(), cv_fingerprint))
                     for jid in item["job_ids"]:
                         conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, now_iso()))
                     conn.execute("DELETE FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,))
@@ -721,6 +740,14 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                 summary["errors"].append(f"DeepSeek explanation: {exc.__class__.__name__}: {str(exc)[:180]}")
                 failed_at = now_utc()
                 with connect() as conn:
+                    try:
+                        fallback = deterministic_explanation(job, preferences, evaluation, cv_text)
+                        conn.execute("INSERT OR REPLACE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)", (exp_fp, eval_fp, fallback.model_dump_json(), "deterministic-fallback", EXPLANATION_PROMPT_VERSION, 0, 0, failed_at.isoformat(), cv_fingerprint))
+                        for jid in item["job_ids"]:
+                            conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, failed_at.isoformat()))
+                        summary["explanation_fallbacks"] = summary.get("explanation_fallbacks", 0) + 1
+                    except Exception as fallback_exc:
+                        summary["errors"].append(f"Deterministic explanation fallback: {fallback_exc.__class__.__name__}: {str(fallback_exc)[:120]}")
                     previous = conn.execute("SELECT attempts FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()
                     attempts = (int(previous["attempts"]) if previous else 0) + 1
                     retry_minutes = min(24 * 60, 30 * (2 ** min(attempts - 1, 5)))
