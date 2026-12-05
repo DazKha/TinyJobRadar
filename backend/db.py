@@ -16,7 +16,10 @@ CREATE TABLE IF NOT EXISTS sources (
   source_type TEXT NOT NULL CHECK(source_type IN ('company','job_board')),
   enabled INTEGER NOT NULL DEFAULT 1, health TEXT NOT NULL DEFAULT 'unchecked',
   last_check TEXT, last_successful_check TEXT, last_error TEXT,
-  acquisition_method TEXT,
+  acquisition_method TEXT, country_scope TEXT, last_checked_scope TEXT,
+  failure_category TEXT, interaction_required INTEGER NOT NULL DEFAULT 0,
+  access_restricted INTEGER NOT NULL DEFAULT 0, retry_eligible INTEGER NOT NULL DEFAULT 1,
+  coverage_complete INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS preferences (
@@ -40,6 +43,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   first_seen_at TEXT NOT NULL, last_seen_at TEXT NOT NULL, last_verified_at TEXT NOT NULL,
   content_changed_at TEXT, saved INTEGER NOT NULL DEFAULT 0, applied INTEGER NOT NULL DEFAULT 0,
   publication_conflict INTEGER NOT NULL DEFAULT 0
+  ,lifecycle_status TEXT NOT NULL DEFAULT 'unknown'
 );
 CREATE INDEX IF NOT EXISTS idx_jobs_posted_at ON jobs(posted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_fingerprint ON jobs(content_fingerprint);
@@ -70,7 +74,8 @@ CREATE TABLE IF NOT EXISTS candidates (
   canonical_url TEXT PRIMARY KEY, original_url TEXT NOT NULL, title TEXT, snippet TEXT,
   source_ids_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'queued',
   attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, first_seen_at TEXT NOT NULL,
-  last_seen_at TEXT NOT NULL, next_attempt_at TEXT, recent_hint INTEGER NOT NULL DEFAULT 0
+  last_seen_at TEXT NOT NULL, next_attempt_at TEXT, recent_hint INTEGER NOT NULL DEFAULT 0,
+  priority_score REAL NOT NULL DEFAULT 0, discovery_metadata_json TEXT NOT NULL DEFAULT '{}'
 );
 CREATE INDEX IF NOT EXISTS idx_candidates_status ON candidates(status,next_attempt_at,first_seen_at);
 CREATE TABLE IF NOT EXISTS evaluations (
@@ -130,8 +135,14 @@ def init_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
         source_columns = {row[1] for row in conn.execute("PRAGMA table_info(sources)")}
-        if "acquisition_method" not in source_columns:
-            conn.execute("ALTER TABLE sources ADD COLUMN acquisition_method TEXT")
+        source_migrations = {
+            "acquisition_method": "TEXT", "country_scope": "TEXT", "last_checked_scope": "TEXT", "failure_category": "TEXT",
+            "interaction_required": "INTEGER NOT NULL DEFAULT 0", "access_restricted": "INTEGER NOT NULL DEFAULT 0",
+            "retry_eligible": "INTEGER NOT NULL DEFAULT 1", "coverage_complete": "INTEGER NOT NULL DEFAULT 0",
+        }
+        for column, declaration in source_migrations.items():
+            if column not in source_columns:
+                conn.execute(f"ALTER TABLE sources ADD COLUMN {column} {declaration}")
         job_columns = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
         migrations = {
             "posted_at_observed_at": "TEXT",
@@ -141,6 +152,7 @@ def init_db() -> None:
             "page_metadata_date_relation": "TEXT",
             "normalization_version": "TEXT NOT NULL DEFAULT 'fact-text-v1'",
             "identity_version": "TEXT NOT NULL DEFAULT 'vacancy-identity-v1'",
+            "lifecycle_status": "TEXT NOT NULL DEFAULT 'unknown'",
         }
         for column, declaration in migrations.items():
             if column not in job_columns:
@@ -148,6 +160,10 @@ def init_db() -> None:
         candidate_columns = {row[1] for row in conn.execute("PRAGMA table_info(candidates)")}
         if "recent_hint" not in candidate_columns:
             conn.execute("ALTER TABLE candidates ADD COLUMN recent_hint INTEGER NOT NULL DEFAULT 0")
+        if "priority_score" not in candidate_columns:
+            conn.execute("ALTER TABLE candidates ADD COLUMN priority_score REAL NOT NULL DEFAULT 0")
+        if "discovery_metadata_json" not in candidate_columns:
+            conn.execute("ALTER TABLE candidates ADD COLUMN discovery_metadata_json TEXT NOT NULL DEFAULT '{}'")
         legacy_cache = any(
             "cv_fingerprint" not in {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
             for table in ("evaluations", "explanations")

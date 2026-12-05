@@ -11,7 +11,7 @@ from services.identity import (
     external_identity,
     relative_freshness,
 )
-from services.matching import cv_cache_fingerprint, evaluation_fingerprint, explanation_fingerprint, invalidate_cv_cache, sanitize_cv
+from services.matching import JEV_PROMPT_VERSION, RUBRIC_VERSION, cv_cache_fingerprint, evaluation_fingerprint, explanation_fingerprint, invalidate_cv_cache, sanitize_cv
 from services.matching import legacy_evaluation_fingerprint
 from services.discovery import _individual_job_url, _matches_company_source, build_queries, build_refinement_query, discover
 from models import PlanGroup, SearchPlan
@@ -411,12 +411,12 @@ def test_failed_deepseek_explanation_respects_persisted_retry_cooldown(isolated_
         "seniority":["Junior"],"employment_type":["Full-time"]}
     with connect() as conn:
         job=dict(conn.execute("SELECT * FROM jobs WHERE id=?",(job_id,)).fetchone())
-        evaluation={"decision":"strong","overall_fit":85,"model":"jev-latest"}
+        evaluation={"decision":"strong","raw_jev_decision":"strong","overall_fit":85,"career_alignment":80,"qualification_alignment":50,"qualification_evidence_status":"unknown","recommendation_group":"worth_exploring","model":"jev-latest"}
         eval_fp=evaluation_fingerprint(job,preferences,None)
         exp_fp=explanation_fingerprint(job,evaluation,None,preferences)
         stamp=(observed+timedelta(hours=1)).isoformat()
         conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?)",
-            (eval_fp,json.dumps(evaluation),"jev-latest","job-fit-v1","jev-fit-v1",observed.isoformat(),None))
+            (eval_fp,json.dumps(evaluation),"jev-latest",RUBRIC_VERSION,JEV_PROMPT_VERSION,observed.isoformat(),None))
         conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)",(job_id,eval_fp,observed.isoformat()))
         conn.execute("INSERT INTO explanation_retry_state(fingerprint,attempts,next_attempt_at,last_error,updated_at) VALUES(?,?,?,?,?)",
             (exp_fp,1,stamp,"ProviderError: invalid evidence",observed.isoformat()))
@@ -428,7 +428,7 @@ def test_failed_deepseek_explanation_respects_persisted_retry_cooldown(isolated_
     monkeypatch.setattr("services.sync.JevClient",NoCalls)
     monkeypatch.setattr("services.sync.DeepSeekClient",NoCalls)
     summary={"jev_cache_hits":0,"deepseek_cache_hits":0,"evaluation_failures":0,
-        "explanation_failures":0,"explanation_deferred":0,"deepseek_explanations":0,
+        "explanation_failures":0,"explanation_deferred":0,"deepseek_explanations":0,"deepseek_retry_deferred":0,
         "_jev_call_fingerprints":[],"_deepseek_call_fingerprints":[]}
 
     asyncio.run(_evaluate_and_explain({job_id},preferences,None,summary))
@@ -560,6 +560,14 @@ def test_deterministic_query_is_baseline_and_planner_terms_are_separate():
     assert '"AI Engineer"' in queries[0][0] and "itviec.com" in queries[0][0]
     assert queries[1][2] == "planner_complement"
     assert '"LLM Application Engineer"' in queries[1][0]
+
+
+def test_deterministic_fallback_terms_are_not_attributed_to_deepseek():
+    source = {"name": "ITviec", "url": "https://itviec.com/it-jobs", "source_type": "job_board"}
+    preferences = {"roles": ["AI Engineer"], "desired_work": "Build LLM applications"}
+    plan = SearchPlan(role_groups=[PlanGroup(name="Fallback", keywords=["AI Engineer", "Backend APIs"])])
+    queries = build_queries(source, preferences, plan, plan_source="deterministic_fallback")
+    assert [item[2] for item in queries] == ["deterministic", "deterministic_expansion"]
 
 
 def test_vietnamworks_search_routes_are_not_individual_postings():

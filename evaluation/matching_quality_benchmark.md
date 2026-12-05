@@ -1,5 +1,9 @@
 # Matching and evidence quality benchmark
 
+## Daily-use readiness update — 2026-12-05
+
+The latest 29-pair reviewer-labeled benchmark, separate no-CV and synthetic-CV results, one-case held-out observation, final recommendation policy, explanation-generation defects, and remaining live-validation constraints are reported in [daily_use_readiness.md](daily_use_readiness.md). These are small development/calibration labels, not independent hiring ground truth. The earlier 4/8 manual review and four-explanation evidence validation below are retained as historical experiments, not presented as the current end-to-end quality estimate. Current cumulative spend is repriced in the daily-use report using today's published DeepSeek peak rates.
+
 **Evaluation date:** 2026-12-05 (Asia/Ho_Chi_Minh). **CV state:** no consented CV was supplied. **Evidence:** verified job records from the Bosch structured live database and the previous live VietnamWorks sample; original posting links are included below.
 
 **Preference snapshot:** AI Engineer, Software Engineer, Backend Engineer; build AI agents, LLM applications, RAG systems and backend APIs; Ho Chi Minh City/HCMC; Intern/Fresher/Junior; Internship/Full-time.

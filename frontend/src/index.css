@@ -102,8 +102,9 @@ a { color: inherit; }
 .job-reason { margin: 7px 0 0; color: #747e88; font-size: 10.5px; line-height: 1.5; max-width: 680px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .job-row-side { min-width: 145px; align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 8px; position: relative; padding-right: 2px; }
 .job-side-date { display: flex; align-items: center; gap: 10px; color: #929aa2; font-size: 9px; }
-.fit-label { font-size: 9px; font-weight: 650; }
-.fit-label.strong { color: #498067; }.fit-label.possible { color: #a37b38; }
+.fit-label { font-size: 9px; font-weight: 650; text-transform: capitalize; }
+.fit-label.priority { color: #498067; }.fit-label.worth_exploring { color: #a37b38; }.fit-label.adjacent { color: #687a91; }.fit-label.needs_review { color: #a37b38; }.fit-label.not_relevant { color: #9aa1a8; }
+.career-meter-label { color: #7f8b83; font-size: 9px; }
 .fit-meter { width: 96px; height: 3px; border-radius: 5px; overflow: hidden; background: #e8ece9; }
 .fit-meter span { height: 100%; display: block; background: #70a389; border-radius: inherit; }
 .save-button { position: absolute; bottom: 0; right: 0; opacity: 0; width: 25px; height: 25px; }
@@ -133,6 +134,7 @@ a { color: inherit; }
 .drawer-section h3 { margin: 0; font-size: 12px; font-weight: 660; color: #303840; }
 .section-titleline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .decision-badge { padding: 4px 7px; background: #eff6f1; color: #4f7b61; border-radius: 4px; font-size: 9px; font-weight: 680; text-transform: capitalize; }
+.decision-badge.worth_exploring, .decision-badge.adjacent { color: #856d3e; background: #fbf6e9; }.decision-badge.priority { color: #4f7b61; background: #eff6f1; }
 .decision-badge.possible, .decision-badge.needs_review { color: #9b783a; background: #fbf6e9; }.decision-badge.not_relevant { color: #858b92; background: #f1f2f3; }.decision-badge.insufficient_evidence { color: #747d88; background: #f0f2f5; }
 .fit-score-line { display: flex; align-items: baseline; margin-top: 13px; }
 .fit-score-line strong { font-size: 27px; line-height: 1; letter-spacing: -.05em; color: #376c52; }

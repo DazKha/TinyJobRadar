@@ -1,0 +1,76 @@
+{
+  "run_at": "2026-12-05T09:18:41.114133+00:00",
+  "label": {
+    "version": "daily-match-holdout-v1",
+    "labeled_before_provider_call": true,
+    "profile": "no_cv",
+    "preferences": {
+      "roles": [
+        "AI Engineer",
+        "Software Engineer",
+        "Backend Engineer"
+      ],
+      "desired_work": "Build AI agents, LLM applications, RAG systems and backend APIs",
+      "location": [
+        "Ho Chi Minh City",
+        "HCMC"
+      ],
+      "seniority": [
+        "Intern",
+        "Fresher",
+        "Junior"
+      ],
+      "employment_type": [
+        "Internship",
+        "Full-time"
+      ]
+    },
+    "job": {
+      "title": "[SO] Intern Software Engineer",
+      "company": "Bosch Global Software Technologies Company Limited",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000129654279--so-intern-software-engineer",
+      "database": "runtime/live_validation_discovery_sprint.sqlite3"
+    },
+    "manual_label": {
+      "career_relevance": "high",
+      "qualification_evidence_status": "unknown",
+      "qualification_alignment": "unknown",
+      "group": "worth_exploring",
+      "expected_raw_decision": "strong",
+      "review_note": "A generic title whose verified duties include Python/SQL data pipelines, REST APIs, software features and CI/CD; these directly meet the user's Backend/Software Engineer preferences even without an AI-specific label. No-CV qualification evidence remains unknown. This is one held-out case and cannot establish generalization."
+    }
+  },
+  "verified_job_evidence": {
+    "title": "[SO] Intern Software Engineer",
+    "company": "Bosch Global Software Technologies Company Limited",
+    "url": "https://jobs.smartrecruiters.com/BoschGroup/744000129654279--so-intern-software-engineer",
+    "jd_characters": 5283,
+    "posted_at": null,
+    "date_source": null
+  },
+  "provider_result": {
+    "raw_jev_decision": "possible",
+    "recommendation_group": "worth_exploring",
+    "career_alignment": 46,
+    "qualification_alignment": 50,
+    "qualification_evidence_status": "unknown",
+    "overall_fit": 58,
+    "hard_constraint_status": "none",
+    "model": "jev-1.14.0",
+    "prompt_version": "jev-fit-v2-career-qualification-evidence",
+    "rubric_version": "job-fit-v2-career-qualification-split"
+  },
+  "tokens": {
+    "input": 2170,
+    "output": 153
+  },
+  "latency_ms": 434.77,
+  "provider_usage_delta": {
+    "jev_evaluations": 1,
+    "deepseek_explanations": 0,
+    "deepseek_planning": 0
+  },
+  "estimated_cost_delta_usd": 9.114e-05,
+  "independent_validation_limit": "One held-out posting only; useful as an error check, not a generalization estimate.",
+  "database": "runtime/daily_match_holdout_20261205T091840666655Z.sqlite3"
+}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 
 from config import settings
@@ -9,24 +10,21 @@ from models import PlanGroup, Preferences, SearchPlan
 from providers.deepseek import DeepSeekClient
 from services.identity import sha256_json
 from services.matching import PLANNER_PROMPT_VERSION
+from validation_budget import remaining_incremental
 
 
 def deterministic_plan(preferences: dict) -> SearchPlan:
     roles = [x.strip() for x in preferences.get("roles", []) if x.strip()]
-    core = roles[:8] or ["Software Engineer"]
-    adjacent = []
-    work = (preferences.get("desired_work") or "").lower()
-    if any(word in work for word in ("llm", "agent", "rag", "genai", "ai ")):
-        adjacent.extend(["AI Engineer", "LLM Engineer", "Machine Learning Engineer"])
-    if any(word in work for word in ("backend", "api", "service", "python")):
-        adjacent.extend(["Backend Engineer", "Software Engineer", "Platform Engineer"])
-    if not adjacent:
-        adjacent = ["Software Engineer", "Backend Engineer", "Product Engineer"]
+    work = preferences.get("desired_work") or ""
+    phrases = [
+        value.strip(" .:-") for value in re.split(r"[,;\n]|\band\b", work, flags=re.I)
+        if len(value.strip(" .:-")) >= 3
+    ]
+    core = list(dict.fromkeys(roles[:8] + phrases[:8])) or ["open roles"]
+    adjacent = [value for value in phrases[8:16] if value.casefold() not in {role.casefold() for role in core}]
     return SearchPlan(
-        role_groups=[
-            PlanGroup(name="Core roles", keywords=list(dict.fromkeys(core))[:8]),
-            PlanGroup(name="Adjacent roles", keywords=list(dict.fromkeys(adjacent))[:8]),
-        ],
+        role_groups=[PlanGroup(name="Preferred roles and work", keywords=core[:8])]
+        + ([PlanGroup(name="Additional work terms", keywords=list(dict.fromkeys(adjacent))[:8])] if adjacent else []),
         location_aliases=list(dict.fromkeys(preferences.get("location", [])))[:12],
         seniority_aliases=list(dict.fromkeys(preferences.get("seniority", [])))[:12],
     )
@@ -42,6 +40,11 @@ async def get_search_plan(preferences: dict, provider: DeepSeekClient | None = N
     if not settings.deepseek_api_key:
         plan = deterministic_plan(preferences)
         return plan, False, "DeepSeek key missing; deterministic plan used", {}
+    # Live-validation authorization for this sprint does not include new search
+    # planning calls. Preserve a deterministic baseline and keep cached plans
+    # usable without charging or consuming a DeepSeek request.
+    if settings.live_validation_mode and remaining_incremental("deepseek_planning") <= 0:
+        return deterministic_plan(preferences), False, "Search planner budget exhausted; deterministic plan used", {}
     usage = {}
     try:
         plan, usage = await (provider or DeepSeekClient()).plan(preferences)

@@ -1,5 +1,11 @@
 # Discovery quality benchmark
 
+## Daily-use readiness update — 2026-12-05
+
+The current sprint's mixed-source syncs, reviewer-labeled matching sample, explanation retry/cache results, pricing reconciliation, and limitations are documented in [daily_use_readiness.md](daily_use_readiness.md). Highlights: two consecutive actual-pipeline refreshes verified 22/40 detail candidates (19 Bosch, three VietnamWorks); 20/22 verified jobs had vacancy-level publication-date evidence; repeat Bosch detail fetches were avoided; Jev made zero calls on the repeat; all four general-web sources aside from Bosch remained partial or blocked. A 29-pair reviewer-labeled development set was calibrated separately with and without synthetic CV evidence. No discovery recall or multi-day dogfooding claim is made.
+
+The default Radar view is now labeled **For you** and includes both `priority` and `worth_exploring` product groups; it excludes `adjacent` by default. The live-backed Chrome check rendered six recommendation rows, 35 stored job records in All jobs, vacancy-level Bosch release evidence in details, and source health/settings state. The screenshot capture workflow targets the evidence-backed Full-Stack AI Developer record and matches the current fit-detail copy.
+
 - **Validation window:** 2026-12-04 to 2026-12-05 (Asia/Ho_Chi_Minh)
 - **Database:** isolated `runtime/live_validation_discovery_sprint.sqlite3`
 - **Pipeline:** application `services.sync.refresh`, with the same seeded preferences across all runs

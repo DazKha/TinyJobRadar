@@ -12,6 +12,14 @@ from pydantic import BaseModel, Field
 from config import settings
 
 PAGE_SIZE = 100
+COUNTRY_ALIASES = {
+    "VN": ("vn", "vietnam", "viet nam", "hanoi", "ha noi", "ho chi minh", "hcmc", "saigon", "da nang", "danang", "can tho"),
+    "US": ("us", "usa", "united states", "new york", "san francisco", "california", "seattle", "austin", "boston"),
+    "GB": ("gb", "uk", "united kingdom", "great britain", "london", "manchester", "edinburgh"),
+    "SG": ("sg", "singapore"),
+    "CA": ("ca", "canada", "toronto", "vancouver", "montreal"),
+    "AU": ("au", "australia", "sydney", "melbourne", "brisbane"),
+}
 
 
 class Posting(BaseModel):
@@ -65,6 +73,31 @@ def company_identifier(url: str) -> str | None:
     if p.hostname == 'jobs.smartrecruiters.com' and parts and re.fullmatch(r'[A-Za-z0-9_-]{1,100}', parts[0]):
         return parts[0]
     return None
+
+
+def country_scope_for(source: dict, preferences: dict) -> str | None:
+    """Use explicit source scope or one unambiguous country implied by location preferences."""
+    configured = str(source.get("country_scope") or "").strip().upper()
+    if re.fullmatch(r"[A-Z]{2}", configured):
+        return configured
+    locations = [str(value).strip().casefold() for value in preferences.get("location", []) if str(value).strip()]
+    if not locations:
+        return None
+    matches: set[str] = set()
+    for location in locations:
+        normalized = re.sub(r"[^a-z0-9]+", " ", location).strip()
+        found = {
+            code for code, aliases in COUNTRY_ALIASES.items()
+            if any(
+                (alias_normalized := re.sub(r"[^a-z0-9]+", " ", alias).strip())
+                and (normalized == alias_normalized or f" {alias_normalized} " in f" {normalized} ")
+                for alias in aliases
+            )
+        }
+        if len(found) != 1:
+            return None
+        matches.update(found)
+    return next(iter(matches)) if len(matches) == 1 else None
 
 
 def decode_fetch_json(page: dict) -> dict:
@@ -219,17 +252,10 @@ def metadata_candidate(posting: Posting, source: dict, preferences: dict, now: d
     if wanted_locations and location and not any(x in actual_location or actual_location in x for x in wanted_locations if x and actual_location):
         return None
     title = posting.name
-    seniority = ' '.join(preferences.get('seniority', [])).casefold()
-    level = (posting.experienceLevel.get('label') or '').casefold()
-    intern_fresher = any(x in seniority for x in ('intern','fresher','junior'))
-    if not intern_fresher and re.search(r'\b(intern|fresher|junior)\b', level + ' ' + title, re.I):
-        return None
-    if re.search(r'\b(senior|principal|director|lead)\b', title, re.I) and intern_fresher:
-        return None
-    desired = ' '.join(preferences.get('roles', []) + [preferences.get('desired_work','')]).casefold()
-    technical = {'ai','software','engineer','developer','backend','data','llm','embedded','python','machine','learning'}
-    title_tokens = set(re.findall(r'[a-z]+', title.casefold()))
-    if desired and not (title_tokens & technical):
+    actual_seniority = seniority_bucket((posting.experienceLevel.get('label') or '') + ' ' + title)
+    wanted_seniority = {seniority_bucket(str(value)) for value in preferences.get('seniority', [])}
+    wanted_seniority.discard(None)
+    if actual_seniority and wanted_seniority and actual_seniority not in wanted_seniority:
         return None
     wanted_employment = {employment_category(value) for value in preferences.get('employment_type', [])}
     wanted_employment.discard('')
@@ -239,12 +265,17 @@ def metadata_candidate(posting: Posting, source: dict, preferences: dict, now: d
     )
     if wanted_employment and candidate_employment and candidate_employment not in wanted_employment:
         return None
+    preference_score = metadata_relevance(title, preferences, _posting_summary(posting))
+    if wanted_locations and not location:
+        preference_score -= 2
+    if wanted_employment and not candidate_employment:
+        preference_score -= 2
     public_url = posting.postingUrl or f'https://jobs.smartrecruiters.com/{company_identifier(source["url"])}/{posting.id}'
     return {'canonical_url': public_url, 'original_url': public_url, 'title': title,
             'snippet': f'{location or ""} {posting.typeOfEmployment.get("label","")}',
             'source_ids': [source['id']], 'query_classes': ['smartrecruiters_structured'],
             'query_classes_by_source': {source['id']: ['smartrecruiters_structured']},
-            'query_terms': {}, 'recent_hint': True, 'rank': 0,
+            'query_terms': {}, 'recent_hint': True, 'priority_score': preference_score, 'rank': 0,
             'smartrecruiters': {'company': company_identifier(source['url']), 'id': posting.id,
                                 'releasedDate': posting.releasedDate.isoformat(),
                                 'url': public_url, 'location': location,
@@ -266,6 +297,22 @@ def employment_category(label: str, title: str = '', experience_level: str = '')
     return label.strip()
 
 
+def seniority_bucket(value: str) -> str | None:
+    text = value.casefold()
+    matches = set()
+    if re.search(r"\b(intern|internship|fresher|fresh graduate|new graduate|entry[- ]level|junior)\b", text):
+        matches.add("early")
+    if re.search(r"\b(principal|director|lead|senior|expert|staff engineer)\b", text):
+        matches.add("senior")
+    if re.search(r"\b(mid[- ]level|intermediate)\b", text):
+        matches.add("mid")
+    return next(iter(matches)) if len(matches) == 1 else None
+
+
+def _posting_summary(posting: Posting) -> str:
+    return json.dumps(posting.jobAd, ensure_ascii=False)[:5000]
+
+
 async def discover_postings(source: dict, preferences: dict, tinyfish, window_days: int):
     company = company_identifier(source['url'])
     if not company:
@@ -280,7 +327,10 @@ async def discover_postings(source: dict, preferences: dict, tinyfish, window_da
     direct_pages = 0
     fallback_reason = None
     while total is None or offset < total:
-        params = {'country': 'vn', 'limit': limit, 'offset': offset}
+        params = {'limit': limit, 'offset': offset}
+        country = country_scope_for(source, preferences)
+        if country:
+            params['country'] = country.casefold()
         url = f'{base}?{urlencode(params)}'
         if use_direct:
             payload = await _direct_json(url)
@@ -323,8 +373,8 @@ async def discover_postings(source: dict, preferences: dict, tinyfish, window_da
     for candidate in candidates:
         candidate['smartrecruiters']['acquisition_method'] = method
     candidates.sort(key=lambda item: (
+        -item.get('priority_score', 0),
         -datetime.fromisoformat(item['smartrecruiters']['releasedDate'].replace('Z', '+00:00')).timestamp(),
-        -metadata_relevance(item['title'], preferences),
         item['canonical_url'],
     ))
     return candidates, {
@@ -334,27 +384,28 @@ async def discover_postings(source: dict, preferences: dict, tinyfish, window_da
         'tinyfetch_json_pages': tinyfetch_json_pages, 'tinyfetch_rendered_pages': tinyfetch_rendered_pages,
         'direct_api_pages': direct_pages, 'cached_direct_route': cached_direct,
         'tinyfetch_fallback_reason': fallback_reason,
+        'country_scope': country_scope_for(source, preferences),
     }
 
 
-def metadata_relevance(title: str, preferences: dict) -> int:
-    """Small deterministic boost for explicit role terms; Jev remains the matcher."""
-    value = title.casefold()
-    aliases = {
-        'ai': ('ai', 'artificial intelligence', 'llm', 'machine learning'),
-        'software': ('software', 'developer', 'programmer'),
-        'backend': ('backend', 'back-end', 'api'),
-    }
-    score = 0
-    for role in preferences.get('roles', []):
-        role_value = str(role).casefold()
-        terms = aliases.get(role_value.split()[0], (role_value,))
-        if any(term in value for term in terms):
-            score += 2
-    for term in ('ai', 'llm', 'backend', 'software engineer', 'software developer'):
-        if term in value:
-            score += 1
-    return score
+def metadata_relevance(title: str, preferences: dict, responsibilities: str = "") -> float:
+    """Preference-driven ranking only; role text never acts as a hard eligibility filter."""
+    title_words = set(re.findall(r"[\w+#]+", title.casefold()))
+    responsibility_words = set(re.findall(r"[\w+#]+", responsibilities.casefold()))
+    stop = {"the", "and", "for", "with", "from", "your", "our", "you", "role", "work", "job", "engineer", "developer"}
+    title_words -= stop
+    responsibility_words -= stop
+    score = 0.0
+    for role in preferences.get("roles", []):
+        phrase = " ".join(str(role).casefold().split())
+        if len(phrase) >= 3 and phrase in title.casefold():
+            score += 8.0
+        tokens = {word for word in re.findall(r"[\w+#]+", phrase) if word not in stop and len(word) > 1}
+        score += 3.0 * len(tokens & title_words) / max(1, len(tokens))
+        score += 1.5 * len(tokens & responsibility_words) / max(1, len(tokens))
+    desired = {word for word in re.findall(r"[\w+#]+", preferences.get("desired_work", "").casefold()) if word not in stop and len(word) > 2}
+    score += 0.5 * len(desired & title_words) + 0.25 * len(desired & responsibility_words)
+    return round(score, 3)
 
 
 async def fetch_posting_detail(candidate: dict, tinyfish) -> tuple[dict, dict]:
@@ -362,7 +413,12 @@ async def fetch_posting_detail(candidate: dict, tinyfish) -> tuple[dict, dict]:
     endpoint = f'https://api.smartrecruiters.com/v1/companies/{meta["company"]}/postings/{meta["id"]}'
     started = datetime.now(timezone.utc)
     if meta.get('acquisition_method') == 'smartrecruiters_public_api':
-        payload = await _direct_json(endpoint)
+        try:
+            payload = await _direct_json(endpoint)
+        except SourceAccessError as exc:
+            if exc.code == 'source_not_found':
+                raise SourceAccessError('vacancy_not_found', 'Individual SmartRecruiters posting no longer exists') from exc
+            raise
         transport = 'smartrecruiters_public_api_cached'
         tinyfetch_attempts = 0
         direct_api_requests = 1
@@ -379,7 +435,12 @@ async def fetch_posting_detail(candidate: dict, tinyfish) -> tuple[dict, dict]:
         except Exception as tinyfish_error:
             if settings.live_validation_mode and 'approved live-validation cap reached' in str(tinyfish_error).casefold():
                 raise
-            payload = await _direct_json(endpoint)
+            try:
+                payload = await _direct_json(endpoint)
+            except SourceAccessError as exc:
+                if exc.code == 'source_not_found':
+                    raise SourceAccessError('vacancy_not_found', 'Individual SmartRecruiters posting no longer exists') from exc
+                raise
             direct_api_requests = 1
             if isinstance(tinyfish_error, TinyFetchJsonUnavailable):
                 transport = 'smartrecruiters_public_api_after_tinyfetch_rendered_json'

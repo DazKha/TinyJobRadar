@@ -209,6 +209,34 @@ def test_detail_access_denial_is_saved_as_terminal_source_health(isolated_db,mon
     assert row['health']=='blocked' and 'access_denied' in row['last_error']
 
 
+def test_individual_smartrecruiters_404_marks_vacancy_unavailable_not_source_blocked(isolated_db,monkeypatch):
+    import asyncio
+    from datetime import datetime,timezone
+    from db import connect
+    from services.sync import refresh
+    stamp=datetime.now(timezone.utc).isoformat()
+    with connect() as conn:
+      conn.execute("INSERT INTO sources(id,name,url,source_type,enabled,health,created_at,updated_at) VALUES('s404','Bosch','https://jobs.smartrecruiters.com/BoschGroup','company',1,'unchecked',?,?)",(stamp,stamp))
+    candidate={'canonical_url':'https://jobs.smartrecruiters.com/BoschGroup/REQ-404','original_url':'https://jobs.smartrecruiters.com/BoschGroup/REQ-404',
+      'title':'AI Engineer Intern','snippet':'HCMC Internship','source_ids':['s404'],'query_classes':['smartrecruiters_structured'],
+      'query_classes_by_source':{'s404':['smartrecruiters_structured']},'smartrecruiters':{'company':'BoschGroup','id':'REQ-404',
+        'releasedDate':datetime.now(timezone.utc).isoformat(),'acquisition_method':'smartrecruiters_public_api'}}
+    async def discover(*args,**kwargs):
+      return [candidate],{'inventory_reported':1,'records_retrieved':1,'metadata_candidates':1,'pages':1,
+        'acquisition_method':'smartrecruiters_public_api','tinyfetch_attempts':0,'direct_api_pages':1}
+    async def missing(*args,**kwargs):
+      raise SourceAccessError('vacancy_not_found','the individual posting returned HTTP 404')
+    monkeypatch.setattr('services.sync.discover_postings',discover)
+    monkeypatch.setattr('services.sync.fetch_posting_detail',missing)
+    result=asyncio.run(refresh())
+    with connect() as conn:
+      source=conn.execute("SELECT health,access_restricted,failure_category FROM sources WHERE id='s404'").fetchone()
+      queued=conn.execute("SELECT status FROM candidates WHERE canonical_url=?",(candidate['canonical_url'],)).fetchone()
+    assert result['source_results'][0]['status']=='partial'
+    assert source['health']=='partial' and source['access_restricted']==0
+    assert queued['status']=='possibly_unavailable'
+
+
 def test_direct_api_distinguishes_terminal_access_from_transient_failure(monkeypatch):
     import asyncio
     import httpx

@@ -15,6 +15,7 @@ from providers.deepseek import DeepSeekClient, deterministic_explanation
 from providers.jev import JevClient
 from providers.tinyfish import ProviderError, TinyFishClient
 from providers.smartrecruiters import SourceAccessError, company_identifier, discover_postings, fetch_posting_detail
+from providers.tinyagent import TinyAgentClient, is_eligible_source
 from validation_budget import remaining, usage as budget_usage
 from services.discovery import _individual_job_url, _looks_like_posting, discover
 from services.identity import (
@@ -30,15 +31,19 @@ from services.identity import (
 from services.publication_dates import inspect_html
 from services.matching import (
     EXPLANATION_PROMPT_VERSION,
+    JEV_PROMPT_VERSION,
+    RUBRIC_VERSION,
     cv_cache_fingerprint,
     evaluation_fingerprint,
     explanation_fingerprint,
+    recommendation_group,
+    select_cv_evidence,
     legacy_cv_cache_fingerprint,
     legacy_evaluation_fingerprint,
     legacy_explanation_fingerprint,
     normalization_is_legacy_equivalent,
 )
-from services.evidence import build_evidence_registry, upgrade_legacy_explanation
+from services.evidence import build_evidence_registry, resolve_claim_evidence, upgrade_legacy_explanation
 from services.search_planner import get_search_plan
 
 SYNC_LOCK = asyncio.Lock()
@@ -114,6 +119,11 @@ def _merge_candidate(target: dict[str, dict], candidate: dict) -> dict:
     current["query_classes_by_source"] = {sid: sorted(classes) for sid, classes in by_source.items()}
     current["recent_hint"] = bool(current.get("recent_hint") or candidate.get("recent_hint"))
     current["rank"] = min(int(current.get("rank", 10**6)), int(candidate.get("rank", 10**6)))
+    current["priority_score"] = max(float(current.get("priority_score", 0) or 0), float(candidate.get("priority_score", 0) or 0))
+    if candidate.get("smartrecruiters"):
+        current["smartrecruiters"] = candidate["smartrecruiters"]
+    if candidate.get("interactive_job"):
+        current["interactive_job"] = candidate["interactive_job"]
     if not current.get("title") and candidate.get("title"):
         current["title"] = candidate["title"]
     if not current.get("snippet") and candidate.get("snippet"):
@@ -122,13 +132,49 @@ def _merge_candidate(target: dict[str, dict], candidate: dict) -> dict:
 
 
 def _select_candidate_budget(high_priority: list[dict], older_unresolved: list[dict], budget: int, run_number: int) -> tuple[list[dict], int]:
-    """Reserve 25% for old queue work; with tiny budgets, reserve one slot every fourth run."""
+    """Balance source coverage while protecting priority work and the older queue."""
     if budget <= 0:
         return [], 0
     reserve = max(1, budget // 4) if budget >= 4 else (1 if run_number % 4 == 0 else 0)
     reserve = min(len(older_unresolved), reserve)
-    chosen = high_priority[:max(0, budget - reserve)]
-    chosen.extend(older_unresolved[:reserve])
+
+    def fair_prefix(items: list[dict], limit: int, *, already: set[str] | None = None) -> list[dict]:
+        if limit <= 0:
+            return []
+        selected_urls = set(already or ())
+        buckets: dict[str, list[dict]] = {}
+        for item in items:
+            url = item["canonical_url"]
+            if url in selected_urls:
+                continue
+            source_ids = item.get("source_ids") or ["_unscoped"]
+            if isinstance(source_ids, str):
+                source_ids = [source_ids]
+            for source_id in source_ids:
+                buckets.setdefault(str(source_id), []).append(item)
+        source_order = sorted(buckets)
+        if not source_order:
+            return []
+        offset = run_number % len(source_order)
+        source_order = source_order[offset:] + source_order[:offset]
+        result: list[dict] = []
+        while len(result) < limit:
+            made_progress = False
+            for source_id in source_order:
+                candidate = next((item for item in buckets[source_id] if item["canonical_url"] not in selected_urls), None)
+                if candidate is None:
+                    continue
+                selected_urls.add(candidate["canonical_url"])
+                result.append(candidate)
+                made_progress = True
+                if len(result) >= limit:
+                    break
+            if not made_progress:
+                break
+        return result
+
+    chosen = fair_prefix(high_priority, max(0, budget - reserve))
+    chosen.extend(fair_prefix(older_unresolved, reserve, already={item["canonical_url"] for item in chosen}))
     if len(chosen) < budget:
         selected = {item["canonical_url"] for item in chosen}
         remainder = [item for item in high_priority + older_unresolved if item["canonical_url"] not in selected]
@@ -146,7 +192,7 @@ def _partition_candidate_queue(queue_items: list[dict], current_canonicals: set[
             recent_rediscovered.append(item)
         else:
             older_unresolved.append(item)
-    rank = lambda item: (not bool(item.get("recent_hint")), int(item.get("rank", 10**6)))
+    rank = lambda item: (-float(item.get("priority_score", 0) or 0), not bool(item.get("recent_hint")), int(item.get("rank", 10**6)))
     unseen.sort(key=rank)
     recent_rediscovered.sort(key=rank)
     older_unresolved.sort(key=lambda item: (item.get("first_seen_at", ""), int(item.get("attempts", 0))))
@@ -403,7 +449,7 @@ def _persist_job(details: dict, candidate: dict, observed_at: datetime) -> tuple
             posted_at_observed_at = details.get("posted_at_observed_at") if new_posted else existing["posted_at_observed_at"]
             date_evidence_json = json.dumps(details.get("date_evidence") or [], ensure_ascii=False)
             conn.execute(
-                "UPDATE jobs SET title=?,company=?,location=?,employment_type=?,description=?,posted_at=?,posted_at_raw=?,posted_at_source=?,posted_at_confidence=?,posted_at_observed_at=?,date_evidence_json=?,page_metadata_published_date=COALESCE(?,page_metadata_published_date),page_metadata_published_date_raw=COALESCE(?,page_metadata_published_date_raw),page_metadata_date_relation=COALESCE(?,page_metadata_date_relation),normalization_version='fact-text-v2',identity_version='vacancy-identity-v2',apply_url=COALESCE(?,apply_url),external_namespace=COALESCE(?,external_namespace),external_id=COALESCE(?,external_id),content_fingerprint=?,last_seen_at=?,last_verified_at=?,content_changed_at=?,publication_conflict=? WHERE id=?",
+                "UPDATE jobs SET title=?,company=?,location=?,employment_type=?,description=?,posted_at=?,posted_at_raw=?,posted_at_source=?,posted_at_confidence=?,posted_at_observed_at=?,date_evidence_json=?,page_metadata_published_date=COALESCE(?,page_metadata_published_date),page_metadata_published_date_raw=COALESCE(?,page_metadata_published_date_raw),page_metadata_date_relation=COALESCE(?,page_metadata_date_relation),normalization_version='fact-text-v2',identity_version='vacancy-identity-v2',apply_url=COALESCE(?,apply_url),external_namespace=COALESCE(?,external_namespace),external_id=COALESCE(?,external_id),content_fingerprint=?,last_seen_at=?,last_verified_at=?,content_changed_at=?,publication_conflict=?,lifecycle_status='active' WHERE id=?",
                 (details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"], posted_at, posted_at_raw, posted_at_source, posted_at_confidence, posted_at_observed_at, date_evidence_json, details.get("page_metadata_published_date"), details.get("page_metadata_published_date_raw"), details.get("page_metadata_date_relation"), details.get("apply_url"), details.get("external_namespace"), details.get("external_id"), fp, timestamp, timestamp, timestamp if content_changed else existing["content_changed_at"], int(publication_conflict), job_id),
             )
             if new_posted and new_posted != old_posted:
@@ -416,8 +462,8 @@ def _persist_job(details: dict, candidate: dict, observed_at: datetime) -> tuple
             if date_value and date_value > observed_at.date():
                 date_value = None
             conn.execute(
-                "INSERT INTO jobs(id,title,company,location,employment_type,description,posted_at,posted_at_raw,posted_at_source,posted_at_confidence,posted_at_observed_at,date_evidence_json,page_metadata_published_date,page_metadata_published_date_raw,page_metadata_date_relation,normalization_version,identity_version,job_url,apply_url,external_namespace,external_id,content_fingerprint,first_seen_at,last_seen_at,last_verified_at,content_changed_at,publication_conflict) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (job_id, details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"], date_value.isoformat() if date_value else None, details.get("posted_at_raw") if date_value else None, details.get("posted_at_source") if date_value else None, details.get("posted_at_confidence") if date_value else None, details.get("posted_at_observed_at") if date_value else None, json.dumps(details.get("date_evidence") or [], ensure_ascii=False), details.get("page_metadata_published_date"), details.get("page_metadata_published_date_raw"), details.get("page_metadata_date_relation"), "fact-text-v2", "vacancy-identity-v2", details["job_url"], details.get("apply_url"), details.get("external_namespace"), details.get("external_id"), fp, timestamp, timestamp, timestamp, None, int(bool(details.get("publication_conflict") or (details.get("posted_at") and not date_value)))),
+                "INSERT INTO jobs(id,title,company,location,employment_type,description,posted_at,posted_at_raw,posted_at_source,posted_at_confidence,posted_at_observed_at,date_evidence_json,page_metadata_published_date,page_metadata_published_date_raw,page_metadata_date_relation,normalization_version,identity_version,job_url,apply_url,external_namespace,external_id,content_fingerprint,first_seen_at,last_seen_at,last_verified_at,content_changed_at,publication_conflict,lifecycle_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (job_id, details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"], date_value.isoformat() if date_value else None, details.get("posted_at_raw") if date_value else None, details.get("posted_at_source") if date_value else None, details.get("posted_at_confidence") if date_value else None, details.get("posted_at_observed_at") if date_value else None, json.dumps(details.get("date_evidence") or [], ensure_ascii=False), details.get("page_metadata_published_date"), details.get("page_metadata_published_date_raw"), details.get("page_metadata_date_relation"), "fact-text-v2", "vacancy-identity-v2", details["job_url"], details.get("apply_url"), details.get("external_namespace"), details.get("external_id"), fp, timestamp, timestamp, timestamp, None, int(bool(details.get("publication_conflict") or (details.get("posted_at") and not date_value))), "active"),
             )
             is_new = True
             if date_value:
@@ -434,13 +480,15 @@ def _persist_job(details: dict, candidate: dict, observed_at: datetime) -> tuple
 
 def _persist_candidate(candidate: dict, timestamp: str) -> None:
     with connect() as conn:
-        row = conn.execute("SELECT source_ids_json FROM candidates WHERE canonical_url=?", (candidate["canonical_url"],)).fetchone()
+        row = conn.execute("SELECT source_ids_json,discovery_metadata_json FROM candidates WHERE canonical_url=?", (candidate["canonical_url"],)).fetchone()
         ids = set(json_load(row["source_ids_json"], [])) if row else set()
         ids.update(candidate.get("source_ids", []))
+        metadata = json_load(row["discovery_metadata_json"], {}) if row else {}
+        metadata.update({key: candidate[key] for key in ("smartrecruiters", "interactive_job", "query_classes_by_source", "query_terms") if candidate.get(key) is not None})
         conn.execute(
-            "INSERT INTO candidates(canonical_url,original_url,title,snippet,source_ids_json,status,attempts,last_error,first_seen_at,last_seen_at,recent_hint) VALUES(?,?,?,?,?,'queued',0,NULL,?,?,?) "
-            "ON CONFLICT(canonical_url) DO UPDATE SET title=COALESCE(excluded.title,candidates.title),snippet=COALESCE(excluded.snippet,candidates.snippet),source_ids_json=excluded.source_ids_json,last_seen_at=excluded.last_seen_at,recent_hint=MAX(candidates.recent_hint,excluded.recent_hint),status=CASE WHEN candidates.status IN ('failed','needs_review') AND candidates.attempts<3 AND COALESCE(candidates.next_attempt_at,'')<=excluded.last_seen_at THEN 'queued' ELSE candidates.status END",
-            (candidate["canonical_url"], candidate["original_url"], candidate.get("title"), candidate.get("snippet"), json.dumps(sorted(ids)), timestamp, timestamp, int(bool(candidate.get("recent_hint")))),
+            "INSERT INTO candidates(canonical_url,original_url,title,snippet,source_ids_json,status,attempts,last_error,first_seen_at,last_seen_at,recent_hint,priority_score,discovery_metadata_json) VALUES(?,?,?,?,?,'queued',0,NULL,?,?,?,?,?) "
+            "ON CONFLICT(canonical_url) DO UPDATE SET title=COALESCE(excluded.title,candidates.title),snippet=COALESCE(excluded.snippet,candidates.snippet),source_ids_json=excluded.source_ids_json,last_seen_at=excluded.last_seen_at,recent_hint=MAX(candidates.recent_hint,excluded.recent_hint),priority_score=MAX(candidates.priority_score,excluded.priority_score),discovery_metadata_json=excluded.discovery_metadata_json,status=CASE WHEN candidates.status IN ('failed','needs_review','possibly_unavailable') AND candidates.attempts<3 AND COALESCE(candidates.next_attempt_at,'')<=excluded.last_seen_at THEN 'queued' ELSE candidates.status END",
+            (candidate["canonical_url"], candidate["original_url"], candidate.get("title"), candidate.get("snippet"), json.dumps(sorted(ids)), timestamp, timestamp, int(bool(candidate.get("recent_hint"))), float(candidate.get("priority_score", 0) or 0), json.dumps(metadata, ensure_ascii=False)),
         )
 
 
@@ -484,13 +532,150 @@ async def _listing_links(source: dict, client: TinyFishClient, semaphore: asynci
         links = page.get("links", [])
         candidates = _link_candidates(source, links)
         status = "success" if candidates else "partial"
-        listing_error = None if candidates else "Listing page did not expose individual posting links"
+        listing_error = None if candidates else "interaction_required: public listing exposed no individual posting links"
         _cache_listing(source["id"], links, status, listing_error, now_iso())
         return candidates, status, listing_error, 1
     except Exception as exc:
         error = f"{exc.__class__.__name__}: {str(exc)[:180]}"
         _cache_listing(source["id"], [], "failed", error, now_iso())
         return [], "failed", error, 1
+
+
+def _interactive_job_details(candidate: dict, source: dict) -> dict:
+    """Validate a bounded TinyAgent visible-page payload; dates stay unknown."""
+    from providers.tinyagent import _has_substantive_jd, _metadata_company_matches
+
+    value = candidate.get("interactive_job") or {}
+    title = str(value.get("title") or "").strip()
+    company = str(value.get("company") or "").strip()
+    description = str(value.get("description") or "").strip()
+    url = validate_public_url(str(value.get("url") or candidate["original_url"]))
+    if not title or title.casefold() in GENERIC_TITLES:
+        raise ValueError("Interactive listing did not provide a job-specific title")
+    if not company or not _metadata_company_matches(source, company):
+        raise ValueError("Interactive listing did not verify the watched employer")
+    if not _has_substantive_jd(description):
+        raise ValueError("Interactive page did not provide substantive responsibilities and qualifications")
+    return {
+        "title": title[:240], "company": company[:240],
+        "location": str(value.get("location") or "").strip() or None,
+        "employment_type": str(value.get("employment_type") or "").strip() or None,
+        "description": _clean_page_text(description), "posted_at": None,
+        "posted_at_raw": None, "posted_at_source": None, "posted_at_confidence": None,
+        "posted_at_observed_at": None, "date_evidence": [], "publication_conflict": False,
+        "job_url": url, "apply_url": value.get("apply_url"),
+        "external_namespace": None, "external_id": None,
+    }
+
+
+def _tinyagent_runs_today(preferences: dict) -> int:
+    from zoneinfo import ZoneInfo
+
+    zone = ZoneInfo(preferences.get("timezone") or settings.timezone)
+    with connect() as conn:
+        rows = conn.execute("SELECT started_at,summary_json FROM sync_runs WHERE status IN ('success','partial','failed','interrupted','running') ORDER BY started_at DESC LIMIT 50").fetchall()
+    today = now_utc().astimezone(zone).date()
+    runs = 0
+    for row in rows:
+        try:
+            if datetime.fromisoformat(row["started_at"]).astimezone(zone).date() == today:
+                summary = json_load(row["summary_json"], {})
+                runs += int(summary.get("tinyagent_attempts", summary.get("provider_usage", {}).get("tinyagent_runs", 0)) or 0)
+        except (TypeError, ValueError):
+            continue
+    return runs
+
+
+def _promote_compatible_explanation_cache(
+    conn: sqlite3.Connection,
+    job_id: str,
+    job: dict,
+    evaluation: dict,
+    preferences: dict,
+    cv_text: str | None,
+    new_fingerprint: str,
+    evaluation_fp: str,
+) -> tuple[bool, int]:
+    """Re-key an older explanation only after validating every displayed claim."""
+    from pydantic import ValidationError
+    from models import GroundedClaim, JobExplanation, ResolvedEvidence
+
+    linked = conn.execute(
+        "SELECT e.* FROM job_explanations je JOIN explanations e ON e.fingerprint=je.fingerprint WHERE je.job_id=?",
+        (job_id,),
+    ).fetchone()
+    if not linked or linked["fingerprint"] == new_fingerprint or linked["evaluation_fingerprint"] != evaluation_fp:
+        return False, 0
+    try:
+        previous = JobExplanation.model_validate(json_load(linked["result_json"], {}))
+        registry = {
+            item.id: item for item in build_evidence_registry(
+                job.get("description") or "", select_cv_evidence(cv_text, job, preferences),
+                title=job.get("title"), metadata=job, preferences=preferences, evaluation=evaluation,
+            )
+        }
+
+        def revalidate(claim) -> GroundedClaim:
+            evidence = resolve_claim_evidence(
+                claim.text, [item.id for item in claim.evidence], registry,
+            )
+            return GroundedClaim(
+                text=claim.text,
+                evidence=[ResolvedEvidence(**item.citation_dict()) for item in evidence],
+            )
+
+        summary = revalidate(previous.summary)
+        recommendation = revalidate(previous.recommendation)
+        rejected = 0
+
+        def optional(items):
+            nonlocal rejected
+            output = []
+            for claim in items:
+                try:
+                    output.append(revalidate(claim))
+                except (ValueError, ValidationError):
+                    rejected += 1
+            return output
+
+        strengths = optional(previous.strengths)
+        gaps = optional(previous.gaps)
+        if not cv_text and not any(
+            evidence.id == "profile:no-consented-cv"
+            for claim in gaps for evidence in claim.evidence
+        ):
+            text = "Qualification evidence is unknown because no consented CV was supplied."
+            evidence_ids = ["profile:no-consented-cv"]
+            if "jev:qualification_evidence_status" in registry:
+                evidence_ids.append("jev:qualification_evidence_status")
+            evidence = resolve_claim_evidence(text, evidence_ids, registry)
+            gaps.append(GroundedClaim(
+                text=text,
+                evidence=[ResolvedEvidence(**item.citation_dict()) for item in evidence],
+            ))
+        compatible = previous.model_copy(update={
+            "summary": summary, "strengths": strengths[:3], "gaps": gaps[:3],
+            "recommendation": recommendation,
+        })
+    except (ValueError, ValidationError, TypeError, KeyError):
+        return False, 0
+
+    conn.execute(
+        "INSERT OR IGNORE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)",
+        (new_fingerprint, evaluation_fp, compatible.model_dump_json(), linked["model"], EXPLANATION_PROMPT_VERSION,
+         linked["input_tokens"], linked["output_tokens"], linked["created_at"], linked["cv_fingerprint"]),
+    )
+    conn.execute(
+        "INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)",
+        (job_id, new_fingerprint, now_iso()),
+    )
+    retry = conn.execute("SELECT attempts,next_attempt_at,last_error,updated_at FROM explanation_retry_state WHERE fingerprint=?", (linked["fingerprint"],)).fetchone()
+    if retry:
+        conn.execute(
+            "INSERT OR IGNORE INTO explanation_retry_state(fingerprint,attempts,next_attempt_at,last_error,updated_at) VALUES(?,?,?,?,?)",
+            (new_fingerprint, retry["attempts"], retry["next_attempt_at"], retry["last_error"], retry["updated_at"]),
+        )
+    return True, rejected
 
 
 def _load_cv() -> str | None:
@@ -607,7 +792,7 @@ def _promote_compatible_legacy_explanation(conn, job_id: str, job: dict, evaluat
     return cached
 
 
-async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: str | None, summary: dict) -> None:
+async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: str | None, summary: dict, *, include_explanations: bool = True) -> None:
     if not job_ids:
         return
     jev = JevClient()
@@ -625,9 +810,9 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                 continue
             fp = evaluation_fingerprint(job, preferences, cv_text)
             cached = conn.execute("SELECT result_json FROM evaluations WHERE fingerprint=?", (fp,)).fetchone()
-            if not cached:
-                cached = _promote_compatible_legacy_evaluation(conn, job_id, job, preferences, cv_text, fp)
             if cached:
+                cached_result = recommendation_group(json_load(cached["result_json"], {}), job, preferences)
+                conn.execute("UPDATE evaluations SET result_json=? WHERE fingerprint=?", (json.dumps(cached_result, ensure_ascii=False), fp))
                 conn.execute("INSERT OR REPLACE INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (job_id, fp, now_iso()))
                 if fp not in cached_fingerprints:
                     cached_fingerprints.add(fp)
@@ -636,7 +821,8 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
             current = conn.execute("SELECT 1 FROM job_evaluations WHERE job_id=? AND fingerprint=?", (job_id, fp)).fetchone()
             if current:
                 continue
-            unique_misses.setdefault(fp, {"job": job, "job_ids": []})["job_ids"].append(job_id)
+            item = unique_misses.setdefault(fp, {"job": job, "cv_text": select_cv_evidence(cv_text, job, preferences), "job_ids": []})
+            item["job_ids"].append(job_id)
     summary["unique_jev_inputs"] = len(unique_misses)
     cv_fingerprint = cv_cache_fingerprint(cv_text)
     available = max(0, min(30, settings.jev_evaluation_budget))
@@ -649,10 +835,11 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
     async def evaluate_one(fp: str, item: dict):
         async with sem:
             try:
-                result = await jev.evaluate(item["job"], preferences, cv_text)
+                result = await jev.evaluate(item["job"], preferences, item.get("cv_text"))
                 usage = result.pop("usage", {})
+                result = recommendation_group(result, item["job"], preferences)
                 with connect() as conn:
-                    conn.execute("INSERT OR REPLACE INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)", (fp, json.dumps(result), result.get("model", settings.jev_model), "job-fit-v1", "jev-fit-v1", usage.get("input_tokens"), usage.get("output_tokens"), now_iso(), cv_fingerprint))
+                    conn.execute("INSERT OR REPLACE INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)", (fp, json.dumps(result, ensure_ascii=False), result.get("model", settings.jev_model), RUBRIC_VERSION, JEV_PROMPT_VERSION, usage.get("input_tokens"), usage.get("output_tokens"), now_iso(), cv_fingerprint))
                     for jid in item["job_ids"]:
                         conn.execute("INSERT OR REPLACE INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, fp, now_iso()))
                 summary["jev_evaluations"] += 1
@@ -669,12 +856,14 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                 return [], None
 
     outcomes = await asyncio.gather(*(evaluate_one(fp, item) for fp, item in work))
+    if not include_explanations:
+        return
     eligible: dict[str, dict] = {}
     retry_deferred_fingerprints: set[str] = set()
     with connect() as conn:
         for jid in job_ids:
             row = conn.execute(
-                "SELECT j.*,e.result_json FROM jobs j JOIN job_evaluations je ON je.job_id=j.id "
+                "SELECT j.*,e.result_json,je.fingerprint AS linked_evaluation_fingerprint FROM jobs j JOIN job_evaluations je ON je.job_id=j.id "
                 "JOIN evaluations e ON e.fingerprint=je.fingerprint WHERE j.id=?",
                 (jid,),
             ).fetchone()
@@ -682,13 +871,24 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                 continue
             job = dict(row)
             evaluation = json_load(job.pop("result_json"), {})
-            if evaluation.get("decision") not in {"strong", "possible"}:
-                continue
+            linked_eval_fp = job.pop("linked_evaluation_fingerprint")
             eval_fp = evaluation_fingerprint(job, preferences, cv_text)
+            if linked_eval_fp != eval_fp:
+                summary["explanation_skipped_pending_evaluation"] = summary.get("explanation_skipped_pending_evaluation", 0) + 1
+                continue
+            evaluation = recommendation_group(evaluation, job, preferences)
+            conn.execute("UPDATE evaluations SET result_json=? WHERE fingerprint=?", (json.dumps(evaluation, ensure_ascii=False), eval_fp))
+            if evaluation.get("recommendation_group") not in {"priority", "worth_exploring", "adjacent"}:
+                continue
             exp_fp = explanation_fingerprint(job, evaluation, cv_text, preferences)
+            promoted, rejected_claims = _promote_compatible_explanation_cache(
+                conn, jid, job, evaluation, preferences, cv_text, exp_fp, eval_fp,
+            )
+            if rejected_claims:
+                summary["deepseek_optional_claims_rejected"] = summary.get("deepseek_optional_claims_rejected", 0) + rejected_claims
+            if promoted:
+                summary["deepseek_compatible_cache_promotions"] = summary.get("deepseek_compatible_cache_promotions", 0) + 1
             cached = conn.execute("SELECT result_json FROM explanations WHERE fingerprint=?", (exp_fp,)).fetchone()
-            if not cached:
-                cached = _promote_compatible_legacy_explanation(conn, jid, job, evaluation, preferences, cv_text, exp_fp, eval_fp)
             cached_result = json_load(cached["result_json"], {}) if cached else {}
             if cached and not cached_result.get("fallback"):
                 conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, now_iso()))
@@ -722,7 +922,11 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
         job, evaluation, eval_fp = item["job"], item["evaluation"], item["eval_fp"]
         async with sem:
             try:
+                summary["deepseek_explanation_attempts"] = summary.get("deepseek_explanation_attempts", 0) + 1
                 explanation, usage = await deepseek.explain(job, preferences, evaluation, cv_text)
+                rejected_optional = int((getattr(deepseek, "last_explanation_diagnostic", {}) or {}).get("dropped_optional_claim_count", 0) or 0)
+                if rejected_optional:
+                    summary["deepseek_optional_claims_rejected"] = summary.get("deepseek_optional_claims_rejected", 0) + rejected_optional
                 with connect() as conn:
                     conn.execute("INSERT OR REPLACE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)", (exp_fp, eval_fp, explanation.model_dump_json(), settings.deepseek_model, EXPLANATION_PROMPT_VERSION, usage.get("prompt_tokens"), usage.get("completion_tokens"), now_iso(), cv_fingerprint))
                     for jid in item["job_ids"]:
@@ -761,14 +965,14 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
     await asyncio.gather(*(explain_one(fp, item) for fp, item in explain_items))
 
 
-async def refresh(trigger_type: str = "manual", source_id: str | None = None) -> dict:
+async def refresh(trigger_type: str = "manual", source_id: str | None = None, *, force_recheck: bool = False, evaluation_only: bool = False) -> dict:
     if SYNC_LOCK.locked():
         raise RuntimeError("A refresh is already running")
     async with SYNC_LOCK:
-        return await _refresh_locked(trigger_type, source_id)
+        return await _refresh_locked(trigger_type, source_id, force_recheck=force_recheck, evaluation_only=evaluation_only)
 
 
-async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
+async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_recheck: bool = False, evaluation_only: bool = False) -> dict:
     started = now_utc()
     run_id = str(uuid.uuid4())
     CURRENT_PROGRESS.update({"run_id": run_id, "stage": "checking", "message": "Checking watched websites", "updated_at": started.isoformat()})
@@ -783,7 +987,8 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         "duplicate_reconciliations": 0, "detail_fetches_avoided": 0,
         "listing_fetch_urls": 0, "detail_fetch_urls": 0, "jev_evaluations": 0,
         "refinement_llm_requests": 0, "refinement_search_queries": 0,
-        "jev_cache_hits": 0, "deepseek_explanations": 0, "deepseek_cache_hits": 0,
+        "jev_cache_hits": 0, "deepseek_explanations": 0, "deepseek_explanation_attempts": 0, "deepseek_cache_hits": 0,
+        "explanation_skipped_pending_evaluation": 0,
         "evaluation_failures": 0, "explanation_failures": 0, "deepseek_retry_deferred": 0, "evaluation_deferred": 0,
         "explanation_deferred": 0, "jev_input_tokens": 0, "jev_output_tokens": 0,
         "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "errors": [], "source_results": [],
@@ -795,6 +1000,14 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
     acquired_job_ids: set[str] = set()
     try:
         preferences = load_preferences()
+        if evaluation_only:
+            CURRENT_PROGRESS.update({"run_id": run_id, "stage": "evaluating", "message": "Refreshing fit against saved jobs", "updated_at": now_iso()})
+            jobs = _pending_jobs(limit=500)
+            cv_text = _load_cv()
+            await _evaluate_and_explain({row["id"] for row in jobs}, preferences, cv_text, summary)
+            summary["status"] = "partial" if summary["evaluation_failures"] or summary["explanation_failures"] else "success"
+            summary["message"] = "Saved job fit refreshed without rediscovering or refetching job details."
+            return _finish(run_id, summary)
         sources = _sources(enabled_only=True)
         if source_id:
             sources = [source for source in sources if source["id"] == source_id]
@@ -806,8 +1019,10 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         needs_search_plan = any(not company_identifier(source['url']) for source in sources)
         if needs_search_plan:
             plan, plan_hit, plan_error, plan_usage = await get_search_plan(preferences)
+            plan_source = "deterministic_fallback" if plan_error else "cached_deepseek" if plan_hit else "deepseek_generated"
         else:
             plan, plan_hit, plan_error, plan_usage = None, True, None, {}
+            plan_source = "not_used"
         summary["search_plan_cache_hit"] = plan_hit
         summary["deepseek_input_tokens"] += int(plan_usage.get("prompt_tokens", 0) or 0)
         summary["deepseek_output_tokens"] += int(plan_usage.get("completion_tokens", 0) or 0)
@@ -822,13 +1037,13 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         listing_used = 0
         listing_states: dict[str, tuple[str, str | None]] = {}
         structured_metrics: dict[str, dict] = {}
-        detail_metrics = {source["id"]: {"attempted": 0, "verified": 0, "dated": 0, "date_conflicts": 0, "fetch_failures": 0, "latency_ms": 0, "listing_fetch_urls": 0, "tinyfetch_attempts": 0, "direct_api_requests": 0, "recommendations": 0, "planner_only_verified": 0, "planner_only_relevant": 0, "verified_by_query": {}} for source in sources}
+        detail_metrics = {source["id"]: {"attempted": 0, "verified": 0, "dated": 0, "date_conflicts": 0, "fetch_failures": 0, "latency_ms": 0, "listing_fetch_urls": 0, "tinyfetch_attempts": 0, "direct_api_requests": 0, "tinyagent_attempts": 0, "tinyagent_steps": 0, "tinyagent_latency_ms": 0, "recommendations": 0, "planner_only_verified": 0, "planner_only_relevant": 0, "verified_by_query": {}} for source in sources}
         detail_failures: dict[str, list[str]] = {}
         # Refresh source listing snapshots before search, within a small per-run fetch budget.
         for source in sources:
             previous_error = (source.get('last_error') or '').casefold()
             terminal_codes = ('bot_blocked', 'login_required', 'access_denied', 'source_not_found')
-            if source.get('health') == 'blocked' and any(code in previous_error for code in terminal_codes):
+            if not force_recheck and source.get('health') == 'blocked' and any(code in previous_error for code in terminal_codes):
                 code = next(code for code in terminal_codes if code in previous_error)
                 listing_states[source['id']] = ('failed', code)
                 continue
@@ -850,7 +1065,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         async def search_source(source: dict):
             prior_error = (source.get('last_error') or '').casefold()
             terminal_codes = ('bot_blocked', 'login_required', 'access_denied', 'source_not_found')
-            if source.get('health') == 'blocked' and any(code in prior_error for code in terminal_codes):
+            if not force_recheck and source.get('health') == 'blocked' and any(code in prior_error for code in terminal_codes):
                 code = next(code for code in terminal_codes if code in prior_error)
                 return [], ['Source previously returned a terminal access restriction'], 0, {
                     'search_result_count': 0, 'valid_posting_urls': 0, 'rejected_results': 0,
@@ -869,7 +1084,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                     'structured_metadata_candidates': metrics['metadata_candidates'],
                     'structured_pages': metrics['pages'],
                 }
-            return await discover(source, preferences, plan, client, search_sem)
+            return await discover(source, preferences, plan, client, search_sem, plan_source=plan_source)
 
         search_results = await asyncio.gather(*(search_source(source) for source in sources), return_exceptions=True)
         for source, result in zip(sources, search_results):
@@ -889,10 +1104,88 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                 method = structured_metrics[source['id']].get('acquisition_method')
                 if method:
                     with connect() as conn:
-                        conn.execute("UPDATE sources SET acquisition_method=? WHERE id=?", (method, source['id']))
+                        conn.execute("UPDATE sources SET acquisition_method=?,failure_category=NULL,access_restricted=0,retry_eligible=1,coverage_complete=0 WHERE id=?", (method, source['id']))
             source_task_results.append({"source": source, "candidates": candidates, "errors": errors, "query_count": query_count, "listing_status": listing_status, "listing_error": listing_error, "diagnostics": diagnostics})
             summary["search_requests"] += query_count
             summary["search_latency_ms"] += sum(item.get("latency_ms", 0) for item in diagnostics.get("queries", []))
+
+        # Bounded opt-in fallback is limited to the two known public interactive sources.
+        # A zero-job result alone never triggers a browser run.
+        tinyagent_remaining_today = max(0, settings.tinyagent_daily_run_limit - _tinyagent_runs_today(preferences))
+        tinyagent_runs_this_sync = 0
+        if preferences.get("interactive_fallback_enabled") and tinyagent_remaining_today:
+            for entry in source_task_results:
+                source = entry["source"]
+                listing_error = (entry.get("listing_error") or "").casefold()
+                interaction_expected = bool(source.get("interaction_required"))
+                extraction_gap = listing_error.startswith("interaction_required:")
+                if not is_eligible_source(source) or not (interaction_expected or extraction_gap):
+                    continue
+                if source.get("access_restricted"):
+                    continue
+                if source.get("failure_category") == "provider_capability_unavailable" and not force_recheck:
+                    continue
+                if tinyagent_runs_this_sync >= tinyagent_remaining_today or (settings.live_validation_mode and remaining("tinyagent_runs") <= 0):
+                    break
+                tinyagent_runs_this_sync += 1
+                summary["tinyagent_runs"] = tinyagent_runs_this_sync
+                summary["tinyagent_attempts"] = tinyagent_runs_this_sync
+                detail_metrics[source["id"]]["tinyagent_attempts"] += 1
+                # Persist the reservation marker before the external call so a
+                # process crash cannot reset the per-day interaction allowance.
+                with connect() as conn:
+                    conn.execute("UPDATE sync_runs SET summary_json=? WHERE id=?", (json.dumps(summary, ensure_ascii=False), run_id))
+                started_agent = now_utc()
+                try:
+                    agent_result = await TinyAgentClient().discover(source, preferences)
+                    summary["tinyagent_steps"] = summary.get("tinyagent_steps", 0) + int(agent_result.get("num_of_steps") or 0)
+                    summary["tinyagent_latency_ms"] = summary.get("tinyagent_latency_ms", 0) + round((now_utc() - started_agent).total_seconds() * 1000)
+                    detail_metrics[source["id"]]["tinyagent_steps"] += int(agent_result.get("num_of_steps") or 0)
+                    detail_metrics[source["id"]]["tinyagent_latency_ms"] += round((now_utc() - started_agent).total_seconds() * 1000)
+                    if agent_result.get("status") == "blocked":
+                        entry["listing_status"] = "failed"
+                        entry["listing_error"] = "access_denied: interactive source explicitly reported a restriction"
+                        entry["errors"].append("TinyAgent stopped at access restriction; no workaround attempted")
+                        with connect() as conn:
+                            conn.execute("UPDATE sources SET access_restricted=1,retry_eligible=0,failure_category='access_restriction',interaction_required=0 WHERE id=?", (source["id"],))
+                        continue
+                    for index, posting in enumerate(agent_result.get("postings", [])):
+                        try:
+                            canonical = canonicalize_url(posting["url"])
+                            candidate = {
+                                "canonical_url": canonical, "original_url": posting["url"],
+                                "title": posting.get("title"), "snippet": posting.get("location") or "Public interactive listing",
+                                "source_ids": [source["id"]], "query_classes": ["tinyagent_interactive"],
+                                "query_classes_by_source": {source["id"]: ["tinyagent_interactive"]},
+                                "query_terms": {}, "recent_hint": False,
+                                "priority_score": 0.0, "rank": index,
+                                "interactive_job": posting,
+                            }
+                            candidate["priority_score"] = sum(
+                                1 for term in re.findall(r"[\w+#]+", (" ".join(preferences.get("roles", [])) + " " + (preferences.get("desired_work") or "")).casefold())
+                                if len(term) > 2 and term in (posting.get("title", "") + " " + (posting.get("description") or "")).casefold()
+                            )
+                            _merge_candidate(global_candidates, candidate)
+                            entry["candidates"].append(candidate)
+                        except (KeyError, ValueError):
+                            continue
+                    entry["listing_status"] = "partial"
+                    entry["listing_error"] = agent_result.get("coverage_note") or "bounded interactive coverage"
+                    entry["interaction_required"] = True
+                    if agent_result.get("status") in {"partial", "empty"}:
+                        entry["errors"].append("TinyAgent covered only a bounded public listing subset")
+                    with connect() as conn:
+                        conn.execute("UPDATE sources SET acquisition_method='tinyagent_public',interaction_required=1,coverage_complete=0,failure_category=NULL,access_restricted=0,retry_eligible=1 WHERE id=?", (source["id"],))
+                except Exception as exc:
+                    summary["tinyagent_failures"] = summary.get("tinyagent_failures", 0) + 1
+                    entry["listing_status"] = "partial"
+                    entry["listing_error"] = f"TinyAgent: {type(exc).__name__}"
+                    entry["interaction_required"] = True
+                    entry["errors"].append(f"TinyAgent fallback failed: {type(exc).__name__}: {str(exc)[:160]}")
+                    if "403" in str(exc):
+                        entry["provider_capability_failure"] = True
+                        with connect() as conn:
+                            conn.execute("UPDATE sources SET failure_category='provider_capability_unavailable',retry_eligible=0,interaction_required=1 WHERE id=?", (source["id"],))
 
         # The live refinement sample added no verified employer-matched vacancy.
         # Keep the cheaper cached plan expansion and deterministic baseline only.
@@ -942,13 +1235,22 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
             if listing_status == "failed" and not query_count:
                 status = "blocked" if listing_error in {"bot_blocked", "login_required", "access_denied", "source_not_found"} else "failed"
             error_text = "; ".join(errors + ([listing_error] if listing_error else []))[:500] or None
-            last_success = now_iso() if status in {"success", "partial"} else source.get("last_successful_check")
+            terminal_access = listing_error in {"bot_blocked", "login_required", "access_denied", "source_not_found"} or bool(source.get("access_restricted") and not force_recheck)
+            interaction_required = bool(entry.get("interaction_required")) or str(listing_error or "").casefold().startswith("interaction_required:") or bool(source.get("interaction_required")) or source.get("acquisition_method") == "tinyagent_public"
+            provider_capability_failure = bool(entry.get("provider_capability_failure")) or (source.get("failure_category") == "provider_capability_unavailable" and not force_recheck)
+            failure_category = "access_restriction" if terminal_access else "provider_capability_unavailable" if provider_capability_failure else "interaction_required" if interaction_required else "transient" if status in {"partial", "failed"} else None
+            last_success = now_iso() if status == "success" else source.get("last_successful_check")
+            structured_scope = structured_metrics.get(source["id"], {}).get("country_scope")
+            checked_scope = structured_scope or source.get("country_scope") or (", ".join(preferences.get("location", [])) if preferences.get("location") else "No location restriction")
             with connect() as conn:
-                conn.execute("UPDATE sources SET health=?,last_check=?,last_successful_check=?,last_error=?,updated_at=? WHERE id=?", (status, now_iso(), last_success, error_text, now_iso(), source["id"]))
+                conn.execute("UPDATE sources SET health=?,last_check=?,last_successful_check=?,last_error=?,failure_category=?,interaction_required=?,access_restricted=?,retry_eligible=?,coverage_complete=?,last_checked_scope=?,updated_at=? WHERE id=?", (status, now_iso(), last_success, error_text, failure_category, int(interaction_required), int(terminal_access), int(not terminal_access and not provider_capability_failure), int(status == "success"), checked_scope, now_iso(), source["id"]))
             summary["sources_checked"] += 1
             summary["sources_incomplete"] += int(status != "success")
             summary["source_results"].append({
                 "id": source["id"], "name": source["name"], "status": status,
+                "failure_category": failure_category, "interaction_required": interaction_required,
+                "access_restricted": terminal_access, "retry_eligible": not terminal_access and not provider_capability_failure,
+                "coverage_complete": status == "success", "checked_scope": checked_scope,
                 "search_queries": query_count, "search_leads": entry["diagnostics"].get("search_result_count", 0),
                 "valid_posting_urls": entry["diagnostics"].get("valid_posting_urls", len(candidates)),
                 "duplicate_count": entry["diagnostics"].get("duplicate_result_count", 0),
@@ -980,7 +1282,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
 
         with connect() as conn:
             queued = conn.execute(
-                "SELECT * FROM candidates WHERE status='queued' OR (status IN ('failed','needs_review') AND attempts<3 AND next_attempt_at<=?) ORDER BY first_seen_at ASC LIMIT 1000",
+                "SELECT * FROM candidates WHERE status='queued' OR (status IN ('failed','needs_review','possibly_unavailable') AND attempts<3 AND COALESCE(next_attempt_at,'')<=?) ORDER BY priority_score DESC,recent_hint DESC,first_seen_at ASC LIMIT 1000",
                 (timestamp,),
             ).fetchall()
         queue_items = []
@@ -989,6 +1291,9 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         for row in queued:
             item = dict(row)
             item["source_ids"] = json_load(item.get("source_ids_json"), [])
+            discovery_metadata = json_load(item.get("discovery_metadata_json"), {})
+            item.update({key: discovery_metadata[key] for key in ("smartrecruiters", "interactive_job", "query_classes_by_source", "query_terms") if key in discovery_metadata})
+            item["priority_score"] = float(item.get("priority_score") or 0)
             if not active_source_ids.intersection(item.get("source_ids", [])):
                 continue
             current = global_candidates.get(item["canonical_url"])
@@ -1069,6 +1374,21 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                                     if isinstance(exc, SourceAccessError):
                                         detail_metrics[sid]['direct_api_requests'] += 1
                         errors[item['canonical_url']] = getattr(exc, 'code', None) or f'smartrecruiters_detail:{type(exc).__name__}'
+                elif item.get('interactive_job', {}).get('description'):
+                    try:
+                        item_sources, _ = _source_names(item.get("source_ids", []))
+                        source_value = next((value for value in item_sources if value.get("source_type") == "company"), item_sources[0] if item_sources else {})
+                        key = item["canonical_url"]
+                        details = _interactive_job_details(item, source_value)
+                        structured_details[key] = details
+                        pages[key] = {
+                            "url": item["original_url"], "final_url": item["original_url"],
+                            "title": details["title"], "text": details["description"],
+                            "latency_ms": 0, "format": "tinyagent_visible_public_page", "links": [],
+                        }
+                    except Exception as exc:
+                        errors[item["canonical_url"]] = f"tinyagent_verification:{type(exc).__name__}"
+                        ordinary_items.append({**item, "interactive_job": None})
                 else:
                     ordinary_items.append(item)
             try:
@@ -1107,8 +1427,15 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                         code = errors.get(key, "fetch_missing")
                         attempts = int(item.get("attempts") or 0) + 1
                         delay = min(24, 2 ** attempts)
+                        unavailable = str(code).casefold() in {"vacancy_not_found", "http_404", "not_found", "404"}
+                        candidate_status = "possibly_unavailable" if unavailable else "failed"
+                        if unavailable and item.get("smartrecruiters"):
+                            metadata = item["smartrecruiters"]
+                            with connect() as conn:
+                                conn.execute("UPDATE jobs SET lifecycle_status='possibly_unavailable' WHERE external_namespace=? AND external_id=? AND lifecycle_status!='closed'", (f"smartrecruiters.com:{str(metadata.get('company') or '').casefold()}", metadata.get("id")))
                         with connect() as conn:
-                            conn.execute("UPDATE candidates SET status='failed',attempts=?,last_error=?,next_attempt_at=? WHERE canonical_url=?", (attempts, code, (now_utc() + timedelta(hours=delay)).isoformat(), key))
+                            retry_after = now_utc() + (timedelta(days=3) if unavailable else timedelta(hours=delay))
+                            conn.execute("UPDATE candidates SET status=?,attempts=?,last_error=?,next_attempt_at=? WHERE canonical_url=?", (candidate_status, attempts, code, retry_after.isoformat(), key))
                         summary["errors"].append(f"TinyFetch {code}: {key}")
                         summary["detail_observations"].append({
                             "requested_url": item["original_url"], "url": item["original_url"], "source_ids": source_ids,
@@ -1235,6 +1562,9 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
             source_result["updated_jobs"] = metrics.get("updated", 0)
             source_result["detail_latency_ms"] = metrics.get("latency_ms", 0)
             source_result["detail_fetch_failures"] = metrics.get("fetch_failures", 0)
+            source_result["tinyagent_attempts"] = metrics.get("tinyagent_attempts", 0)
+            source_result["tinyagent_steps"] = metrics.get("tinyagent_steps", 0)
+            source_result["tinyagent_latency_ms"] = metrics.get("tinyagent_latency_ms", 0)
             source_result["duplicate_count"] = source_result.get("duplicate_count", 0) + metrics.get("duplicate_count", 0)
             structured = structured_metrics.get(sid, {})
             tinyfetch_attributed = (
@@ -1248,6 +1578,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                 "direct_public_api_requests": metrics.get("direct_api_requests", 0) + structured.get('direct_api_pages', 0),
                 "jev_evaluations_attributed": 0,
                 "deepseek_explanations_attributed": 0,
+                "tinyagent_runs": metrics.get("tinyagent_attempts", 0),
             }
             failures = detail_failures.get(sid, [])
             if failures:
@@ -1262,8 +1593,11 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                 if terminal_block and terminal_code and terminal_code not in combined_error:
                     combined_error = f"{combined_error}; terminal access status: {terminal_code}"
                 source_result["error"] = combined_error[:500]
+                terminal_codes = ("bot_blocked", "login_required", "access_denied", "source_not_found")
+                terminal_access = source_result["status"] == "blocked" and any(code in source_result["error"].casefold() for code in terminal_codes)
+                initial_source = next((item for item in sources if item["id"] == sid), {})
                 with connect() as conn:
-                    conn.execute("UPDATE sources SET health=?,last_error=?,updated_at=? WHERE id=?", (source_result["status"], source_result["error"], now_iso(), sid))
+                    conn.execute("UPDATE sources SET health=?,last_successful_check=?,last_error=?,failure_category=?,access_restricted=?,retry_eligible=?,coverage_complete=0,updated_at=? WHERE id=?", (source_result["status"], initial_source.get("last_successful_check"), source_result["error"], "access_restriction" if terminal_access else "detail_or_coverage_failure", int(terminal_access), int(not terminal_access), now_iso(), sid))
         summary["sources_incomplete"] = sum(1 for result in summary["source_results"] if result["status"] != "success")
 
         # Evaluate previously persisted pending jobs as well as jobs acquired in this run.
@@ -1274,8 +1608,10 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         with connect() as conn:
             for row in conn.execute("SELECT DISTINCT j.id,e.fingerprint,e.result_json,jx.fingerprint AS explanation_fingerprint FROM jobs j JOIN job_evaluations je ON je.job_id=j.id JOIN evaluations e ON e.fingerprint=je.fingerprint LEFT JOIN job_explanations jx ON jx.job_id=j.id WHERE j.id IN (%s)" % (",".join("?" for _ in acquired_job_ids) or "NULL"), list(acquired_job_ids)).fetchall() if acquired_job_ids else []:
                 result = json_load(row["result_json"], {})
-                if result.get("decision") in {"strong", "possible"}:
+                if result.get("recommendation_group") in {"priority", "worth_exploring", "adjacent"}:
                     summary["new_recommendations"] += 1
+                    if result.get("recommendation_group") == "adjacent":
+                        summary["adjacent_recommendations"] = summary.get("adjacent_recommendations", 0) + 1
                     provenance = job_provenance.get(row["id"], {})
                     for sid in provenance.get("sources", set()):
                         source_result = next((item for item in summary["source_results"] if item["id"] == sid), None)

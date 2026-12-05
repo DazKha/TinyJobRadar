@@ -16,8 +16,8 @@ from services.evidence import (
     statement_is_supported,
     upgrade_legacy_explanation,
 )
-from services.matching import evaluation_fingerprint, explanation_fingerprint, legacy_evaluation_fingerprint, legacy_explanation_fingerprint
-from services.sync import _evaluate_and_explain, _persist_job
+from services.matching import JEV_PROMPT_VERSION, RUBRIC_VERSION, evaluation_fingerprint, explanation_fingerprint, legacy_evaluation_fingerprint, legacy_explanation_fingerprint
+from services.sync import _evaluate_and_explain, _persist_job, _promote_compatible_explanation_cache
 
 
 def _job_and_preferences():
@@ -211,20 +211,202 @@ def test_resolver_adds_only_exact_no_cv_profile_evidence_for_cv_limitation():
 
 def test_long_comparison_claim_keeps_each_fact_and_jev_reference_grounded():
     job, prefs = _job_and_preferences()
-    evaluation = {"decision": "possible", "overall_fit": 38, "qualification_alignment": 2}
+    evaluation = {"decision": "possible", "overall_fit": 38, "qualification_alignment": 2, "qualification_evidence_status": "unknown"}
     registry = {item.id: item for item in build_evidence_registry(
         job["description"], None, title=job["title"], metadata=job,
         preferences=prefs, evaluation=evaluation,
     )}
     draft = ExplanationDraftClaim(
-        text="Proceed cautiously: the internship matches the candidate's location, employment-type and seniority preferences, but without a consented CV qualification alignment is very low.",
-        evidence_ids=["jev:qualification_alignment", "profile:no-consented-cv", "job:employment_type", "job:location", "preferences:location", "preferences:employment_type", "preferences:seniority"],
+        text="The internship in Ho Chi Minh City matches your location and internship preferences; qualification evidence is unknown without a consented CV, and Jev qualification alignment is 2.",
+        evidence_ids=["jev:qualification_alignment", "jev:qualification_evidence_status", "profile:no-consented-cv", "job:employment_type", "job:location", "preferences:location", "preferences:employment_type"],
     )
     resolved = DeepSeekClient._resolve_claim(draft, registry)
     assert {item.id for item in resolved.evidence} >= {
-        "jev:qualification_alignment", "profile:no-consented-cv", "job:employment_type",
-        "job:location", "preferences:location", "preferences:employment_type", "preferences:seniority",
+        "jev:qualification_alignment", "jev:qualification_evidence_status", "profile:no-consented-cv", "job:employment_type",
+        "job:location", "preferences:location", "preferences:employment_type",
     }
+
+
+def test_typed_jev_and_profile_claims_are_value_grounded():
+    job, prefs = _job_and_preferences()
+    evaluation = {
+        "decision": "possible", "career_alignment": 82,
+        "qualification_alignment": 48, "qualification_evidence_status": "unknown",
+    }
+    registry = {item.id: item for item in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job,
+        preferences=prefs, evaluation=evaluation,
+    )}
+    valid = resolve_claim_evidence(
+        "Jev marked this as Possible; career alignment is 82 and qualification evidence is unknown without a consented CV.",
+        ["jev:decision", "jev:career_alignment", "jev:qualification_evidence_status", "profile:no-consented-cv"],
+        registry,
+    )
+    assert {item.id for item in valid} == {
+        "jev:decision", "jev:career_alignment", "jev:qualification_evidence_status", "profile:no-consented-cv",
+    }
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(
+            "Jev marked this as Strong and qualification evidence is confirmed.",
+            ["jev:decision", "jev:qualification_evidence_status"], registry,
+        )
+
+
+def test_resolver_removes_redundant_metadata_and_adds_exact_jev_score_ids():
+    job, prefs = _job_and_preferences()
+    evaluation = {
+        "decision": "strong", "overall_fit": 52, "career_alignment": 98,
+        "qualification_alignment": 50, "qualification_evidence_status": "unknown",
+    }
+    registry = {item.id: item for item in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job,
+        preferences=prefs, evaluation=evaluation,
+    )}
+    role_preference = DeepSeekClient._resolve_claim(
+        ExplanationDraftClaim(
+            text="The candidate's stated role preferences include Backend Engineer.",
+            evidence_ids=["preferences:roles", "job:title"],
+        ),
+        registry,
+    )
+    assert [item.id for item in role_preference.evidence] == ["preferences:roles"]
+
+    score_claim = DeepSeekClient._resolve_claim(
+        ExplanationDraftClaim(
+            text="Jev rates overall fit at 52; qualification alignment is 50 and remains unverified without a consented CV.",
+            evidence_ids=["jev:overall_fit", "profile:no-consented-cv", "jev:qualification_evidence_status"],
+        ),
+        registry,
+    )
+    assert {item.id for item in score_claim.evidence} >= {
+        "jev:overall_fit", "jev:qualification_alignment", "jev:qualification_evidence_status", "profile:no-consented-cv",
+    }
+
+
+def test_metadata_citations_cannot_support_conflicting_location_or_employment_claims():
+    job, prefs = _job_and_preferences()
+    registry = {item.id: item for item in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job, preferences=prefs,
+    )}
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(
+            "The role is full-time and located in Hanoi.",
+            ["job:employment_type", "job:location"], registry,
+        )
+
+
+def test_intern_seniority_preference_does_not_imply_internship_employment_type():
+    job, prefs = _job_and_preferences()
+    job["employment_type"] = None
+    job["description"] = "The role requires 2 years (Middle) to 4+ years (Senior) NLP/ML Engineering experience."
+    registry = {item.id: item for item in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job,
+        preferences={**prefs, "seniority": ["Intern", "Fresher", "Junior"]},
+    )}
+    claim = "The candidate's stated seniority preferences are Intern, Fresher, and Junior, while the role requires from 2 years (Middle) to 4+ years (Senior) NLP/ML Engineering experience."
+    resolved = resolve_claim_evidence(
+        claim,
+        ["preferences:seniority", next(key for key, item in registry.items() if key.startswith("jd:") and "2 years" in item.text)],
+        registry,
+    )
+    assert {item.id for item in resolved} == {
+        "preferences:seniority", next(key for key, item in registry.items() if key.startswith("jd:") and "2 years" in item.text),
+    }
+
+
+def test_role_title_match_alone_cannot_support_career_preference_fit():
+    job = {
+        "title": "AI Engineer, GreenNode", "company": "VNG Careers",
+        "location": "Hồ Chí Minh", "employment_type": None,
+        "description": "Develop NLP and ML systems for text moderation and LLM safety.",
+    }
+    prefs = {"roles": ["AI Engineer"], "desired_work": "Build AI agents and RAG applications", "location": ["Ho Chi Minh City"]}
+    registry = {item.id: item for item in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job, preferences=prefs,
+    )}
+    claim = "The role title AI Engineer, GreenNode matches your stated AI Engineer role preference."
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(claim, ["job:title", "preferences:roles"], registry)
+
+
+def test_deepseek_drops_unsupported_optional_title_match_and_keeps_grounded_claims(monkeypatch):
+    job = {
+        "title": "AI Engineer, GreenNode", "company": "VNG Careers",
+        "location": "Hồ Chí Minh", "employment_type": None,
+        "description": "Develop NLP and ML systems for text moderation and LLM safety.\nThe role requires 2 years (Middle) to 4+ years (Senior) NLP/ML Engineering experience.",
+    }
+    prefs = {
+        "roles": ["AI Engineer"], "desired_work": "Build AI agents and RAG applications",
+        "location": ["Ho Chi Minh City"], "seniority": ["Intern", "Fresher", "Junior"],
+    }
+    result = {
+        "decision": "strong", "overall_fit": 44, "career_alignment": 73,
+        "qualification_alignment": 49, "qualification_evidence_status": "unknown",
+    }
+    registry = {item.id: item for item in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job,
+        preferences=prefs, evaluation=result,
+    )}
+    duty = next(item.id for item in registry.values() if item.source == "jd" and "NLP and ML systems" in item.text)
+    requirement = next(item.id for item in registry.values() if item.source == "jd" and "2 years" in item.text)
+
+    async def completion(*args, **kwargs):
+        return {
+            "summary": {"text": "Jev marked this AI Engineer role as Strong with an overall fit score of 44.", "evidence_ids": ["jev:decision", "jev:overall_fit"]},
+            "strengths": [
+                {"text": "The role title AI Engineer, GreenNode matches your stated AI Engineer role preference.", "evidence_ids": ["job:title", "preferences:roles"]},
+                {"text": "The location Hồ Chí Minh matches your location preference.", "evidence_ids": ["job:location", "preferences:location"]},
+            ],
+            "gaps": [
+                {"text": "The candidate's stated seniority preferences are Intern, Fresher, and Junior, while the role requires from 2 years (Middle) to 4+ years (Senior) NLP/ML Engineering experience.", "evidence_ids": ["preferences:seniority", requirement]},
+            ],
+            "recommendation": {"text": "Review this strong Jev result while treating qualification evidence as unknown.", "evidence_ids": ["jev:decision", "profile:no-consented-cv", "jev:qualification_evidence_status"]},
+        }, {"prompt_tokens": 500, "completion_tokens": 100}
+
+    client = DeepSeekClient()
+    monkeypatch.setattr(client, "_json_completion", completion)
+    explanation, _ = asyncio.run(client.explain(job, prefs, result, None))
+    assert explanation.fallback is False
+    assert len(explanation.strengths) == 1
+    assert "location" in explanation.strengths[0].text
+    assert explanation.gaps[0].text.startswith("The candidate's stated seniority preferences")
+    assert explanation.gaps[1].evidence[0].id == "profile:no-consented-cv"
+    assert client.last_explanation_diagnostic["dropped_optional_claim_count"] == 1
+
+
+def test_hcm_location_alias_is_supported_but_vietnam_employer_is_not_location():
+    job, prefs = _job_and_preferences()
+    job["company"] = "VIETNAM Investments Group"
+    job["location"] = "Hồ Chí Minh"
+    registry = {item.id: item for item in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job,
+        preferences=prefs, evaluation={"decision": "strong"},
+    )}
+
+    company_claim = "The AI Engineer role at VIETNAM Investments Group has a strong Jev decision."
+    company_evidence = resolve_claim_evidence(
+        company_claim, ["jev:decision", "job:company"], registry,
+    )
+    assert {item.id for item in company_evidence} == {"jev:decision", "job:company"}
+
+    location_claim = "The role is in Ho Chi Minh City."
+    assert resolve_claim_evidence(location_claim, ["job:location"], registry)[0].text == "Hồ Chí Minh"
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence("The role is in Vietnam.", ["job:company"], registry)
+
+
+def test_employer_claim_requires_exact_employer_evidence():
+    job, prefs = _job_and_preferences()
+    job["company"] = "VIETNAM Investments Group"
+    registry = {item.id: item for item in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job,
+        preferences=prefs, evaluation={"decision": "strong"},
+    )}
+    claim = "Jev marked the role at VIETNAM Investments Group as Strong."
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(claim, ["jev:decision"], registry)
+    resolved = resolve_claim_evidence(claim, ["jev:decision", "job:company"], registry)
+    assert {item.id for item in resolved} == {"jev:decision", "job:company"}
 
 
 def test_legacy_explanation_is_promoted_only_when_each_claim_maps_to_evidence():
@@ -272,6 +454,22 @@ def test_deterministic_fallback_is_labeled_and_keeps_jev_authoritative():
     assert fallback.gaps[0].evidence[0].source == "profile"
 
 
+def test_deterministic_fallback_does_not_reuse_a_requirement_as_a_fit_strength():
+    job, prefs = _job_and_preferences()
+    job["description"] = "Qualifications: Build LLM applications and RAG systems with Python APIs; 3 years of Python experience required."
+    fallback = deterministic_explanation(job, prefs, {"decision": "possible"}, None)
+    assert fallback.gaps
+    assert fallback.strengths == []
+
+
+def test_deterministic_fallback_uses_distinct_responsibility_and_requirement_passages():
+    job, prefs = _job_and_preferences()
+    job["description"] = "Build LLM applications and RAG systems with Python APIs.\nQualifications\nThree years of production Python experience is required."
+    fallback = deterministic_explanation(job, prefs, {"decision": "possible"}, None)
+    if fallback.strengths:
+        assert fallback.strengths[0].evidence[0].quote != fallback.gaps[0].evidence[0].quote
+
+
 def test_explanation_version_does_not_invalidate_compatible_jev_cache(isolated_db, monkeypatch):
     monkeypatch.setattr(settings, "live_validation_mode", False)
     observed = datetime.now(timezone.utc)
@@ -280,13 +478,13 @@ def test_explanation_version_does_not_invalidate_compatible_jev_cache(isolated_d
     job_id, _, _ = _persist_job({**job, "job_url": url, "posted_at": None}, {"canonical_url": url, "original_url": url, "source_ids": []}, observed)
     with connect() as conn:
         stored_job = dict(conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
-        jev_result = {"decision": "possible", "overall_fit": 72, "career_alignment": 80, "qualification_alignment": 50, "confidence": 0.8, "model": settings.jev_model}
+        jev_result = {"decision": "possible", "raw_jev_decision": "possible", "qualification_evidence_status": "unknown", "recommendation_group": "worth_exploring", "overall_fit": 72, "career_alignment": 80, "qualification_alignment": 50, "confidence": 0.8, "model": settings.jev_model}
         eval_fp = evaluation_fingerprint(stored_job, prefs, None)
         exp_fp = explanation_fingerprint(stored_job, jev_result, None, prefs)
         old_eval_fp = legacy_evaluation_fingerprint(stored_job, prefs, None)
         old_exp_fp = legacy_explanation_fingerprint(stored_job, jev_result, None, prefs)
         stamp = observed.isoformat()
-        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (eval_fp, json.dumps(jev_result), settings.jev_model, "job-fit-v1", "jev-fit-v1", stamp))
+        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (eval_fp, json.dumps(jev_result), settings.jev_model, RUBRIC_VERSION, JEV_PROMPT_VERSION, stamp))
         conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (job_id, eval_fp, stamp))
         assert eval_fp != old_eval_fp
 
@@ -324,6 +522,63 @@ def test_explanation_version_does_not_invalidate_compatible_jev_cache(isolated_d
         assert row["prompt_version"] != "deepseek-explanation-v2"
 
 
+def test_explanation_policy_upgrade_promotes_only_claims_valid_under_new_evidence_rules(isolated_db):
+    observed = datetime.now(timezone.utc)
+    job, prefs = _job_and_preferences()
+    job["description"] = "Build LLM applications and RAG systems with Python APIs. Require three years of production experience."
+    url = "https://jobs.example/jobs/policy-upgrade"
+    job_id, _, _ = _persist_job({**job, "job_url": url, "posted_at": None}, {"canonical_url": url, "original_url": url, "source_ids": []}, observed)
+    with connect() as conn:
+        stored_job = dict(conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
+        evaluation = {
+            "decision": "possible", "overall_fit": 72, "career_alignment": 80,
+            "qualification_alignment": 50, "qualification_evidence_status": "unknown",
+            "recommendation_group": "worth_exploring",
+        }
+        evaluation_fp = evaluation_fingerprint(stored_job, prefs, None)
+        new_exp_fp = explanation_fingerprint(stored_job, evaluation, None, prefs)
+        old_exp_fp = "previous-explanation-policy-v6"
+        stamp = observed.isoformat()
+        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (evaluation_fp, json.dumps(evaluation), settings.jev_model, RUBRIC_VERSION, JEV_PROMPT_VERSION, stamp))
+        conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (job_id, evaluation_fp, stamp))
+        registry = {item.id: item for item in build_evidence_registry(
+            stored_job["description"], None, title=stored_job["title"], metadata=stored_job,
+            preferences=prefs, evaluation=evaluation,
+        )}
+        duty = next(item for item in registry.values() if item.source == "jd" and "Build LLM" in item.text)
+        requirement = next(item for item in registry.values() if item.source == "jd" and "three years" in item.text)
+        title = registry["job:title"]
+        role_pref = registry["preferences:roles"]
+        jev_decision = registry["jev:decision"]
+        no_cv = registry["profile:no-consented-cv"]
+        good_strength = GroundedClaim(
+            text="The responsibilities build LLM applications, aligning with your desired work.",
+            evidence=[ResolvedEvidence(**duty.citation_dict()), ResolvedEvidence(**registry["preferences:desired_work"].citation_dict())],
+        )
+        bad_title_strength = GroundedClaim(
+            text="The role title matches your AI Engineer role preference.",
+            evidence=[ResolvedEvidence(**title.citation_dict()), ResolvedEvidence(**role_pref.citation_dict())],
+        )
+        summary = GroundedClaim(text="Jev marked this as Possible.", evidence=[ResolvedEvidence(**jev_decision.citation_dict())])
+        gap = GroundedClaim(text="Qualification evidence is unknown without a consented CV.", evidence=[ResolvedEvidence(**no_cv.citation_dict())])
+        recommendation = GroundedClaim(text="The posting requires three years of production experience.", evidence=[ResolvedEvidence(**requirement.citation_dict())])
+        previous = JobExplanation(summary=summary, strengths=[good_strength, bad_title_strength], gaps=[gap], recommendation=recommendation)
+        conn.execute("INSERT INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,NULL)", (old_exp_fp, evaluation_fp, previous.model_dump_json(), settings.deepseek_model, "deepseek-explanation-evidence-id-v3-typed-claims", 400, 80, stamp))
+        conn.execute("INSERT INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (job_id, old_exp_fp, stamp))
+
+        promoted, rejected = _promote_compatible_explanation_cache(
+            conn, job_id, stored_job, evaluation, prefs, None, new_exp_fp, evaluation_fp,
+        )
+        row = conn.execute("SELECT e.result_json FROM job_explanations je JOIN explanations e ON e.fingerprint=je.fingerprint WHERE je.job_id=?", (job_id,)).fetchone()
+        updated = JobExplanation.model_validate(json.loads(row["result_json"]))
+
+    assert promoted is True
+    assert rejected == 1
+    assert len(updated.strengths) == 1
+    assert updated.strengths[0].text == good_strength.text
+    assert updated.gaps[0].evidence[0].id == "profile:no-consented-cv"
+
+
 def test_failed_live_explanation_displays_fallback_then_honors_cooldown(isolated_db, monkeypatch):
     monkeypatch.setattr(settings, "live_validation_mode", False)
     observed = datetime.now(timezone.utc)
@@ -332,10 +587,10 @@ def test_failed_live_explanation_displays_fallback_then_honors_cooldown(isolated
     job_id, _, _ = _persist_job({**job, "job_url": url, "posted_at": None}, {"canonical_url": url, "original_url": url, "source_ids": []}, observed)
     with connect() as conn:
         stored_job = dict(conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
-        evaluation = {"decision": "possible", "overall_fit": 68, "career_alignment": 83, "qualification_alignment": 38, "confidence": 0.7, "model": settings.jev_model}
+        evaluation = {"decision": "possible", "raw_jev_decision": "possible", "qualification_evidence_status": "unknown", "recommendation_group": "worth_exploring", "overall_fit": 68, "career_alignment": 83, "qualification_alignment": 38, "confidence": 0.7, "model": settings.jev_model}
         eval_fp = evaluation_fingerprint(stored_job, prefs, None)
         stamp = observed.isoformat()
-        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (eval_fp, json.dumps(evaluation), settings.jev_model, "job-fit-v1", "jev-fit-v1", stamp))
+        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (eval_fp, json.dumps(evaluation), settings.jev_model, RUBRIC_VERSION, JEV_PROMPT_VERSION, stamp))
         conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (job_id, eval_fp, stamp))
 
     counts = {"jev": 0, "deepseek": 0}

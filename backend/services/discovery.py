@@ -5,6 +5,7 @@ import re
 from urllib.parse import urlsplit
 
 from providers.tinyfish import TinyFishClient
+from providers.smartrecruiters import country_scope_for
 from services.identity import canonicalize_url, validate_public_url
 
 
@@ -24,7 +25,7 @@ def _recent_search_hint(title: str, snippet: str) -> bool:
 
 def _domain_query(source: dict, terms: list[str], preferences: dict, location_aliases: list[str], seniority_aliases: list[str]) -> tuple[str, list[str]]:
     domain = TinyFishClient.domain_for(source["url"])
-    locations = location_aliases or preferences.get("location", []) or ["Vietnam"]
+    locations = location_aliases or preferences.get("location", [])
     seniority = seniority_aliases or preferences.get("seniority", [])
     location = " OR ".join(dict.fromkeys(value.strip() for value in locations[:3] if value.strip()))
     seniority_text = " OR ".join(dict.fromkeys(value.strip() for value in seniority[:3] if value.strip()))
@@ -48,18 +49,15 @@ def _matches_company_source(source: dict, title: str, snippet: str, url: str) ->
     return not markers or all(marker in f"{title} {snippet} {url}".casefold() for marker in markers)
 
 
-def build_queries(source: dict, preferences: dict, plan) -> list[tuple[str, list[str] | None, str, list[str]]]:
+def build_queries(source: dict, preferences: dict, plan, *, plan_source: str = "deepseek_generated") -> list[tuple[str, list[str] | None, str, list[str]]]:
     """Keep one deterministic baseline query and add one separately measurable plan expansion."""
     roles = [value.strip() for value in preferences.get("roles", []) if value.strip()]
-    work = (preferences.get("desired_work") or "").casefold()
-    adjacent = []
-    if any(word in work for word in ("llm", "agent", "rag", "genai", "ai ")):
-        adjacent.extend(["AI Engineer", "LLM Engineer", "Machine Learning Engineer"])
-    if any(word in work for word in ("backend", "api", "service", "python")):
-        adjacent.extend(["Backend Engineer", "Software Engineer", "Platform Engineer"])
-    if not adjacent:
-        adjacent = ["Software Engineer", "Backend Engineer", "Product Engineer"]
-    deterministic = list(dict.fromkeys(roles[:5] + adjacent[:3])) or ["Software Engineer", "Backend Engineer"]
+    work = preferences.get("desired_work") or ""
+    work_terms = [
+        value.strip(" .:-") for value in re.split(r"[,;\n]|\band\b", work, flags=re.I)
+        if len(value.strip(" .:-")) >= 3
+    ][:5]
+    deterministic = list(dict.fromkeys(roles[:5] + work_terms[:3])) or ["open roles"]
     baseline, domains = _domain_query(source, deterministic, preferences, preferences.get("location", []), preferences.get("seniority", []))
     output = [(baseline, domains, "deterministic", deterministic)]
 
@@ -71,11 +69,12 @@ def build_queries(source: dict, preferences: dict, plan) -> list[tuple[str, list
     plan_seniority = [value for value in getattr(plan, "seniority_aliases", []) if value]
     if complement:
         query, plan_domains = _domain_query(source, complement[:8], preferences, plan_locations, plan_seniority)
-        output.append((query, plan_domains, "planner_complement", complement[:8]))
+        query_class = "deterministic_expansion" if plan_source == "deterministic_fallback" else "planner_complement"
+        output.append((query, plan_domains, query_class, complement[:8]))
     return output[:2]
 
 
-async def discover(source: dict, preferences: dict, plan, client: TinyFishClient, semaphore: asyncio.Semaphore) -> tuple[list[dict], list[str], int, dict]:
+async def discover(source: dict, preferences: dict, plan, client: TinyFishClient, semaphore: asyncio.Semaphore, *, plan_source: str = "deepseek_generated") -> tuple[list[dict], list[str], int, dict]:
     candidates: dict[str, dict] = {}
     errors: list[str] = []
     query_count = 0
@@ -83,13 +82,13 @@ async def discover(source: dict, preferences: dict, plan, client: TinyFishClient
     rejected_results = 0
     duplicate_results = 0
     query_metrics: list[dict] = []
-    for query, domains, query_class, terms in build_queries(source, preferences, plan):
+    for query, domains, query_class, terms in build_queries(source, preferences, plan, plan_source=plan_source):
         metric = {"class": query_class, "terms": terms, "results": 0, "valid_urls": 0, "unique_urls": 0, "duplicates": 0, "rejected": 0, "latency_ms": 0}
         before = asyncio.get_running_loop().time()
         try:
             query_count += 1
             async with semaphore:
-                response = await client.search(query, include_domains=domains)
+                response = await client.search(query, include_domains=domains, location=country_scope_for(source, preferences))
             metric["latency_ms"] = round((asyncio.get_running_loop().time() - before) * 1000)
             results = response.get("results", [])
             metric["results"] = len(results)
@@ -175,7 +174,7 @@ async def discover(source: dict, preferences: dict, plan, client: TinyFishClient
 def build_refinement_query(source: dict, preferences: dict, keyword: str, plan) -> tuple[str, list[str]]:
     """Build exactly one source-scoped refinement query from a validated keyword."""
     domain = TinyFishClient.domain_for(source["url"])
-    location = " OR ".join(plan.location_aliases[:2]) or "Vietnam"
+    location = " OR ".join(plan.location_aliases[:2])
     seniority = " OR ".join(plan.seniority_aliases[:2])
     company = source["name"] if source["source_type"] == "company" else ""
     company = " ".join(token for token in company.split() if token.casefold() not in {"career", "careers", "jobs", "job", "company", "board"})

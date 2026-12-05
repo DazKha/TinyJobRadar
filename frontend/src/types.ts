@@ -8,6 +8,13 @@ export type Source = {
   last_check?: string | null
   last_successful_check?: string | null
   last_error?: string | null
+  country_scope?: string | null
+  last_checked_scope?: string | null
+  failure_category?: string | null
+  interaction_required?: boolean
+  access_restricted?: boolean
+  retry_eligible?: boolean
+  coverage_complete?: boolean
 }
 
 export type Evaluation = {
@@ -16,6 +23,10 @@ export type Evaluation = {
   career_alignment: number
   qualification_alignment: number
   confidence?: number | null
+  qualification_evidence_status?: 'confirmed' | 'unknown' | 'explicit_gaps' | 'mixed'
+  hard_constraint_status?: 'none' | 'conflict' | 'unknown'
+  recommendation_group?: 'priority' | 'worth_exploring' | 'adjacent' | 'needs_review' | 'not_relevant'
+  raw_jev_decision?: string
 }
 
 export type ExplanationEvidence = { id: string; source: 'jd' | 'cv' | 'profile' | 'jev' | 'preferences' | 'job'; quote: string }
@@ -51,6 +62,7 @@ export type Job = {
   evaluation?: Evaluation | null
   explanation?: Explanation | null
   publication_history?: { posted_at?: string | null; posted_at_raw?: string | null; evidence_source?: string | null; confidence: string; observed_at: string; event_type: string }[]
+  lifecycle_status?: 'active' | 'possibly_unavailable' | 'closed' | 'unknown'
 }
 
 export type Preferences = {
@@ -59,6 +71,7 @@ export type Preferences = {
   location: string[]
   seniority: string[]
   employment_type: string[]
+  interactive_fallback_enabled: boolean
   daily_refresh_enabled: boolean
   daily_refresh_time: string
   timezone: string

@@ -1,0 +1,204 @@
+{
+  "version": "daily-match-review-v1",
+  "reviewed_at": "2026-12-05",
+  "reviewer_note": "Labels were assigned from verified vacancy text before this sprint's Jev runs. This is a small, intentionally varied review set, not hiring ground truth. Synthetic CV text is fictional and has no personal data.",
+  "profiles": {
+    "no_cv": {
+      "description": "Career preferences are available; candidate qualifications are unknown because no CV was consented.",
+      "cv_text": null
+    },
+    "synthetic_cv": {
+      "description": "Fictional final-year Computer Science student; strong project evidence in Python/FastAPI, React/TypeScript, Docker, LLM/RAG and tool-using agents; no full-time professional experience; no embedded C/C++, hardware, PCB design, production fine-tuning, or client-consulting experience. Explicitly able to obtain a university-stamped internship recommendation letter.",
+      "cv_text": "Final-year Computer Science student, expected graduation in 2027. The university can issue an official stamped internship recommendation letter. Projects: Built a Python FastAPI service for an LLM study assistant with retrieval-augmented generation, chunking, evaluation examples, and a React/TypeScript interface. Built a tool-using AI agent with structured tool calls, API integration, input validation, and prompt-injection tests. Deployed class and personal projects with Docker and GitHub Actions; used PostgreSQL and basic AWS services. Completed coursework in machine learning, data structures, operating systems, and software engineering. No full-time professional employment or multi-year industry experience. No embedded C/C++, microcontroller, PCB/ECAD, automotive diagnostic, production model fine-tuning, or technical client-consulting experience."
+    }
+  },
+  "preferences": {
+    "roles": ["AI Engineer", "Software Engineer", "Backend Engineer"],
+    "desired_work": "Build AI agents, LLM applications, RAG systems and backend APIs",
+    "location": ["Ho Chi Minh City", "HCMC"],
+    "seniority": ["Intern", "Fresher", "Junior"],
+    "employment_type": ["Internship", "Full-time"]
+  },
+  "jobs": [
+    {
+      "key": "bosch_ai_intern",
+      "title": "AI Engineer Intern",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164986785-ai-engineer-intern",
+      "database": "runtime/acquisition_smartrecruiters.sqlite3",
+      "review_note": "GenAI prototyping, AI/ML support and interactive learning tools align strongly. Internship eligibility includes third/final-year student status and a mandatory stamped university letter. Without a CV those conditions are unknown; the synthetic profile documents both. The original 2026-12-03 SmartRecruiters releasedDate is retained with source evidence.",
+      "labels": {
+        "no_cv": {"career_relevance": "high", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "worth_exploring", "uncertainty": "High career match; student and letter eligibility cannot be verified without profile evidence."},
+        "synthetic_cv": {"career_relevance": "high", "qualification_evidence_status": "mixed", "qualification_alignment": "partial", "group": "worth_exploring", "uncertainty": "Student and letter requirements are supported; depth in model training/data work remains project-level."}
+      }
+    },
+    {
+      "key": "vig_ai_agent_fullstack",
+      "title": "AI Developer (Full-Stack | AI/Agent Applications)",
+      "company": "Vietnam Investments Group / Vietnam Food",
+      "url": "https://www.vietnamworks.com/ai-developer-full-stack-ai-agent-applications-1795674985249999531-2135279-jv",
+      "database": "runtime/live_validation_discovery_sprint.sqlite3",
+      "review_note": "Actual work spans Python/FastAPI, React, LLM/agent features and workflow automation. The source asks for at least one year of backend and frontend experience, a degree, cloud and Docker; a project-focused student profile does not establish the professional year.",
+      "labels": {
+        "no_cv": {"career_relevance": "high", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "worth_exploring", "uncertainty": "Strong responsibility match, but degree and one-year full-stack requirement are unknown."},
+        "synthetic_cv": {"career_relevance": "high", "qualification_evidence_status": "mixed", "qualification_alignment": "partial", "group": "worth_exploring", "uncertainty": "Project evidence supports the stack; the mandatory professional-experience requirement is not met by the synthetic profile."}
+      }
+    },
+    {
+      "key": "suntek_game_ai_developer",
+      "title": "AI Developer",
+      "company": "Suntek",
+      "url": "https://www.vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+      "database": "runtime/live_validation_discovery_sprint.sqlite3",
+      "review_note": "Responsibilities build generative AI/LLM features, AI APIs, agents and game automation. Requirements list a relevant degree and 1-4 years in AI/ML/software development; Unity/game experience is a plus rather than a must-have.",
+      "labels": {
+        "no_cv": {"career_relevance": "high", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "worth_exploring", "uncertainty": "The role is highly relevant; degree and 1-4 years cannot be checked."},
+        "synthetic_cv": {"career_relevance": "high", "qualification_evidence_status": "explicit_gaps", "qualification_alignment": "gaps", "group": "worth_exploring", "uncertainty": "LLM/API projects support technical overlap; the stated professional experience and degree are not documented."}
+      }
+    },
+    {
+      "key": "navigos_backend_genai",
+      "title": "Backend Engineer (Generative AI)",
+      "company": "VietnamWorks / Navigos Group",
+      "url": "https://www.vietnamworks.com/backend-engineer-generative-ai-1793843397252231380-2127940-jv?placement=2127941&qs=0&searchType=2&sortBy=date",
+      "database": "runtime/live_validation_discovery_sprint.sqlite3",
+      "review_note": "Directly builds production GenAI search/recommendation, agents and RAG, with relevance, latency and cost concerns. Mandatory conditions include a degree and two or more years of professional software engineering; synthetic project evidence does not satisfy the years requirement.",
+      "labels": {
+        "no_cv": {"career_relevance": "high", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "worth_exploring", "uncertainty": "Career fit is direct, while degree and two-year professional requirement are unknown."},
+        "synthetic_cv": {"career_relevance": "high", "qualification_evidence_status": "explicit_gaps", "qualification_alignment": "gaps", "group": "worth_exploring", "uncertainty": "Project stack aligns; no professional experience or production ownership is documented."}
+      }
+    },
+    {
+      "key": "vng_guardrails_ai",
+      "title": "AI Engineer, GreenNode",
+      "company": "VNG Careers",
+      "url": "https://career.vng.com.vn/tim-kiem-viec-lam/chi-tiet/6879-ai-engineer-greennode-vi",
+      "database": "runtime/live_validation_discovery_sprint.sqlite3",
+      "review_note": "Actual duties cover LLM safety, guardrails, prompt-injection defense, moderation, safety benchmarks and production APIs. Vietnamese requirements state 2 years (middle) to 4+ years (senior), fine-tuning, NLP/ML and production experience; profile absence means unknown, while synthetic CV has explicit years/production gaps.",
+      "labels": {
+        "no_cv": {"career_relevance": "high", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "worth_exploring", "uncertainty": "The responsibilities fit; seniority and mandatory experience cannot be confirmed without profile evidence."},
+        "synthetic_cv": {"career_relevance": "high", "qualification_evidence_status": "explicit_gaps", "qualification_alignment": "gaps", "group": "worth_exploring", "uncertainty": "Prompt-injection project evidence is relevant, but the 2+ years, model fine-tuning and production-safety requirements are absent."}
+      }
+    },
+    {
+      "key": "bosch_ai_agent_contract",
+      "title": "AI/Agent Engineers (1-year contract)",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000157727964--sx-eit-mm-ai-agent-engineers-1-year-contract-",
+      "database": "runtime/live_validation_discovery_sprint.sqlite3",
+      "review_note": "AI-agent responsibilities align, but the verified posting is explicitly a contract and the profile selects internship/full-time employment. This is a user preference conflict independent of CV evidence.",
+      "labels": {
+        "no_cv": {"career_relevance": "high", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "not_relevant", "uncertainty": "Career-related but incompatible with the explicit employment-type preference."},
+        "synthetic_cv": {"career_relevance": "high", "qualification_evidence_status": "mixed", "qualification_alignment": "partial", "group": "not_relevant", "uncertainty": "Project evidence is relevant; explicit contract mismatch remains decisive."}
+      }
+    },
+    {
+      "key": "bosch_junior_ai_developer",
+      "title": "Junior Artificial Intelligence Developer",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000143064799--bd-junior-artificial-inteligence-developer",
+      "database": "runtime/live_validation_discovery_sprint.sqlite3",
+      "review_note": "Verified AI development posting. The generic junior label and actual AI duties are more probative than title similarity; the preserved JD describes model/AI engineering responsibilities. User is early-career.",
+      "labels": {
+        "no_cv": {"career_relevance": "high", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "worth_exploring", "uncertainty": "The career direction aligns; candidate prerequisites cannot be verified without CV evidence."},
+        "synthetic_cv": {"career_relevance": "high", "qualification_evidence_status": "mixed", "qualification_alignment": "partial", "group": "worth_exploring", "uncertainty": "AI projects support the direction; production/model-development depth is not established."}
+      }
+    },
+    {
+      "key": "bosch_backend_api_intern",
+      "title": "Software Developer Intern (Backend/JavaScript/APIs/CI/CD)",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000158706539--bd-software-developer-intern-backend-javascript-apis-ci-cd-",
+      "database": "runtime/live_validation_product.sqlite3",
+      "review_note": "A generic software title whose responsibilities explicitly include backend APIs, JavaScript, integration and CI/CD. Actual work is relevant even without an AI-specific title; internship and project evidence align, while professional depth remains unknown.",
+      "labels": {
+        "no_cv": {"career_relevance": "high", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "worth_exploring", "uncertainty": "Responsibilities fit backend/software interests; candidate experience is unknown."},
+        "synthetic_cv": {"career_relevance": "high", "qualification_evidence_status": "confirmed", "qualification_alignment": "supported", "group": "priority", "uncertainty": "Project evidence covers Python APIs, React/TypeScript, Docker and CI; exact team-specific stack experience remains limited."}
+      }
+    },
+    {
+      "key": "bosch_javascript_product_intern",
+      "title": "JavaScript Developer Intern",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000163835629--bd-javascript-developer-intern-6-month-fulltime-internship-",
+      "database": "runtime/acquisition_smartrecruiters.sqlite3",
+      "review_note": "A product-development internship centered on JavaScript business workflows, global product features and agile/CI/CD practices. It is software-product adjacent, but not an AI/backend role.",
+      "labels": {
+        "no_cv": {"career_relevance": "medium", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "adjacent", "uncertainty": "Useful general product engineering exposure but not the stated AI/RAG/backend focus."},
+        "synthetic_cv": {"career_relevance": "medium", "qualification_evidence_status": "mixed", "qualification_alignment": "partial", "group": "adjacent", "uncertainty": "React/TypeScript projects are relevant; deeper JavaScript product experience is not established."}
+      }
+    },
+    {
+      "key": "bosch_devops_intern",
+      "title": "DevOps Engineer Intern",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164987409-devops-engineer-intern",
+      "database": "runtime/acquisition_smartrecruiters.sqlite3",
+      "review_note": "Python automation, Jenkins, software integration and CI/CD make the role adjacent to backend tooling. It also requires third/final-year status and a stamped university recommendation letter.",
+      "labels": {
+        "no_cv": {"career_relevance": "medium", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "adjacent", "uncertainty": "Automation and scripting overlap; study and mandatory letter eligibility are unknown."},
+        "synthetic_cv": {"career_relevance": "medium", "qualification_evidence_status": "mixed", "qualification_alignment": "partial", "group": "adjacent", "uncertainty": "Student/letter and Python/CI evidence are present; Jenkins and embedded integration are not documented."}
+      }
+    },
+    {
+      "key": "bosch_embedded_intern",
+      "title": "Embedded Software Engineer Intern",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164987199-embedded-software-engineer-intern",
+      "database": "runtime/acquisition_smartrecruiters.sqlite3",
+      "review_note": "Although the title says Software Engineer, the verified duties and study requirements focus on embedded software/electrical/automation/mechatronics. This sample checks false positives from title-only matching.",
+      "labels": {
+        "no_cv": {"career_relevance": "low", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "not_relevant", "uncertainty": "The actual responsibilities are outside the stated AI, LLM and backend direction."},
+        "synthetic_cv": {"career_relevance": "low", "qualification_evidence_status": "explicit_gaps", "qualification_alignment": "gaps", "group": "not_relevant", "uncertainty": "The candidate explicitly lacks embedded C/C++, hardware and related coursework."}
+      }
+    },
+    {
+      "key": "bosch_embedded_fresher",
+      "title": "Fresher Embedded Software Engineers (C/C++)",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000165159254--bgsv-30-fresher-embedded-software-engineers-c-c-",
+      "database": "runtime/acquisition_smartrecruiters.sqlite3",
+      "review_note": "Early-career software title but specialist C/C++ embedded responsibilities; included to test preference conflict between career level and actual work.",
+      "labels": {
+        "no_cv": {"career_relevance": "low", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "not_relevant", "uncertainty": "Fresher level is attractive but work content is embedded rather than AI/backend."},
+        "synthetic_cv": {"career_relevance": "low", "qualification_evidence_status": "explicit_gaps", "qualification_alignment": "gaps", "group": "not_relevant", "uncertainty": "The synthetic profile has no C/C++ or embedded-system evidence."}
+      }
+    },
+    {
+      "key": "bosch_product_development",
+      "title": "Product Development Engineer (R&D)",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000163650159--r-d-product-development-engineer",
+      "database": "runtime/acquisition_smartrecruiters.sqlite3",
+      "review_note": "The product is an automotive diagnostic/fuel-system component; duties cover design, bill of materials, quality, supply chain, validation and stakeholder coordination, not software product engineering.",
+      "labels": {
+        "no_cv": {"career_relevance": "low", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "not_relevant", "uncertainty": "The word product is misleading for this software/AI career direction; actual work is component engineering."},
+        "synthetic_cv": {"career_relevance": "low", "qualification_evidence_status": "explicit_gaps", "qualification_alignment": "gaps", "group": "not_relevant", "uncertainty": "The profile lacks automotive component, supply-chain and validation engineering evidence."}
+      }
+    },
+    {
+      "key": "bosch_pcb_layout_expert",
+      "title": "PCB Layout Expert — Automotive HPC Embedded Platforms",
+      "company": "Bosch Group",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000164009009-pcb-layout-expert-automotive-hpc-embedded-platforms",
+      "database": "runtime/acquisition_smartrecruiters.sqlite3",
+      "review_note": "The posting mentions AI-enabled automation incidentally, but core work is senior PCB layout, high-speed routing, DFM and supplier coordination with 10+ years specialist experience.",
+      "labels": {
+        "no_cv": {"career_relevance": "low", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "not_relevant", "uncertainty": "Incidental AI-assisted tooling does not make PCB-layout work relevant."},
+        "synthetic_cv": {"career_relevance": "low", "qualification_evidence_status": "explicit_gaps", "qualification_alignment": "gaps", "group": "not_relevant", "uncertainty": "The profile has no PCB/ECAD evidence or ten years of specialist experience."}
+      }
+    },
+    {
+      "key": "synthetic_ai_technical_consultant",
+      "title": "AI Solutions Consultant — Agent and Automation Delivery",
+      "company": "Controlled synthetic fixture",
+      "url": null,
+      "kind": "controlled_fixture",
+      "description": "Responsibilities: Discover client workflows and translate business requirements into AI and automation designs. Prototype LLM agents, connect APIs and retrieval systems, test failure cases and present delivery options to customer teams. Qualifications: Three years of technical consulting or solution engineering, strong customer workshop and documentation experience, and demonstrated production AI deployment. Preferred: Python, RAG, agent tool use and workflow automation.",
+      "review_note": "Controlled fixture only; no live posting exists. It covers technical consulting and customer-facing AI automation, which were absent from the verified source sample. The candidate's project evidence is relevant, but client consulting and three years of production delivery are not documented.",
+      "labels": {
+        "no_cv": {"career_relevance": "medium", "qualification_evidence_status": "unknown", "qualification_alignment": "unknown", "group": "adjacent", "uncertainty": "The AI implementation overlaps with the desired work; the consulting format and experience bar are not yet aligned."}
+      }
+    }
+  ]
+}

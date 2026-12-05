@@ -3,9 +3,10 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
+import unicodedata
 
 
-EVIDENCE_SEGMENTATION_VERSION = "evidence-segments-v1"
+EVIDENCE_SEGMENTATION_VERSION = "evidence-segments-v4-career-duty-grounding"
 
 _HEADING = re.compile(
     r"^(?:responsibilities|qualifications?|requirements?|about (?:the )?role|about us|what you(?:'|’)ll do|what we(?:'|’)re looking for|job description|benefits|your profile)\s*:?[.]?$",
@@ -49,7 +50,189 @@ def statement_is_supported(statement: str, evidence: str | list[str]) -> bool:
     evidence_numbers = set(re.findall(r"\b\d+(?:[.,]\d+)?%?\b", evidence_text))
     if claim_numbers - evidence_numbers:
         return False
+    if _contradicts_polarity_or_modality(statement, evidence_text, overlap):
+        return False
+    claim_experience = _experience_constraint(statement)
+    evidence_experience = _experience_constraint(evidence_text)
+    if claim_experience and evidence_experience and claim_experience != evidence_experience:
+        return False
     return len(overlap) >= (2 if len(words) >= 8 else 1)
+
+
+def _fold_phrase(value: str) -> str:
+    value = unicodedata.normalize("NFKD", value.casefold()).replace("đ", "d")
+    value = "".join(char for char in value if not unicodedata.combining(char))
+    return " ".join(re.findall(r"[a-z0-9+#]+", value))
+
+
+def _value_appears(statement: str, value: str) -> bool:
+    folded_statement, folded_value = _fold_phrase(statement), _fold_phrase(value)
+    if not folded_value:
+        return False
+    if folded_value in folded_statement:
+        return True
+    if folded_value == "ho chi minh city" and (
+        "ho chi minh" in folded_statement or "hcmc" in folded_statement.split()
+    ):
+        return True
+    value_words = [word for word in folded_value.split() if word not in {"the", "of", "and", "at"}]
+    return bool(value_words) and all(word in folded_statement.split() for word in value_words)
+
+
+def _mentions_location_fact(statement: str) -> bool:
+    folded = _fold_phrase(statement)
+    if any(term in folded for term in ("location", "located", "based in", "remote", "hybrid", "on site", "ho chi minh", "hcmc", "hanoi", "da nang", "singapore")):
+        return True
+    return bool(re.search(r"\b(?:in|from|based in)\s+vietnam\b", folded))
+
+
+def _mentions_employer_fact(statement: str) -> bool:
+    if re.search(r"\b(?:company|employer)\b", statement, re.I):
+        return True
+    return bool(re.search(r"\bat\s+(?!least\b)[A-Z][A-Za-z0-9&.'-]*(?:\s+[A-Z][A-Za-z0-9&.'-]*){0,5}", statement))
+
+
+def _status_terms(status: str) -> set[str]:
+    value = status.casefold().replace("_", " ")
+    if value == "strong":
+        return {"strong"}
+    if value == "possible":
+        return {"possible", "plausible"}
+    if value == "not relevant":
+        return {"not relevant", "low relevance", "irrelevant"}
+    if value == "insufficient evidence":
+        return {"insufficient evidence", "not enough evidence", "evidence is insufficient"}
+    if value == "needs review":
+        return {"needs review", "requires review", "review"}
+    if value == "unknown":
+        return {"unknown", "unverified", "not verified", "cannot be confirmed", "not confirmed", "unavailable"}
+    if value == "confirmed":
+        return {"confirmed", "documented", "supported by the cv", "supported by the resume"}
+    if value == "explicit gaps":
+        return {"explicit gap", "qualification gap", "missing qualification", "lacks a qualification", "not demonstrated"}
+    if value == "mixed":
+        return {"mixed", "some qualifications are supported", "both supported and missing"}
+    return {value}
+
+
+def _structured_evidence_supports(statement: str, segment: EvidenceSegment) -> bool:
+    """Validate claims about compact, typed metadata without treating labels as prose."""
+    folded = statement.casefold()
+    if segment.id.startswith("job:"):
+        key = segment.id.split(":", 1)[1]
+        value = segment.text
+        if key == "employment_type":
+            if "intern" in value.casefold():
+                return bool(re.search(r"\bintern(?:ship)?\b", folded))
+            if "full-time" in value.casefold():
+                return bool(re.search(r"\bfull[ -]time\b", folded))
+            if "part-time" in value.casefold():
+                return bool(re.search(r"\bpart[ -]time\b", folded))
+        return _value_appears(statement, value)
+    if segment.id.startswith("jev:"):
+        key, _, value = segment.text.partition(":")
+        value = value.strip()
+        if key == "decision":
+            return any(_fold_phrase(term) in _fold_phrase(statement) for term in _status_terms(value))
+        if key == "qualification_evidence_status":
+            return any(_fold_phrase(term) in _fold_phrase(statement) for term in _status_terms(value))
+        if key in {"overall_fit", "career_alignment", "qualification_alignment", "confidence"}:
+            label = key.replace("_", " ")
+            has_label = label in _fold_phrase(statement)
+            has_value = bool(re.search(rf"(?<!\d){re.escape(value)}(?:\.0+)?(?!\d)", statement))
+            return has_label and has_value
+    if segment.id == "profile:no-consented-cv":
+        unavailable = bool(re.search(
+            r"\b(?:no|without|missing|not provided|not supplied|unavailable|unknown|cannot be confirmed|can't be confirmed|not verified)\b.{0,55}\b(?:consented\s+)?(?:cv|resume|qualification evidence|candidate evidence)\b|\b(?:cv|resume|qualification evidence|candidate evidence)\b.{0,55}\b(?:unavailable|unknown|not provided|not supplied|cannot be confirmed|can't be confirmed|not verified)\b",
+            folded,
+        ))
+        return unavailable and not bool(re.search(r"\byou\s+(?:have|know|use|built|developed|are proficient|are experienced)\b", folded))
+    return False
+
+
+def claim_references_typed_field(statement: str, segment: EvidenceSegment) -> bool:
+    """Tell direct contradictions from an unrelated, extra structured citation."""
+    folded = statement.casefold()
+    if segment.id == "profile:no-consented-cv":
+        return bool(re.search(r"\b(?:cv|resume|qualification evidence|candidate evidence)\b", folded))
+    if segment.id.startswith("jev:"):
+        key = segment.id.split(":", 1)[1]
+        if key in {"overall_fit", "career_alignment", "qualification_alignment", "confidence"}:
+            return key.replace("_", " ") in _fold_phrase(statement) or bool(re.search(r"\b\d+(?:\.\d+)?\b", statement)) and any(term in folded for term in ("score", "alignment", "fit", "confidence"))
+        if key == "qualification_evidence_status":
+            return any(term in folded for term in ("qualification", "evidence status", "unknown", "confirmed", "gap", "unverified"))
+        if key == "decision":
+            return any(term in folded for term in ("jev", "decision", "strong", "possible", "not relevant", "insufficient evidence", "needs review"))
+    if segment.id == "job:title":
+        preference_only = any(term in folded for term in ("preference", "preferred role", "career direction")) and not any(term in folded for term in ("job title", "position is", "role is", "this role as", "the title"))
+        return not preference_only and any(term in folded for term in ("role", "position", "job title", "title", "opportunity"))
+    if segment.id == "job:company":
+        return any(term in folded for term in ("company", "employer")) or bool(re.search(r"\bat\s+(?!least\b)[a-z0-9]", folded))
+    if segment.id == "job:location":
+        return _mentions_location_fact(statement)
+    if segment.id == "job:employment_type":
+        return bool(re.search(r"\b(?:internship|full[ -]time|part[ -]time|contract|employment type)\b", folded))
+    return False
+
+
+def claim_evidence_is_relevant(statement: str, segment: EvidenceSegment) -> bool:
+    if segment.source == "preferences":
+        return bool(_meaningful_tokens(statement) & _meaningful_tokens(segment.text))
+    if segment.source in {"jd", "cv"}:
+        return statement_is_supported(statement, segment.text)
+    if _structured_evidence_supports(statement, segment):
+        return True
+    return claim_references_typed_field(statement, segment)
+
+
+def _experience_constraint(text: str) -> tuple[str, ...] | None:
+    number_words = {
+        "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+        "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+        "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14", "fifteen": "15",
+        "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19", "twenty": "20",
+    }
+    number = r"(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)"
+    match = re.search(
+        rf"\b(?:(at least|minimum(?: of)?|more than|over|up to|between)\s+)?({number})\s*(?:(?:-|to|and)\s*({number})\s*)?(?:\+\s*)?(years?|months?)\b",
+        text.casefold(),
+    )
+    if not match:
+        return None
+    qualifier, low, high, unit = match.groups()
+    low = number_words.get(low, low)
+    high = number_words.get(high, high or "") if high else ""
+    return (" ".join((qualifier or "").split()), low, high, unit.rstrip("s"))
+
+
+def _claim_context(text: str, token: str, radius: int = 6) -> list[str]:
+    tokens = [value.casefold() for value in _TOKEN.findall(text)]
+    target = token.casefold()
+    return [" ".join(tokens[max(0, index - radius):index + radius + 1]) for index, value in enumerate(tokens) if value == target]
+
+
+def _contradicts_polarity_or_modality(claim: str, evidence: str, shared: set[str]) -> bool:
+    negation = re.compile(r"\b(?:not|never|no|without|isn't|aren't|doesn't|don't|cannot|can't|optional|not required)\b")
+    required = re.compile(r"\b(?:required|requires?|must|mandatory|need to|minimum)\b")
+    preferred = re.compile(r"\b(?:preferred|nice to have|bonus|optional|desirable|plus)\b")
+    for token in shared:
+        claim_contexts = _claim_context(claim, token)
+        evidence_contexts = _claim_context(evidence, token)
+        if not claim_contexts or not evidence_contexts:
+            continue
+        claim_negated = any(negation.search(value) for value in claim_contexts)
+        evidence_negated = any(negation.search(value) for value in evidence_contexts)
+        if claim_negated != evidence_negated:
+            return True
+        claim_required = any(required.search(value) for value in claim_contexts)
+        claim_preferred = any(preferred.search(value) for value in claim_contexts)
+        evidence_required = any(required.search(value) for value in evidence_contexts)
+        evidence_preferred = any(preferred.search(value) for value in evidence_contexts)
+        if claim_required and evidence_preferred and not evidence_required:
+            return True
+        if claim_preferred and evidence_required and not claim_required:
+            return True
+    return False
 
 
 def claim_sources_are_sufficient(
@@ -61,8 +244,24 @@ def claim_sources_are_sufficient(
     sources = {item.source for item in evidence}
     ids = {item.id for item in evidence}
     texts = [item.text for item in evidence]
-    if not statement_is_supported(statement, texts):
+    supported_by_one_passage = any(
+        statement_is_supported(statement, item.text)
+        or _structured_evidence_supports(statement, item)
+        for item in evidence
+    )
+    # Long model-written claims often contain a valid typed Jev status plus a
+    # short explanation. Typed evidence is checked against its exact value above;
+    # free-text source passages still need an explicit lexical connection.
+    if not supported_by_one_passage and not statement_is_supported(statement, texts):
         return False
+
+    # When a claim explicitly invokes a typed value, a citation to that value must
+    # agree with the prose. This rejects metadata and Jev citations used as labels
+    # without requiring the model to repeat the database field name verbatim.
+    for item in evidence:
+        if item.id.startswith(("job:", "jev:")) or item.id == "profile:no-consented-cv":
+            if not _structured_evidence_supports(statement, item):
+                return False
 
     folded = statement.casefold()
     preference_context = (
@@ -70,9 +269,38 @@ def claim_sources_are_sufficient(
         "user's goal", "candidate's interest", "candidate's goal", "stated interest",
         "stated goal", "career direction", "role preference",
     )
-    is_preference_comparison = any(term in folded for term in preference_context)
+    has_preference_context = any(term in folded for term in preference_context)
+    is_preference_comparison = has_preference_context and bool(re.search(
+        r"\b(?:match(?:es)?|align(?:s|ed)?|overlap(?:s)?|consistent with|suits|supports?|while|whereas|compared with|compared to|versus)\b",
+        folded,
+    ))
+    candidate_claim = bool(re.search(
+        r"\b(?:you (?:have|possess|know|use|built|developed|used|worked|are proficient|are experienced|are qualified)|your (?:skills?|experience|background|projects?) (?:includes?|shows?|demonstrates?|proves?)?|you(?:'ve| have) worked|candidate has|candidate is experienced)\b",
+        folded,
+    ))
+    if candidate_claim and "cv" not in sources:
+        return False
     if is_preference_comparison:
         if "preferences" not in sources or not ({"jd", "job", "cv", "jev"} & sources):
+            return False
+
+    role_interest_claim = is_preference_comparison and any(
+        term in folded for term in ("role preference", "career direction", "desired work", "work interest", "role title", "career goal")
+    )
+    if role_interest_claim:
+        title = registry.get("job:title") if registry else None
+        substantive_jd = [
+            item for item in evidence
+            if item.source == "jd" and (title is None or item.text != title.text)
+        ]
+        # A title can establish what the vacancy is called, but a title match
+        # cannot establish career fit. Require a relevant substantive JD passage.
+        if not any(statement_is_supported(statement, item.text) for item in substantive_jd):
+            return False
+
+    if _mentions_employer_fact(statement):
+        employer = registry.get("job:company") if registry else next((item for item in evidence if item.id == "job:company"), None)
+        if not employer or employer.id not in ids or not _structured_evidence_supports(statement, employer):
             return False
 
     # A preference passage can establish what the user wants, but cannot establish
@@ -100,11 +328,15 @@ def claim_sources_are_sufficient(
         len(_meaningful_tokens(location) & _meaningful_tokens(statement)) >= 1
         for location in known_job_locations
     )
-    mentions_location = any(term in folded for term in location_terms) or mentions_preferred_location or mentions_job_location
+    mentions_location = _mentions_location_fact(statement) or any(term in folded for term in location_terms) or mentions_preferred_location or mentions_job_location
     cited_job_location_matches = bool(job_locations)
     cited_jd_location_matches = any(
         len(_meaningful_tokens(location) & _meaningful_tokens(text)) >= 1
         for location in (*known_preference_locations, *known_job_locations) for text in jd_texts
+    ) or any(
+        _mentions_location_fact(text)
+        and bool(_meaningful_tokens(statement) & _meaningful_tokens(text))
+        for text in jd_texts
     )
     if mentions_location and not (cited_job_location_matches or cited_jd_location_matches):
         return False
@@ -118,7 +350,9 @@ def claim_sources_are_sufficient(
         if not preferred or not actual or not (_meaningful_tokens(preferred.text) & _meaningful_tokens(actual.text)):
             return False
 
-    employment_terms = ("intern", "internship", "full-time", "part-time", "contract", "employment type")
+    # "Intern" can be a seniority preference. Only explicit "internship" says
+    # the vacancy's employment form.
+    employment_terms = ("internship", "full-time", "part-time", "contract", "employment type")
     if any(term in folded for term in employment_terms) and "job:employment_type" not in ids:
         jd_supports_type = "jd" in sources and any(
             any(term in text.casefold() for term in employment_terms if term != "employment type")
@@ -128,7 +362,6 @@ def claim_sources_are_sufficient(
             return False
     employment_preference_claim = (
         ("employment type" in folded or "employment preference" in folded)
-        or ("entry level" in folded or "entry-level" in folded or "intern-level" in folded)
         or ("internship" in folded and any(term in folded for term in ("preferred", "preference for", "matches your")))
     )
     if is_preference_comparison and employment_preference_claim and "preferences:employment_type" not in ids:
@@ -269,7 +502,7 @@ def build_evidence_registry(
             text = ""
         if text:
             registry.append(EvidenceSegment(f"preferences:{key}", "preferences", text))
-    for key in ("decision", "overall_fit", "career_alignment", "qualification_alignment", "confidence"):
+    for key in ("decision", "overall_fit", "career_alignment", "qualification_alignment", "qualification_evidence_status", "confidence"):
         value = (evaluation or {}).get(key)
         if value is not None:
             registry.append(EvidenceSegment(f"jev:{key}", "jev", f"{key}: {value}"))
@@ -295,11 +528,11 @@ def resolve_claim_evidence(statement: str, evidence_ids: list[str], registry: di
     required: set[str] = set()
     # Preserve the paired evidence that the source checks above required.
     folded = statement.casefold()
-    if any(term in folded for term in ("location", "located", "based in", "ho chi minh", "hcmc", "hanoi", "da nang", "vietnam", "remote", "hybrid", "on-site", "onsite")):
+    if _mentions_location_fact(statement):
         for evidence_id in ("job:location", "preferences:location"):
             if evidence_id in seen:
                 required.add(evidence_id)
-    if any(term in folded for term in ("intern", "full-time", "part-time", "contract", "employment type")):
+    if any(term in folded for term in ("internship", "full-time", "part-time", "contract", "employment type")):
         for evidence_id in ("job:employment_type", "preferences:employment_type"):
             if evidence_id in seen:
                 required.add(evidence_id)

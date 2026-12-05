@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, HttpUrl, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 SourceType = Literal["company", "job_board"]
@@ -15,6 +15,12 @@ class SourceInput(BaseModel):
     url: str = Field(min_length=8, max_length=2048)
     source_type: SourceType
     enabled: bool = True
+    country_scope: str | None = Field(default=None, max_length=2, pattern=r"^[A-Za-z]{2}$")
+
+    @field_validator("country_scope")
+    @classmethod
+    def normalize_country_scope(cls, value: str | None) -> str | None:
+        return value.strip().upper() if value and value.strip() else None
 
 
 class SourceUpdate(BaseModel):
@@ -22,6 +28,12 @@ class SourceUpdate(BaseModel):
     url: str | None = Field(default=None, min_length=8, max_length=2048)
     source_type: SourceType | None = None
     enabled: bool | None = None
+    country_scope: str | None = Field(default=None, max_length=2, pattern=r"^[A-Za-z]{2}$")
+
+    @field_validator("country_scope")
+    @classmethod
+    def normalize_country_scope(cls, value: str | None) -> str | None:
+        return value.strip().upper() if value and value.strip() else None
 
 
 class Preferences(BaseModel):
@@ -30,6 +42,7 @@ class Preferences(BaseModel):
     location: list[str] = Field(default_factory=list, max_length=20)
     seniority: list[str] = Field(default_factory=list, max_length=12)
     employment_type: list[str] = Field(default_factory=list, max_length=12)
+    interactive_fallback_enabled: bool = False
     daily_refresh_enabled: bool = False
     daily_refresh_time: str = "08:00"
     timezone: str = "Asia/Ho_Chi_Minh"

@@ -8,36 +8,48 @@ import uuid
 from config import ROOT
 
 
-# Previous authorization caps plus this sprint's explicit additional authorization.
+# Prior observed usage plus this sprint's explicit additional authorization.
 CAPS = {
-    "tinysearch": 126,
-    "tinyfetch_urls": 306,
-    "jev_evaluations": 115,
-    "deepseek_planning": 20,
-    # Cumulative ledger was 37 at this sprint's start; the user approved 50 more.
-    "deepseek_explanations": 87,
-    "tinyagent_runs": 0,
+    "tinysearch": 99,
+    "tinyfetch_urls": 251,
+    "jev_evaluations": 102,
+    "deepseek_planning": 7,
+    "deepseek_explanations": 111,
+    "tinyagent_runs": 5,
 }
 BASELINE_USAGE = {
-    "tinysearch": 26,
-    "tinyfetch_urls": 56,
-    "jev_evaluations": 15,
-    "deepseek_planning": 5,
-    "deepseek_explanations": 14,
+    "tinysearch": 49,
+    "tinyfetch_urls": 151,
+    "jev_evaluations": 42,
+    "deepseek_planning": 7,
+    "deepseek_explanations": 81,
     "tinyagent_runs": 0,
 }
 APPROVED_ADDITIONAL = {
-    "tinysearch": 100,
-    "tinyfetch_urls": 250,
-    "jev_evaluations": 100,
-    "deepseek_planning": 15,
-    "deepseek_explanations": 50,
-    "tinyagent_runs": 0,
+    "tinysearch": 50,
+    "tinyfetch_urls": 100,
+    "jev_evaluations": 60,
+    "deepseek_planning": 0,
+    "deepseek_explanations": 30,
+    "tinyagent_runs": 5,
 }
-COST_CEILING_USD = 0.90  # $0.10 headroom below the user's $1 maximum for estimate variance.
+BASELINE_DEEPSEEK_INPUT_TOKENS = 98_869
+BASELINE_DEEPSEEK_OUTPUT_TOKENS = 22_547
+BASELINE_JEV_INPUT_TOKENS = 42_860
 DEEPSEEK_PEAK_INPUT_USD_PER_M = 0.30
-DEEPSEEK_PEAK_OUTPUT_USD_PER_M = 1.20
+DEEPSEEK_PEAK_OUTPUT_USD_PER_M = 3.96
 JEV_INPUT_USD_PER_M = 0.042
+BASELINE_COST_USD = (
+    BASELINE_DEEPSEEK_INPUT_TOKENS * DEEPSEEK_PEAK_INPUT_USD_PER_M
+    + BASELINE_DEEPSEEK_OUTPUT_TOKENS * DEEPSEEK_PEAK_OUTPUT_USD_PER_M
+    + BASELINE_JEV_INPUT_TOKENS * JEV_INPUT_USD_PER_M
+) / 1_000_000
+COST_CEILING_USD = BASELINE_COST_USD + 2.0
+# Current TinyFish public pricing lists TinySearch and TinyFetch as free. Counts
+# remain quota-limited; only TinyAgent draws from the wallet.
+TINYSEARCH_MAX_USD_PER_REQUEST = 0.0
+TINYFETCH_MAX_USD_PER_URL = 0.0
+TINYAGENT_USD_PER_STEP = 0.016
 LEDGER = ROOT / "runtime" / "live_validation_usage.json"
 _LOCK = threading.Lock()
 
@@ -47,6 +59,13 @@ def _read() -> dict:
         data = json.loads(LEDGER.read_text())
     except (FileNotFoundError, json.JSONDecodeError):
         data = dict(BASELINE_USAGE)
+        data.update({
+            "deepseek_input_tokens": BASELINE_DEEPSEEK_INPUT_TOKENS,
+            "deepseek_output_tokens": BASELINE_DEEPSEEK_OUTPUT_TOKENS,
+            "jev_input_tokens": BASELINE_JEV_INPUT_TOKENS,
+            "jev_output_tokens": 2_872,
+            "estimated_cost_usd": BASELINE_COST_USD,
+        })
     for key, initial in BASELINE_USAGE.items():
         data.setdefault(key, initial)
     data.setdefault("estimated_cost_usd", 0.0)
@@ -55,6 +74,14 @@ def _read() -> dict:
     data.setdefault("deepseek_output_tokens", 0)
     data.setdefault("jev_input_tokens", 0)
     data.setdefault("jev_output_tokens", 0)
+    # Reprice the cumulative recorded token counts at today's official peak
+    # rates; an older stored estimate may use retired prices.
+    token_estimate = (
+        int(data["deepseek_input_tokens"]) * DEEPSEEK_PEAK_INPUT_USD_PER_M
+        + int(data["deepseek_output_tokens"]) * DEEPSEEK_PEAK_OUTPUT_USD_PER_M
+        + int(data["jev_input_tokens"]) * JEV_INPUT_USD_PER_M
+    ) / 1_000_000
+    data["estimated_cost_usd"] = max(float(data["estimated_cost_usd"]), token_estimate)
     return data
 
 
@@ -78,19 +105,19 @@ def consume(key: str, amount: int = 1) -> None:
         _write(data)
 
 
-def _reserve(category: str, estimated_cost: float, input_bytes: int, max_output_tokens: int) -> str:
-    if category not in {"deepseek_planning", "deepseek_explanations", "jev_evaluations"}:
+def _reserve(category: str, estimated_cost: float, input_bytes: int, max_output_tokens: int, count: int = 1) -> str:
+    if category not in {"deepseek_planning", "deepseek_explanations", "jev_evaluations", "tinysearch", "tinyfetch_urls", "tinyagent_runs"}:
         raise ValueError(f"No billable reservation is defined for {category}")
     with _LOCK:
         data = _read()
-        if data.get(category, 0) + 1 > CAPS[category]:
+        if count < 1 or data.get(category, 0) + count > CAPS[category]:
             raise RuntimeError(f"Approved live-validation cap reached for {category}")
         reserved = sum(float(value) for value in data["reserved_costs"].values())
         actual = float(data.get("estimated_cost_usd", 0.0))
         if actual + reserved + estimated_cost > COST_CEILING_USD:
-            raise RuntimeError("Conservative live-validation cost reserve reached the $0.90 stop limit")
+            raise RuntimeError("Conservative live-validation cost reserve reached the authorized $2.00 incremental stop limit")
         token = str(uuid.uuid4())
-        data[category] = data.get(category, 0) + 1
+        data[category] = data.get(category, 0) + count
         data["reserved_costs"][token] = round(estimated_cost, 8)
         _write(data)
         return token
@@ -109,6 +136,38 @@ def begin_jev_request(request_bytes: int) -> str:
     input_token_bound = int(request_bytes * 1.35) + 1024
     estimate = input_token_bound * JEV_INPUT_USD_PER_M / 1_000_000
     return _reserve("jev_evaluations", estimate, request_bytes, 0)
+
+
+def begin_tinyfish_request(category: str, units: int = 1) -> str:
+    """Reserve at the most expensive currently published TinyFish tier."""
+    if category == "tinysearch":
+        estimate = TINYSEARCH_MAX_USD_PER_REQUEST * units
+    elif category == "tinyfetch_urls":
+        estimate = TINYFETCH_MAX_USD_PER_URL * units
+    else:
+        raise ValueError(f"Not a TinyFish Search/Fetch budget category: {category}")
+    return _reserve(category, estimate, 0, 0, count=units)
+
+
+def begin_tinyagent_run(max_steps: int) -> str:
+    if not 1 <= max_steps <= 10:
+        raise ValueError("TinyAgent is restricted to at most 10 browser steps per run")
+    # The documented agent may use one additional step to summarize when its limit is reached.
+    estimated_cost = (max_steps + 1) * TINYAGENT_USD_PER_STEP
+    return _reserve("tinyagent_runs", estimated_cost, 0, 0)
+
+
+def settle_fixed_reservation(reservation: str, actual_cost: float | None = None) -> None:
+    """Finalize a fixed-cost request. Unknown execution outcomes keep the full reservation."""
+    if actual_cost is None:
+        return
+    with _LOCK:
+        data = _read()
+        reserved = data["reserved_costs"].pop(reservation, None)
+        if reserved is None:
+            return
+        data["estimated_cost_usd"] = round(float(data.get("estimated_cost_usd", 0.0)) + max(0.0, float(actual_cost)), 8)
+        _write(data)
 
 
 def settle_request(reservation: str, provider: str, input_tokens: int | None, output_tokens: int | None = None) -> None:
@@ -138,7 +197,9 @@ def settle_request(reservation: str, provider: str, input_tokens: int | None, ou
 
 def usage() -> dict:
     with _LOCK:
-        return _read()
+        data = _read()
+        _write(data)
+        return data
 
 
 def remaining(key: str) -> int:
