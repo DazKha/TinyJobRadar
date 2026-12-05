@@ -12,6 +12,16 @@ TinyJobRadar uses TinyFish for public-web acquisition, Jev for the primary fit d
 
 Official references: [TinySearch API](https://docs.tinyfish.ai/tinysearch/api/search), [TinyFetch API reference](https://docs.tinyfish.ai/tinyfetch/reference), [TinyFish pricing](https://www.tinyfish.ai/pricing).
 
+## SmartRecruiters public postings
+
+- Employer listing: `GET https://api.smartrecruiters.com/v1/companies/{companyIdentifier}/postings?country=vn&limit=100&offset=0`. The response provides `totalFound`, `offset`, `limit`, and `content`. TinyJobRadar verifies those paging fields and fetches every advertised listing record before calculating metadata-eligible candidates; the reported inventory is not confused with the records returned in a partial response.
+- Posting detail: `GET https://api.smartrecruiters.com/v1/companies/{companyIdentifier}/postings/{postingId}`. TinyJobRadar uses the employer identifier plus posting ID as strong identity and requires the detail response ID and release date to agree with the listing record. It reads `jobAd.sections.jobDescription` and `qualifications` and rejects a record without both substantive sections.
+- `releasedDate` is the posting's release/published date. It is **not** a generic modification timestamp and does not claim when an evergreen vacancy was first created. The adapter preserves the raw timestamp, normalized date, and `smartrecruiters_released_date` provenance.
+- SmartRecruiters public docs describe the listing and detail endpoint fields but do not define a request quota or price for this unauthenticated public endpoint. TinyJobRadar keeps this route limited to the explicit SmartRecruiters source and uses no redirects. Access-denied/not-found responses block the source; transient HTTP failures remain retryable.
+- The live TinyFetch `format=json` probe returned a rendered document tree of paragraph nodes for a SmartRecruiters JSON endpoint, not the original object. The schema-validated TinyFetch JSON/code-node decoder rejects that lossy representation and the adapter uses the fixed public API URL directly after this observed response. It remembers the source capability, so subsequent refreshes do not repeat known-lossy probes. Other sources continue through TinySearch/TinyFetch.
+
+Official references: [SmartRecruiters endpoints](https://developers.smartrecruiters.com/docs/endpoints) and [SmartRecruiters objects](https://developers.smartrecruiters.com/docs/objects).
+
 ## TypeSafe Jev / System One
 
 - `POST https://api.typesafe.ai/v1/systemone`, Bearer authentication, JSON body containing `model`, `state`, and named `questions`.

@@ -14,6 +14,7 @@ from db import connect, json_load
 from providers.deepseek import DeepSeekClient
 from providers.jev import JevClient
 from providers.tinyfish import ProviderError, TinyFishClient
+from providers.smartrecruiters import SourceAccessError, company_identifier, discover_postings, fetch_posting_detail
 from validation_budget import remaining, usage as budget_usage
 from services.discovery import _individual_job_url, _looks_like_posting, discover
 from services.identity import (
@@ -77,6 +78,13 @@ def _find_job(conn: sqlite3.Connection, url: str):
     if not row:
         row = conn.execute("SELECT j.* FROM job_aliases a JOIN jobs j ON j.id=a.job_id WHERE a.url=?", (url,)).fetchone()
     return row
+
+
+def _find_job_by_external_id(conn: sqlite3.Connection, namespace: str, external_id: str):
+    return conn.execute(
+        "SELECT * FROM jobs WHERE external_namespace=? AND external_id=?",
+        (namespace, external_id),
+    ).fetchone()
 
 
 def _source_names(source_ids: list[str]) -> tuple[list[dict], str | None]:
@@ -276,6 +284,64 @@ def _associate_source(conn, job_id: str, source_id: str, timestamp: str) -> None
         "ON CONFLICT(job_id,source_id) DO UPDATE SET last_found_at=excluded.last_found_at",
         (job_id, source_id, timestamp, timestamp),
     )
+
+
+def _reuse_fresh_structured_identity(candidate: dict, observed_at: datetime) -> str | None:
+    """Attach a fresh structured posting by employer-scoped ID without refetching its JD."""
+    identity = candidate.get("smartrecruiters") or {}
+    company, external_id = identity.get("company"), identity.get("id")
+    if not company or not external_id:
+        return None
+    namespace = f"smartrecruiters.com:{company.casefold()}"
+    timestamp = observed_at.isoformat()
+    with connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        known = _find_job_by_external_id(conn, namespace, external_id)
+        if not known:
+            return None
+        try:
+            verified_age = observed_at - datetime.fromisoformat(known["last_verified_at"])
+        except (TypeError, ValueError):
+            return None
+        if verified_age >= timedelta(days=settings.active_revalidation_days):
+            return None
+        release_raw = identity.get("releasedDate")
+        if not known["posted_at"] or not release_raw:
+            return None
+        try:
+            listed_release = datetime.fromisoformat(release_raw.replace("Z", "+00:00"))
+            saved_release = datetime.fromisoformat((known["posted_at_raw"] or "").replace("Z", "+00:00"))
+            if listed_release.tzinfo is None:
+                listed_release = listed_release.replace(tzinfo=timezone.utc)
+            if saved_release.tzinfo is None:
+                saved_release = saved_release.replace(tzinfo=timezone.utc)
+            if listed_release.astimezone(timezone.utc) != saved_release.astimezone(timezone.utc):
+                return None
+        except (TypeError, ValueError):
+            return None
+        if " ".join(str(candidate.get("title") or "").casefold().split()) != " ".join(str(known["title"]).casefold().split()):
+            return None
+        candidate_location = identity.get("location") or ""
+        if candidate_location and known["location"]:
+            def normalize_location(value: str) -> str:
+                normalized = str(value).casefold().replace("hcmc", "ho chi minh").replace("ho chi minh city", "ho chi minh")
+                normalized = re.sub(r"\bviet\s+nam\b", "vietnam", normalized)
+                return " ".join(token for token in re.sub(r"[^a-z0-9]+", " ", normalized).split() if token != "vietnam")
+            if normalize_location(candidate_location) != normalize_location(known["location"]):
+                return None
+        candidate_employment = identity.get("employment_type") or ""
+        if re.search(r"\bintern\b", str(candidate.get("title") or ""), re.I):
+            candidate_employment = "Internship"
+        if candidate_employment and known["employment_type"] and str(candidate_employment).casefold() != str(known["employment_type"]).casefold():
+            return None
+        candidate_url = candidate["canonical_url"]
+        if candidate_url != known["job_url"]:
+            conn.execute("INSERT OR IGNORE INTO job_aliases(url,job_id,created_at) VALUES(?,?,?)", (candidate_url, known["id"], timestamp))
+        conn.execute("UPDATE jobs SET last_seen_at=? WHERE id=?", (timestamp, known["id"]))
+        for source_id in candidate.get("source_ids", []):
+            _associate_source(conn, known["id"], source_id, timestamp)
+        conn.execute("UPDATE candidates SET status='resolved',last_error=NULL,next_attempt_at=NULL,last_seen_at=? WHERE canonical_url=?", (timestamp, candidate_url))
+        return known["id"]
 
 
 def _persist_job(details: dict, candidate: dict, observed_at: datetime) -> tuple[str, str, bool]:
@@ -589,6 +655,7 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
 
     outcomes = await asyncio.gather(*(evaluate_one(fp, item) for fp, item in work))
     eligible: dict[str, dict] = {}
+    retry_deferred_fingerprints: set[str] = set()
     with connect() as conn:
         for jid in job_ids:
             row = conn.execute(
@@ -611,6 +678,18 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                 conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, now_iso()))
                 summary["deepseek_cache_hits"] += 1
             else:
+                retry_state = conn.execute("SELECT next_attempt_at FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()
+                if retry_state:
+                    try:
+                        next_attempt = datetime.fromisoformat(retry_state["next_attempt_at"])
+                        if next_attempt > now_utc():
+                            if exp_fp not in retry_deferred_fingerprints:
+                                retry_deferred_fingerprints.add(exp_fp)
+                                summary["deepseek_retry_deferred"] = summary.get("deepseek_retry_deferred", 0) + 1
+                                summary["explanation_deferred"] += 1
+                            continue
+                    except (TypeError, ValueError):
+                        pass
                 item = eligible.setdefault(exp_fp, {"job": job, "evaluation": evaluation, "eval_fp": eval_fp, "job_ids": []})
                 item["job_ids"].append(jid)
     summary["unique_explanation_inputs"] = len(eligible)
@@ -629,6 +708,7 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                     conn.execute("INSERT OR REPLACE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)", (exp_fp, eval_fp, explanation.model_dump_json(), settings.deepseek_model, "deepseek-explanation-v2", usage.get("prompt_tokens"), usage.get("completion_tokens"), now_iso(), cv_fingerprint))
                     for jid in item["job_ids"]:
                         conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, now_iso()))
+                    conn.execute("DELETE FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,))
                 summary["deepseek_explanations"] += 1
                 summary["_deepseek_call_fingerprints"].append(exp_fp)
                 summary["deepseek_input_tokens"] += int(usage.get("prompt_tokens", 0) or 0)
@@ -639,6 +719,17 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                 summary["deepseek_input_tokens"] += int(usage.get("prompt_tokens", 0) or 0)
                 summary["deepseek_output_tokens"] += int(usage.get("completion_tokens", 0) or 0)
                 summary["errors"].append(f"DeepSeek explanation: {exc.__class__.__name__}: {str(exc)[:180]}")
+                failed_at = now_utc()
+                with connect() as conn:
+                    previous = conn.execute("SELECT attempts FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()
+                    attempts = (int(previous["attempts"]) if previous else 0) + 1
+                    retry_minutes = min(24 * 60, 30 * (2 ** min(attempts - 1, 5)))
+                    retry_after = (failed_at + timedelta(minutes=retry_minutes)).isoformat()
+                    conn.execute(
+                        "INSERT INTO explanation_retry_state(fingerprint,attempts,next_attempt_at,last_error,updated_at) VALUES(?,?,?,?,?) "
+                        "ON CONFLICT(fingerprint) DO UPDATE SET attempts=excluded.attempts,next_attempt_at=excluded.next_attempt_at,last_error=excluded.last_error,updated_at=excluded.updated_at",
+                        (exp_fp, attempts, retry_after, f"{exc.__class__.__name__}: {str(exc)[:180]}", failed_at.isoformat()),
+                    )
 
     await asyncio.gather(*(explain_one(fp, item) for fp, item in explain_items))
 
@@ -666,7 +757,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         "listing_fetch_urls": 0, "detail_fetch_urls": 0, "jev_evaluations": 0,
         "refinement_llm_requests": 0, "refinement_search_queries": 0,
         "jev_cache_hits": 0, "deepseek_explanations": 0, "deepseek_cache_hits": 0,
-        "evaluation_failures": 0, "explanation_failures": 0, "evaluation_deferred": 0,
+        "evaluation_failures": 0, "explanation_failures": 0, "deepseek_retry_deferred": 0, "evaluation_deferred": 0,
         "explanation_deferred": 0, "jev_input_tokens": 0, "jev_output_tokens": 0,
         "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "errors": [], "source_results": [],
         "detail_observations": [],
@@ -685,7 +776,11 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
             summary["message"] = "Add and enable a source to start your radar."
             return _finish(run_id, summary)
 
-        plan, plan_hit, plan_error, plan_usage = await get_search_plan(preferences)
+        needs_search_plan = any(not company_identifier(source['url']) for source in sources)
+        if needs_search_plan:
+            plan, plan_hit, plan_error, plan_usage = await get_search_plan(preferences)
+        else:
+            plan, plan_hit, plan_error, plan_usage = None, True, None, {}
         summary["search_plan_cache_hit"] = plan_hit
         summary["deepseek_input_tokens"] += int(plan_usage.get("prompt_tokens", 0) or 0)
         summary["deepseek_output_tokens"] += int(plan_usage.get("completion_tokens", 0) or 0)
@@ -699,10 +794,20 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         listing_budget = min(10, len(sources))
         listing_used = 0
         listing_states: dict[str, tuple[str, str | None]] = {}
-        detail_metrics = {source["id"]: {"attempted": 0, "verified": 0, "dated": 0, "date_conflicts": 0, "fetch_failures": 0, "latency_ms": 0, "listing_fetch_urls": 0, "recommendations": 0, "planner_only_verified": 0, "planner_only_relevant": 0, "verified_by_query": {}} for source in sources}
+        structured_metrics: dict[str, dict] = {}
+        detail_metrics = {source["id"]: {"attempted": 0, "verified": 0, "dated": 0, "date_conflicts": 0, "fetch_failures": 0, "latency_ms": 0, "listing_fetch_urls": 0, "tinyfetch_attempts": 0, "direct_api_requests": 0, "recommendations": 0, "planner_only_verified": 0, "planner_only_relevant": 0, "verified_by_query": {}} for source in sources}
         detail_failures: dict[str, list[str]] = {}
         # Refresh source listing snapshots before search, within a small per-run fetch budget.
         for source in sources:
+            previous_error = (source.get('last_error') or '').casefold()
+            terminal_codes = ('bot_blocked', 'login_required', 'access_denied', 'source_not_found')
+            if source.get('health') == 'blocked' and any(code in previous_error for code in terminal_codes):
+                code = next(code for code in terminal_codes if code in previous_error)
+                listing_states[source['id']] = ('failed', code)
+                continue
+            if company_identifier(source['url']):
+                listing_states[source['id']] = ('success', None)
+                continue
             if listing_used < listing_budget:
                 before = now_utc()
                 links, listing_status, listing_error, attempted = await _listing_links(source, client, listing_sem)
@@ -716,15 +821,48 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                 listing_states[source["id"]] = ("partial", "listing fetch budget exhausted")
 
         async def search_source(source: dict):
+            prior_error = (source.get('last_error') or '').casefold()
+            terminal_codes = ('bot_blocked', 'login_required', 'access_denied', 'source_not_found')
+            if source.get('health') == 'blocked' and any(code in prior_error for code in terminal_codes):
+                code = next(code for code in terminal_codes if code in prior_error)
+                return [], ['Source previously returned a terminal access restriction'], 0, {
+                    'search_result_count': 0, 'valid_posting_urls': 0, 'rejected_results': 0,
+                    'duplicate_result_count': 0, 'rejection_ratio': 0.0, 'queries': [],
+                    'terminal_source_error': code,
+                }
+            if company_identifier(source['url']):
+                candidates, metrics = await discover_postings(source, preferences, client, settings.max_posting_age_days)
+                structured_metrics[source['id']] = metrics
+                return candidates, [], 0, {
+                    'search_result_count': metrics['inventory_reported'],
+                    'valid_posting_urls': metrics['metadata_candidates'], 'rejected_results': 0,
+                    'duplicate_result_count': 0, 'rejection_ratio': 0.0, 'queries': [],
+                    'structured_inventory_reported': metrics['inventory_reported'],
+                    'structured_records_retrieved': metrics['records_retrieved'],
+                    'structured_metadata_candidates': metrics['metadata_candidates'],
+                    'structured_pages': metrics['pages'],
+                }
             return await discover(source, preferences, plan, client, search_sem)
 
         search_results = await asyncio.gather(*(search_source(source) for source in sources), return_exceptions=True)
         for source, result in zip(sources, search_results):
             listing_status, listing_error = listing_states.get(source["id"], ("partial", "listing page was not checked"))
             if isinstance(result, Exception):
+                code = getattr(result, 'code', None)
+                if code:
+                    listing_status = 'failed' if code in {'access_denied', 'source_not_found'} else 'partial'
+                    listing_error = code
                 source_task_results.append({"source": source, "candidates": [], "errors": [f"{result.__class__.__name__}: {str(result)[:200]}"], "query_count": 0, "listing_status": listing_status, "listing_error": listing_error, "diagnostics": {"search_result_count": 0, "valid_posting_urls": 0, "rejected_results": 0, "duplicate_result_count": 0, "rejection_ratio": 0.0, "queries": []}})
                 continue
             candidates, errors, query_count, diagnostics = result
+            if source['id'] in structured_metrics:
+                pages_fetched = structured_metrics[source['id']]['pages']
+                summary['listing_fetch_urls'] += pages_fetched
+                detail_metrics[source['id']]['listing_fetch_urls'] += pages_fetched
+                method = structured_metrics[source['id']].get('acquisition_method')
+                if method:
+                    with connect() as conn:
+                        conn.execute("UPDATE sources SET acquisition_method=? WHERE id=?", (method, source['id']))
             source_task_results.append({"source": source, "candidates": candidates, "errors": errors, "query_count": query_count, "listing_status": listing_status, "listing_error": listing_error, "diagnostics": diagnostics})
             summary["search_requests"] += query_count
             summary["search_latency_ms"] += sum(item.get("latency_ms", 0) for item in diagnostics.get("queries", []))
@@ -733,9 +871,32 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         # Keep the cheaper cached plan expansion and deterministic baseline only.
         summary["refinement_skipped"] = "Disabled after zero verified yield in live validation"
 
+        structured_known_urls: set[str] = set()
+        counted_known_job_ids: set[str] = set()
+        for entry in source_task_results:
+            source = entry['source']
+            if source['id'] not in structured_metrics:
+                continue
+            for candidate in entry['candidates']:
+                job_id = _reuse_fresh_structured_identity(candidate, now_utc())
+                if not job_id:
+                    continue
+                structured_known_urls.add(candidate['canonical_url'])
+                metric = structured_metrics[source['id']]
+                metric['known_posting_ids'] = metric.get('known_posting_ids', 0) + 1
+                metric['known_details_avoided'] = metric.get('known_details_avoided', 0) + 1
+                detail_metrics[source['id']]['known_ids_avoided'] = detail_metrics[source['id']].get('known_ids_avoided', 0) + 1
+                if job_id not in counted_known_job_ids:
+                    counted_known_job_ids.add(job_id)
+                    summary['already_known_jobs'] += 1
+                    summary['detail_fetches_avoided'] += 1
+                else:
+                    summary['candidate_duplicates'] += 1
+                    metric['duplicate_known_ids'] = metric.get('duplicate_known_ids', 0) + 1
         for entry in source_task_results:
             for candidate in entry["candidates"]:
-                _merge_candidate(global_candidates, candidate)
+                if candidate['canonical_url'] not in structured_known_urls:
+                    _merge_candidate(global_candidates, candidate)
 
         CURRENT_PROGRESS.update({"run_id": run_id, "stage": "verifying", "message": "Verifying posting pages", "updated_at": now_iso()})
 
@@ -752,10 +913,11 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
             if query_count == 0 and errors:
                 status = "failed"
             if listing_status == "failed" and not query_count:
-                status = "blocked" if listing_error in {"bot_blocked", "login_required"} else "failed"
+                status = "blocked" if listing_error in {"bot_blocked", "login_required", "access_denied", "source_not_found"} else "failed"
             error_text = "; ".join(errors + ([listing_error] if listing_error else []))[:500] or None
+            last_success = now_iso() if status in {"success", "partial"} else source.get("last_successful_check")
             with connect() as conn:
-                conn.execute("UPDATE sources SET health=?,last_check=?,last_successful_check=?,last_error=?,updated_at=? WHERE id=?", (status, now_iso(), now_iso() if status in {"success", "partial"} else None, error_text, now_iso(), source["id"]))
+                conn.execute("UPDATE sources SET health=?,last_check=?,last_successful_check=?,last_error=?,updated_at=? WHERE id=?", (status, now_iso(), last_success, error_text, now_iso(), source["id"]))
             summary["sources_checked"] += 1
             summary["sources_incomplete"] += int(status != "success")
             summary["source_results"].append({
@@ -767,6 +929,8 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                 "search_latency_ms": sum(query.get("latency_ms", 0) for query in entry["diagnostics"].get("queries", [])),
                 "search_diagnostics": entry["diagnostics"], "error": error_text,
             })
+            if source['id'] in structured_metrics:
+                summary['source_results'][-1]['structured_acquisition'] = structured_metrics[source['id']]
             summary["errors"].extend(f"{source['name']}: {error}" for error in errors)
 
         timestamp = now_iso()
@@ -847,14 +1011,48 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
         for start_idx in range(0, len(chosen), 10):
             batch = chosen[start_idx:start_idx + 10]
             batch_started = asyncio.get_running_loop().time()
-            try:
-                async with fetch_sem:
-                    fetched = await client.fetch([item["original_url"] for item in batch], live=True, format="html")
-            except Exception as exc:
-                fetched = {"results": [], "errors": [{"url": item["original_url"], "error": exc.__class__.__name__} for item in batch]}
-            batch_elapsed_ms = round((asyncio.get_running_loop().time() - batch_started) * 1000)
             pages = {}
             errors = {}
+            structured_details = {}
+            ordinary_items = []
+            for item in batch:
+                if item.get('smartrecruiters'):
+                    try:
+                        details, acquisition = await fetch_posting_detail(item, client)
+                        for sid in item.get('source_ids', []):
+                            if sid in detail_metrics:
+                                detail_metrics[sid]['tinyfetch_attempts'] += int(acquisition.get('tinyfetch_attempts', 0))
+                                detail_metrics[sid]['direct_api_requests'] += int(acquisition.get('direct_api_requests', 0))
+                        key = item['canonical_url']
+                        structured_details[key] = details
+                        pages[key] = {
+                            'url': item['original_url'], 'final_url': item['original_url'],
+                            'title': details['title'], 'text': details['description'],
+                            'latency_ms': acquisition['latency_ms'], 'format': acquisition['transport'],
+                            'links': [details['apply_url']] if details.get('apply_url') else [],
+                            '_structured_acquisition': acquisition,
+                        }
+                    except Exception as exc:
+                        for sid in item.get('source_ids', []):
+                            if sid in detail_metrics:
+                                if item['smartrecruiters'].get('acquisition_method') == 'smartrecruiters_public_api':
+                                    detail_metrics[sid]['direct_api_requests'] += 1
+                                else:
+                                    detail_metrics[sid]['tinyfetch_attempts'] += 1
+                                    if isinstance(exc, SourceAccessError):
+                                        detail_metrics[sid]['direct_api_requests'] += 1
+                        errors[item['canonical_url']] = getattr(exc, 'code', None) or f'smartrecruiters_detail:{type(exc).__name__}'
+                else:
+                    ordinary_items.append(item)
+            try:
+                if ordinary_items:
+                    async with fetch_sem:
+                        fetched = await client.fetch([item["original_url"] for item in ordinary_items], live=True, format="html")
+                else:
+                    fetched = {"results": [], "errors": []}
+            except Exception as exc:
+                fetched = {"results": [], "errors": [{"url": item["original_url"], "error": exc.__class__.__name__} for item in ordinary_items]}
+            batch_elapsed_ms = round((asyncio.get_running_loop().time() - batch_started) * 1000)
             for page in fetched.get("results", []):
                 try:
                     pages[canonicalize_url(page.get("url", ""))] = page
@@ -895,7 +1093,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                         continue
                     sources_for_job, _ = _source_names(item.get("source_ids", []))
                     observed = now_utc()
-                    details = _extract_job(page, item, sources_for_job, observed)
+                    details = structured_details.get(key) or _extract_job(page, item, sources_for_job, observed)
                     visible = inspect_html(page.get("text") or "")["visible_text"]
                     summary["detail_observations"].append({
                         "requested_url": item["original_url"], "url": details["job_url"], "source_ids": source_ids,
@@ -914,6 +1112,8 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
                         "page_metadata_date_relation": details.get("page_metadata_date_relation"),
                         "publication_conflict": details.get("publication_conflict", False),
                         "date_evidence": details.get("date_evidence", []),
+                        "external_id": details.get("external_id"),
+                        "acquisition": page.get("_structured_acquisition"),
                         "verified": True,
                     })
                     job_id, classification, is_new = _persist_job(details, item, observed)
@@ -1009,9 +1209,16 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
             source_result["detail_latency_ms"] = metrics.get("latency_ms", 0)
             source_result["detail_fetch_failures"] = metrics.get("fetch_failures", 0)
             source_result["duplicate_count"] = source_result.get("duplicate_count", 0) + metrics.get("duplicate_count", 0)
+            structured = structured_metrics.get(sid, {})
+            tinyfetch_attributed = (
+                metrics.get("tinyfetch_attempts", 0) + structured.get("tinyfetch_attempts", 0)
+                if sid in structured_metrics
+                else metrics["attempted"] + metrics.get("listing_fetch_urls", 0)
+            )
             source_result["provider_usage"] = {
                 "tinysearch_requests": source_result.get("search_queries", 0),
-                "tinyfetch_urls_attributed": metrics["attempted"] + metrics.get("listing_fetch_urls", 0),
+                "tinyfetch_urls_attributed": tinyfetch_attributed,
+                "direct_public_api_requests": metrics.get("direct_api_requests", 0) + structured.get('direct_api_pages', 0),
                 "jev_evaluations_attributed": 0,
                 "deepseek_explanations_attributed": 0,
             }
@@ -1019,6 +1226,14 @@ async def _refresh_locked(trigger_type: str, source_id: str | None) -> dict:
             if failures:
                 source_result["status"] = "partial" if source_result["status"] != "failed" else "failed"
                 combined_error = "; ".join(filter(None, [source_result.get("error"), f"{len(failures)} posting page(s) could not be verified"]))
+                terminal_codes = ('bot_blocked', 'login_required', 'access_denied', 'source_not_found')
+                terminal_code = next((code for code in terminal_codes if any(error.endswith(code) for error in failures)), None)
+                terminal_block = metrics.get('verified', 0) == 0 and terminal_code is not None and all(
+                    any(error.endswith(code) for code in terminal_codes) for error in failures
+                )
+                source_result['status'] = 'blocked' if terminal_block else 'partial'
+                if terminal_block and terminal_code and terminal_code not in combined_error:
+                    combined_error = f"{combined_error}; terminal access status: {terminal_code}"
                 source_result["error"] = combined_error[:500]
                 with connect() as conn:
                     conn.execute("UPDATE sources SET health=?,last_error=?,updated_at=? WHERE id=?", (source_result["status"], source_result["error"], now_iso(), sid))

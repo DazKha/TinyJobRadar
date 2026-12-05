@@ -122,3 +122,84 @@ End-to-end sync wall times were 95.28s, 26.21s, and 50.97s. Source-specific sear
 - All five source checks remained partial. No recall or broad discovery-coverage claim is made.
 - One original VNG company fallback in the isolated sample used the watchlist label; new extraction normalizes this source label, but the already-stored isolated row was not rewritten without re-fetching its page.
 - TinyAgent remains unavailable because it was explicitly disabled. No CAPTCHA, login, or access control was bypassed.
+
+## SmartRecruiters structured-source follow-up
+
+- **Validation window:** 2026-12-05 (Asia/Ho_Chi_Minh)
+- **Database:** isolated `runtime/acquisition_smartrecruiters.sqlite3`; no user database was touched.
+- **Pipeline:** actual `services.sync.refresh`, Bosch source only, same seeded preferences, detail budget 8 per refresh, TinyAgent disabled.
+- **Raw evidence:** [live_acquisition_smartrecruiters.json](live_acquisition_smartrecruiters.json) contains every refresh summary, original posting URL, date evidence, normalized title/company/location, JD length, evaluation, and explanation cache result.
+- **Ground truth limit:** the endpoint reported an inventory of 209 and the client retrieved all 209 listing records. This is not a complete manually verified inventory of *relevant* vacancies, so recall is not claimed.
+
+### Structured acquisition results
+
+| Sync | Reported inventory | Records retrieved | Metadata-eligible candidates | Detail attempts | Verified JDs | Official release dates | Jev Possible | Source health | End-to-end / detail latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| 1, cold | 209 | 209 / 3 pages | 15 | 8 | 8 (100%) | 8/8 | 3 | success | 36.10 s / 18.03 s summed per detail |
+| 2, same DB | 209 | 209 / 3 pages | 15 | 7 | 7 (100%) | 7/7 | 1 | success | 35.23 s / 17.69 s summed per detail |
+| **First two combined** | 209 distinct listed postings | 209 | 15 selected | **15** | **15 (100%)** | **15/15 (100%)** | **4** | **success** | 71.33 s combined |
+
+The metadata stage selected only postings with an in-window official `releasedDate`, matching employer-scoped ID, acceptable location, relevant technical role terminology, and compatible seniority/employment metadata. It did not fetch all 209 JDs. There were zero detail extraction failures, zero list/detail release-date conflicts, 15 unique job rows, and 15 unique `smartrecruiters.com:boschgroup` external IDs. The saved JDs contain both responsibilities and qualifications sections; their normalized descriptions range from 1,385 to 2,942 characters. No duplicate vacancy was created. The 30 URL aliases in SQLite are two URL forms attached to each of the 15 vacancies, not 30 jobs.
+
+The direct detail endpoint's `releasedDate` matched the public postings-list `releasedDate` for **15/15** records. The original vacancy pages were also inspected through TinyFetch for two examples: both returned the correct title and substantive visible text, but `published_date=null` and no visible posted/released-date label. The structured endpoint is therefore the date evidence source. This date means **SmartRecruiters posting release time**; it must not be read as proof of when an underlying evergreen vacancy was first created.
+
+Examples from the actual isolated database:
+
+| Vacancy | Release date | Jev result | Verified page |
+|---|---|---|---|
+| AI Engineer Intern — Bosch Group, Ho Chi Minh | 2026-12-03 | Insufficient evidence (64/100); not recommended | [Original posting](https://jobs.smartrecruiters.com/BoschGroup/744000164986785-ai-engineer-intern) |
+| DevOps Engineer Intern — Bosch Group, Ho Chi Minh | 2026-12-03 | Possible (38/100) | [Original posting](https://jobs.smartrecruiters.com/BoschGroup/744000164987409-devops-engineer-intern) |
+| Embedded Software Engineer Intern — Bosch Group, Ho Chi Minh | 2026-12-03 | Possible (36/100) | [Original posting](https://jobs.smartrecruiters.com/BoschGroup/744000164987199-embedded-software-engineer-intern) |
+| JavaScript Developer Intern — Bosch Group, Ho Chi Minh | 2026-11-26 | Possible (47/100) | [Original posting](https://jobs.smartrecruiters.com/BoschGroup/744000163835629--bd-javascript-developer-intern-6-month-fulltime-internship-) |
+
+The four `Possible` decisions are Jev's authoritative recommendation state; their modest scores and low qualification alignment remain visible evidence that matching quality is separate from acquisition quality. Two of these four jobs have successful DeepSeek explanations cached. Two explanation fingerprints remain pending after DeepSeek repeatedly returned evidence quotes absent from the verified JD. Those invalid responses were not cached. A fingerprint-keyed 30-minute exponential retry cooldown prevented another attempt on the next unchanged refresh; Jev was not rerun because the evaluation inputs were unchanged.
+
+### TinyFetch response analysis and routing fix
+
+The official API contract returns a JSON object with `offset`, `limit`, `totalFound`, and `content`. In a live `format=json` probe against a Bosch detail endpoint, TinyFetch returned a document tree with 18 paragraph nodes containing rendered text, not the original JSON object or a code node. The old decoder correctly rejected that lossy representation; its `ValueError` fallback then fetched the fixed public SmartRecruiters API URL directly. Listing and detail records were consequently retrieved, but TinyFetch repeated the unhelpful JSON probe on every posting and refresh.
+
+The new decoder accepts raw JSON, unambiguous JSON documents, and recognized JSON/code nodes, rejects ambiguous/malformed objects and prose, and validates every object with Pydantic. The first observed flattened response marks the source's safe acquisition capability as `smartrecruiters_public_api`; later refreshes use the same official public endpoint directly rather than repeat known-lossy TinyFetch probes. General websites continue to use TinySearch/TinyFetch. Direct endpoints are fixed to `api.smartrecruiters.com`, do not follow redirects, and terminal 401/403/404 responses mark the source blocked. Transient failures remain retryable; no access restriction is bypassed.
+
+### Incremental refresh verification
+
+Five further live refreshes ran against the same database. Each re-read the three-page inventory and matched the 15 employer-scoped IDs, then skipped all 15 detail fetches. The first two post-change checks also confirmed 15 Jev cache hits and zero Jev evaluations. The last three made **zero TinyFetch, Jev, and DeepSeek requests**; they reused the two successful explanation entries, respected cooldown for two failed explanation fingerprints, and completed in 1.68 s, 1.86 s, and 1.77 s. The final source health was `success`, `new_discoveries=0`, and there were no new jobs, duplicates, reposts, or changed release metadata.
+
+| Follow-up sync | Inventory / eligible | Known IDs | Detail fetches avoided | Jev calls / cache hits | DeepSeek API calls / cache hits / cooldown | TinyFetch URLs | Wall time |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 3, direct route validation | 209 / 15 | 15 | 15 | 0 / 15 | 3 / 1 / 0 | 0 | 3.23 s |
+| 4, retry state first recorded | 209 / 15 | 15 | 15 | 0 / 15 | 2 / 2 / 0 | 0 | 3.26 s |
+| 5, cooldown verification | 209 / 15 | 15 | 15 | 0 / 15 | 0 / 2 / 2 | 0 | 1.68 s |
+| 6, metadata-signal retest | 209 / 15 | 15 | 15 | 0 / 15 | 0 / 2 / 2 | 0 | 1.86 s |
+| 7, final employment/date retest | 209 / 15 | 15 | 15 | 0 / 15 | 0 / 2 / 2 | 0 | 1.77 s |
+
+A changed listing release timestamp, title, location, or employment type forces detail revalidation even when its employer-scoped ID is known. A stale verified record is also revalidated after three days. An unchanged recent ID updates its last-seen time and source association and registers a newly observed URL alias without changing vacancy identity. Replay tests also cover a release-date change/repost, a historical ID under a new URL, same vacancy from multiple sources, identical JDs on different IDs, materially changed requirements, and concurrent duplicate writes.
+
+### Comparison with the previous Bosch result
+
+The previous Bosch TinySearch/TinyFetch run verified **7/15 detail attempts (46.7%)** and had **0/7** reliable posting dates. The structured experiment verified **15/15 selected details (100%)** with **15/15** reliable release dates, a measured +53.3 percentage-point increase in detail yield and +100 percentage-point increase in date coverage for this sample. Candidate pools differ: the former were indexed URL leads; the latter were 15 date/location/seniority/role-filtered records from the public 209-posting inventory. Treat this as an acquisition-yield comparison, not a comparable recall experiment. SmartRecruiters reports its current postings as active; no independently enumerated ground-truth set was available.
+
+TinySearch, cached planner terms, and conditional refinement did not run for Bosch because the structured inventory supplied explicit employer posting records. Thus LLM planner marginal yield is **not applicable** to this source-specific experiment; deterministic role/query search remains the general-web baseline. The existing five-source planner comparison above is unchanged.
+
+### Provider usage and latency
+
+At the beginning of this follow-up, the cumulative guard ledger held TinySearch 49, TinyFetch 126, Jev 27, DeepSeek planning 7, DeepSeek explanations 26, and estimated spend $0.00956887. At completion it held:
+
+| Provider operation | Follow-up increment | Cumulative ledger | Authorized cumulative additional cap |
+|---|---:|---:|---:|
+| TinySearch | 0 | 49 | 100 beyond the original baseline |
+| TinyFetch | 25 URLs (21 in the first two pipeline syncs; 4 bounded inspection probes) | 151 | 250 beyond the original baseline |
+| Jev unique evaluations | 15 | 42 | 100 beyond the original baseline |
+| DeepSeek planning/refinement | 0 | 7 | 15 beyond the original baseline |
+| DeepSeek explanation attempts | 11 (2 validated/cached; 9 rejected for unsupported evidence) | 37 | 50 beyond the original baseline |
+| TinyAgent | 0 | 0 | Disabled |
+| SmartRecruiters public API | 36 listing/detail GETs in the seven application syncs | No per-request provider charge | Public endpoints |
+
+The ledger's conservative peak-rate estimate increased by **$0.00589444**, from $0.00956887 to **$0.01546331 cumulative**. This reconciles to +19,494 Jev input tokens, +9,351 DeepSeek input tokens, and +1,892 DeepSeek output tokens. TinySearch/TinyFetch remained within their published free allowance. No cost limit or provider-call cap was reached. Final unchanged syncs used zero TinyFetch, Jev, or DeepSeek calls.
+
+### Updated regression and UI validation
+
+- Regression suite: **54 passed**. Targeted coverage includes TinyFetch's flattened-document rejection, direct fallback routing, pagination completeness, symmetric employment constraints, terminal versus transient API status, terminal source-health skip and persisted detail access denial, employer-scoped ID reconciliation, stale IDs, changed release evidence, retry cooldown, historical resurfacing/repost, identical distinct JDs, material requirement changes, and concurrent writes.
+- Python syntax: **25 project files compiled** successfully.
+- Frontend production build: **passed** (`tsc -b` and Vite production build).
+- Browser verification: repository Playwright capture flow rendered the live-backed isolated database on desktop and mobile, including Radar, job detail, Watchlist, and Settings. The final Radar displays four Jev `Possible` jobs and their official posting dates; the detail drawer shows the verified responsibilities and qualifications. Screenshots: [Radar desktop](screenshots/radar-desktop.png), [job detail](screenshots/job-detail-desktop.png), [Watchlist](screenshots/watchlist-desktop.png), [Settings](screenshots/settings-desktop.png), [Radar mobile](screenshots/radar-mobile.png).
+- Existing UI and matching/ranking architecture remain unchanged; the source feed shows date provenance and the separate request/candidate/release counts are confined to sync history and benchmark evidence.

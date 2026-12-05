@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS sources (
   source_type TEXT NOT NULL CHECK(source_type IN ('company','job_board')),
   enabled INTEGER NOT NULL DEFAULT 1, health TEXT NOT NULL DEFAULT 'unchecked',
   last_check TEXT, last_successful_check TEXT, last_error TEXT,
+  acquisition_method TEXT,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS preferences (
@@ -92,6 +93,10 @@ CREATE TABLE IF NOT EXISTS job_explanations (
   job_id TEXT PRIMARY KEY REFERENCES jobs(id) ON DELETE CASCADE,
   fingerprint TEXT NOT NULL REFERENCES explanations(fingerprint), updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS explanation_retry_state (
+  fingerprint TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at TEXT NOT NULL, last_error TEXT, updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS search_plans (
   cache_key TEXT PRIMARY KEY, result_json TEXT NOT NULL, model TEXT NOT NULL,
   prompt_version TEXT NOT NULL, created_at TEXT NOT NULL
@@ -124,6 +129,9 @@ def connect() -> Iterator[sqlite3.Connection]:
 def init_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        source_columns = {row[1] for row in conn.execute("PRAGMA table_info(sources)")}
+        if "acquisition_method" not in source_columns:
+            conn.execute("ALTER TABLE sources ADD COLUMN acquisition_method TEXT")
         job_columns = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
         migrations = {
             "posted_at_observed_at": "TEXT",

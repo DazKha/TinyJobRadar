@@ -7,17 +7,21 @@ TinyJobRadar is a local, single-user job discovery app for checking a personal w
 ```mermaid
 flowchart TD
   A[Watchlist + preferences] --> B[Cached DeepSeek Flash search plan]
-  B --> C[TinySearch: discover posting URL leads]
-  C --> D[Global URL queue and identity check]
-  D --> E[TinyFetch: verify posting page and date evidence]
-  E --> F[Persist vacancy history and source observations]
-  F --> G[Shared Jev evaluation cache]
-  G --> H[Jev: structured Choice + Score assessment]
-  H --> I[DeepSeek Flash: concise evidence-backed explanation]
-  I --> J[Personalized Radar]
+  B --> C{Source capability}
+  C -->|General web| D[TinySearch: discover posting URL leads]
+  D --> E[Global URL queue and identity check]
+  E --> F[TinyFetch: verify posting page and date evidence]
+  C -->|SmartRecruiters| G[Public postings API: filter release metadata]
+  G --> H[Public detail API: verify full JD and release date]
+  F --> I[Persist vacancy history and source observations]
+  H --> I
+  I --> J[Shared Jev evaluation cache]
+  J --> K[Jev: structured Choice + Score assessment]
+  K --> L[DeepSeek Flash: concise evidence-backed explanation]
+  L --> M[Personalized Radar]
 ```
 
-TinySearch finds individual posting URL leads. Deterministic role queries are the baseline; cached DeepSeek search terms are a measured complement. TinyFetch reads listing and detail pages, and only verified substantive job descriptions can be evaluated. TinyAgent is disabled. Jev makes the primary fit decision with one Choice and three Scores. DeepSeek Flash creates cached search plans and concise explanations for Strong/Possible jobs. DeepSeek cannot override Jev. A measured conditional refinement added no verified relevant jobs and is disabled.
+For general websites, TinyFish remains the acquisition backbone: TinySearch finds individual posting URL leads and TinyFetch verifies listing and detail pages. Deterministic role queries are the baseline; cached DeepSeek search terms are a measured complement. SmartRecruiters is routed through its public postings and detail endpoints when available. A live Bosch test showed TinyFetch JSON mode rendered that endpoint as paragraphs and discarded the raw object, so the small official API adapter uses direct HTTP after the failed structured-data probe and remembers the capability for later refreshes. This path supplies employer-scoped IDs and `releasedDate`; that is the posting's release date, not necessarily the underlying vacancy's original creation date. Only verified substantive JDs can be evaluated. TinyAgent is disabled. Jev makes the primary fit decision with one Choice and three Scores. DeepSeek Flash creates cached search plans and concise evidence-backed explanations for Strong/Possible jobs. DeepSeek cannot override Jev. A measured conditional refinement added no verified relevant jobs and is disabled.
 
 Vacancy identity is keyed by canonical posting URL and reliable employer-scoped external IDs. Evaluation identity is a separate SHA-256 fingerprint of normalized job content, preferences, consented sanitized CV, model, rubric, and prompt versions. Different vacancies with the same JD remain separate jobs but may share a cached evaluation. Reliable source publication evidence is kept separate from first-seen and last-verified timestamps; unknown dates stay unknown.
 
@@ -63,9 +67,9 @@ The provider endpoints, request formats, limits, model identifiers, and prices w
 
 ## Measured live validation
 
-Three real pipeline refreshes used the same isolated SQLite database and preferences across Bosch, TinyFish/Dover, VNG, ITviec, and VietnamWorks. The run verified 12 distinct jobs, of which 11 were recommendations. A full repeat added four previously unresolved Bosch vacancies, skipped detail fetches for four already verified jobs, hit Jev cache four times, and reused three successful explanations. A targeted VietnamWorks refresh reused eight Jev assessments and eight explanations. All five sources remained partial. See [the measured source-by-source benchmark](evaluation/benchmark.md) and [raw run evidence](evaluation/live_discovery_sprint.json).
+The original five-source TinySearch/TinyFetch sample used three real pipeline refreshes and verified 12 distinct jobs; its 0/12 date coverage and source limitations remain documented in [the source-by-source benchmark](evaluation/benchmark.md) and [raw run evidence](evaluation/live_discovery_sprint.json). The follow-up Bosch experiment read the official SmartRecruiters inventory (209 records, three pages), filtered 15 candidates by date and user metadata, and verified 15/15 selected JDs across two consecutive refreshes. All 15 carry matching official `releasedDate` evidence from listing and detail records. Five subsequent unchanged checks avoided all 15 detail fetches; the final three used zero TinyFetch, Jev, and DeepSeek calls. See [the new isolated live evidence](evaluation/live_acquisition_smartrecruiters.json).
 
-Publication-date coverage was **0/12**. For every verified posting, TinyFetch's `published_date` was null and no job-associated `JobPosting.datePosted` or explicit visible posting date was found. A date on a non-vacancy page remained page metadata. The parser issue was not the observed cause in this sample; the source pages did not provide trustworthy vacancy-level evidence. The application therefore keeps those dates unknown rather than substituting crawl, page, or discovery time.
+Publication-date coverage in the original unstructured five-source sample was **0/12**: TinyFetch's page-level `published_date` was null on verified postings and their pages had no associated `JobPosting.datePosted` or accepted visible date. A live Bosch page check likewise returned `published_date=null` and no visible posting-date label. That HTML path lacked vacancy-level evidence; the official SmartRecruiters data API exposes a per-posting `releasedDate`, which now provides **15/15** verified dates for the structured Bosch sample. TinyJobRadar keeps page dates separate and never substitutes crawl, discovery, or generic modification time.
 
 Deterministic query terms produced more leads. Cached planner-only terms added five verified postings in the sampled runs, four recommended by Jev; this small observed marginal yield supports keeping the planner as a complement, not as a replacement or recall claim. One live refinement produced no verified relevant job and is now disabled.
 
@@ -97,8 +101,9 @@ Rendered application captures from the isolated live-validation database (re-cap
 
 ## Known limits
 
-- Reliable publication-date coverage remains 0/12 in this sample. Unknown stays unknown; date accuracy cannot be computed without reliable source dates.
+- The previous general-web sample remains at 0/12 reliable dates. The SmartRecruiters/Bosch structured sample is 15/15 using official posting-release evidence; other employers without vacancy-level metadata can still have unknown dates.
 - ITviec was `bot_blocked`, VNG detail fetches intermittently returned `proxy_error`, the public TinyFish/Dover pages did not contain substantive job text, and some VietnamWorks results led to generic or unrelated pages. TinyAgent is disabled; no access restrictions were bypassed.
-- The search comparison is a bounded sample without a complete verified inventory, so it cannot establish recall.
+- The search comparison is a bounded sample without a complete manually verified relevant-job inventory, so it cannot establish recall. The Bosch listing's reported total of 209 postings was retrieved page by page, but only the 15 metadata-eligible subset was detail-verified.
 - The app is local and single-user. Daily scheduling stops when the host process stops.
-- The benchmark's $0.00957 provider cost is a conservative peak-rate estimate based on recorded token usage, not a billing receipt. TinySearch and TinyFetch were within their published free allowances; TinyAgent usage was zero.
+- Two of four Jev `Possible` Bosch jobs still lack a validated DeepSeek explanation because the model repeatedly returned evidence quotes absent from the verified JD. Those failed inputs are not cached; fingerprint-keyed retry cooldowns prevent repeated calls on every refresh.
+- The cumulative provider ledger estimates $0.01546 at current peak rates; this structured-acquisition follow-up added $0.00589 to the previously recorded $0.00957. These are token-based estimates, not billing receipts. TinySearch and TinyFetch were within their published free allowances; TinyAgent usage was zero.

@@ -239,16 +239,8 @@ def _posting_matches(posting: dict, url: str | None, titles: list[str]) -> bool:
                     continue
     if page_url and has_association_url:
         return False
-    posting_title = " ".join(str(posting.get("title") or "").casefold().split())
-    if not posting_title:
-        return False
-    for title in titles:
-        title = " ".join(str(title or "").casefold().split())
-        if title and (title == posting_title or title in posting_title or posting_title in title):
-            return True
-        left, right = set(title.split()), set(posting_title.split())
-        if left and right and len(left & right) / min(len(left), len(right)) >= 0.85:
-            return True
+    # Titles can be shared by several vacancies on the same page. Without a
+    # matching vacancy URL there is no strong association to this posting.
     return False
 
 

@@ -27,6 +27,10 @@ function formatDate(value?: string | null) {
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${value}T12:00:00`))
 }
 
+function formatLocation(value?: string | null) {
+  return value?.split(',').map((part) => part.trim()).filter(Boolean).join(', ') ?? ''
+}
+
 function timeAgo(value?: string | null) {
   if (!value) return 'Never checked'
   const minutes = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000))
@@ -247,7 +251,7 @@ function JobRow({ job, onOpen, onToggleSave }: { job: Job; onOpen: () => void; o
   return <article className="job-row" onClick={onOpen} tabIndex={0} onKeyDown={(event) => event.key === 'Enter' && onOpen()}>
     <div className="job-row-main">
       <div className="job-row-titleline"><h3>{job.title}</h3>{job.discovery_state === 'new_since_last_refresh' && <span className="new-pill">New to radar</span>}</div>
-      <div className="job-meta"><span className="company-name">{job.company}</span>{job.location && <><span className="meta-dot">·</span><span>{job.location}</span></>}{job.employment_type && <><span className="meta-dot">·</span><span>{job.employment_type}</span></>}</div>
+      <div className="job-meta"><span className="company-name">{job.company}</span>{formatLocation(job.location) && <><span className="meta-dot">·</span><span>{formatLocation(job.location)}</span></>}{job.employment_type && <><span className="meta-dot">·</span><span>{job.employment_type}</span></>}</div>
       <p className="job-reason">{reason}</p>
     </div>
     <div className="job-row-side">
@@ -265,7 +269,7 @@ function JobDrawer({ job, loading, onClose, onSave, onApplied }: { job: Job; loa
       <div className="drawer-header"><span className="drawer-label"><BriefcaseBusiness size={14} /> JOB DETAILS</span><button className="icon-button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
       {loading ? <div className="drawer-loading"><LoaderCircle className="spin" size={22} /> Loading verified job details…</div> : <>
         <div className="drawer-title"><h2>{job.title}</h2><p>{job.company}</p></div>
-        <div className="drawer-facts"><span><MapPin size={14} /> {job.location || 'Location unavailable'}</span><span><Clock3 size={14} /> {job.employment_type || 'Employment type unavailable'}</span><span><Activity size={14} /> {formatDate(job.posted_at)}</span></div>
+        <div className="drawer-facts"><span><MapPin size={14} /> {formatLocation(job.location) || 'Location unavailable'}</span><span><Clock3 size={14} /> {job.employment_type || 'Employment type unavailable'}</span><span><Activity size={14} /> {formatDate(job.posted_at)}</span></div>
         <div className="drawer-actions"><button className={`button-secondary ${job.saved ? 'active-save' : ''}`} onClick={onSave}><Bookmark size={15} fill={job.saved ? 'currentColor' : 'none'} />{job.saved ? 'Saved' : 'Save job'}</button><button className={`button-secondary ${job.applied ? 'active-save' : ''}`} onClick={onApplied}>{job.applied ? <Check size={15} /> : <CheckCheck size={15} />}{job.applied ? 'Applied' : 'Mark applied'}</button></div>
         {job.evaluation && <section className="drawer-section fit-section"><div className="section-titleline"><h3>Fit assessment</h3><span className={`decision-badge ${job.evaluation.decision}`}>{job.evaluation.decision.replace('_', ' ')}</span></div><div className="fit-score-line"><strong>{job.evaluation.overall_fit}</strong><span>/ 100</span><small>Evidence-based fit, not a hiring probability</small></div><div className="score-grid"><div><span>Career alignment</span><strong>{job.evaluation.career_alignment}</strong></div><div><span>Qualifications</span><strong>{job.evaluation.qualification_alignment}</strong></div></div>{explanation && <><p className="fit-summary">{explanation.summary}</p>{explanation.strengths.length > 0 && <><h4>Why it fits</h4><ul className="evidence-list">{explanation.strengths.map((item, index) => <li key={index}>{item}</li>)}</ul></>}{explanation.gaps.length > 0 && <><h4>Gaps to consider</h4><ul className="evidence-list gap-list">{explanation.gaps.map((item, index) => <li key={index}>{item}</li>)}</ul></>}<p className="recommendation-line"><Sparkles size={14} />{explanation.recommendation}</p></>}</section>}
         {job.evaluation?.decision === 'not_relevant' && <section className="drawer-section"><h3>Fit assessment</h3><p className="muted-copy">Jev marked this job as not relevant to the current preferences.</p></section>}
