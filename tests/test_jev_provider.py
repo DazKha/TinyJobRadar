@@ -10,11 +10,11 @@ def test_jev_choice_and_score_fields_map_to_separate_product_outputs(monkeypatch
 
     captured = {}
     answers = {
-        "decision": {"type": "choice", "choice": "strong", "confidence": 0.88},
-        "qualification_evidence_status": {"type": "choice", "choice": "unknown"},
-        "overall_fit": {"type": "score", "score": 3},
-        "career_alignment": {"type": "score", "score": 4},
+        "application_recommendation": {"type": "choice", "choice": "consider"},
+        "responsibility_alignment": {"type": "score", "score": 4},
         "qualification_alignment": {"type": "score", "score": 2},
+        "seniority_alignment": {"type": "choice", "choice": "aligned"},
+        "qualification_evidence_status": {"type": "choice", "choice": "unknown"},
     }
 
     class Response:
@@ -46,9 +46,11 @@ def test_jev_choice_and_score_fields_map_to_separate_product_outputs(monkeypatch
     result = asyncio.run(JevClient().evaluate(job, preferences, None))
     assert captured["url"] == JevClient.URL
     assert captured["body"]["questions"]["qualification_evidence_status"]["type"] == "choice"
-    assert result["decision"] == "strong"
+    assert set(captured["body"]["questions"]) == {"application_recommendation", "responsibility_alignment", "qualification_alignment", "seniority_alignment", "qualification_evidence_status"}
+    assert result["application_recommendation"] == "consider"
+    assert result["seniority_alignment"] == "aligned"
     assert result["qualification_evidence_status"] == "unknown"
     assert result["career_alignment"] == 100
     assert result["qualification_alignment"] == 50
-    assert result["overall_fit"] == 75
+    assert "overall_fit" not in result
     assert result["usage"]["input_tokens"] == 1234

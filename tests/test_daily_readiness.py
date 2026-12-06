@@ -16,26 +16,17 @@ def test_country_scope_uses_one_unambiguous_preferred_country():
     assert country_scope_for({**source, "country_scope": "us"}, {"location": ["Singapore"]}) == "US"
 
 
-def test_recommendation_policy_separates_career_relevance_from_unknown_qualifications():
+def test_recommendation_policy_maps_jev_choice_and_blocks_seniority_mismatch():
     preferences = {"roles": ["AI Engineer"], "desired_work": "Build AI agents"}
     job = {"title": "AI Engineer Intern", "description": "Build AI agents and deploy LLM systems."}
-    unknown = recommendation_group({"decision": "strong", "career_alignment": 80, "qualification_alignment": 50, "qualification_evidence_status": "unknown"}, job, preferences)
-    assert unknown["recommendation_group"] == "worth_exploring"
-    assert unknown["raw_jev_decision"] == "strong"
-    missing_cv = recommendation_group({"decision": "insufficient_evidence", "career_alignment": 67, "qualification_alignment": 50, "qualification_evidence_status": "unknown"}, job, preferences)
-    assert missing_cv["recommendation_group"] == "worth_exploring"
-    relevant_with_gaps = recommendation_group({"decision": "strong", "career_alignment": 70, "qualification_alignment": 20, "qualification_evidence_status": "explicit_gaps"}, job, preferences)
-    assert relevant_with_gaps["recommendation_group"] == "worth_exploring"
-    generic_backend = recommendation_group({"decision": "possible", "career_alignment": 49, "qualification_alignment": 68, "qualification_evidence_status": "mixed"}, {"title": "Software Developer Intern", "description": "Build Python backend APIs and maintain CI/CD pipelines."}, preferences)
-    assert generic_backend["recommendation_group"] == "worth_exploring"
-    adjacent_product = recommendation_group({"decision": "possible", "career_alignment": 40, "qualification_alignment": 50, "qualification_evidence_status": "unknown"}, {"title": "JavaScript Product Intern", "description": "Build workflow applications with JavaScript."}, preferences)
-    assert adjacent_product["recommendation_group"] == "adjacent"
-    relevant = recommendation_group({"decision": "strong", "career_alignment": 80, "qualification_alignment": 75, "qualification_evidence_status": "confirmed"}, job, preferences)
-    assert relevant["recommendation_group"] == "priority"
-    hardware = recommendation_group({"decision": "strong", "career_alignment": 25, "qualification_alignment": 100, "qualification_evidence_status": "confirmed"}, {"title": "Software Engineer", "description": "Design PCB hardware and embedded firmware."}, preferences)
-    assert hardware["recommendation_group"] == "not_relevant"
-    vietnamese_location = recommendation_group({"decision": "possible", "career_alignment": 80, "qualification_alignment": 50, "qualification_evidence_status": "unknown"}, {"title": "AI Engineer", "location": "Hồ Chí Minh", "description": "Build LLM applications."}, {**preferences, "location": ["Ho Chi Minh City"]})
-    assert vietnamese_location["hard_constraint_status"] == "none"
+    apply = recommendation_group({"application_recommendation": "apply", "seniority_alignment": "aligned"}, job, preferences)
+    assert apply["recommendation_group"] == "priority"
+    consider = recommendation_group({"application_recommendation": "consider", "seniority_alignment": "reasonable_stretch"}, job, preferences)
+    assert consider["recommendation_group"] == "worth_exploring"
+    mismatch = recommendation_group({"application_recommendation": "consider", "seniority_alignment": "mismatch"}, job, preferences)
+    assert mismatch["application_recommendation"] == "skip"
+    assert mismatch["recommendation_group"] == "not_relevant"
+    assert recommendation_group({"application_recommendation": "needs_review"}, job, preferences)["recommendation_group"] == "needs_review"
 
 
 def test_cv_selection_retains_relevant_later_evidence_and_sanitizes_personal_contacts():
@@ -190,14 +181,30 @@ def test_default_for_you_feed_includes_priority_and_worth_exploring_only(isolate
         with connect() as conn:
             stored = dict(conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
             fingerprint = evaluation_fingerprint(stored, prefs, None)
-            result = {"decision": "strong" if group == "priority" else "possible", "overall_fit": 75, "career_alignment": 80, "qualification_alignment": 70, "qualification_evidence_status": "confirmed", "recommendation_group": group}
+            recommendation = {"priority": "apply", "worth_exploring": "consider", "adjacent": "skip"}[group]
+            result = {"application_recommendation": recommendation, "responsibility_alignment": 80, "qualification_alignment": 70, "qualification_evidence_status": "confirmed", "seniority_alignment": "aligned", "recommendation_group": group}
             conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (fingerprint, json.dumps(result), "jev-latest", "current", "current", stamp))
             conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (job_id, fingerprint, stamp))
+
+    expired_url = "https://careers.acme.example/jobs/expired"
+    expired_id, _, _ = _persist_job({"title": "AI Engineer", "company": "Acme", "description": "Build AI applications. " * 10, "job_url": expired_url, "lifecycle_status": "closed"}, {"canonical_url": expired_url, "original_url": expired_url, "source_ids": []}, datetime.now(timezone.utc))
+    with connect() as conn:
+        conn.execute("UPDATE jobs SET lifecycle_status='closed',saved=1,applied=1 WHERE id=?", (expired_id,))
+        stored = dict(conn.execute("SELECT * FROM jobs WHERE id=?", (expired_id,)).fetchone())
+        fingerprint = evaluation_fingerprint(stored, prefs, None)
+        result = {"application_recommendation": "apply", "responsibility_alignment": 90, "qualification_alignment": 90, "recommendation_group": "priority"}
+        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (fingerprint, json.dumps(result), "jev-latest", "current", "current", stamp))
+        conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (expired_id, fingerprint, stamp))
 
     for_you = {job["id"] for job in list_jobs(tab="for_you")}
     exploration = {job["id"] for job in list_jobs(tab="worth_exploring")}
     assert for_you == {job_ids["priority"], job_ids["worth_exploring"]}
     assert exploration == {job_ids["worth_exploring"]}
+    assert expired_id not in for_you and expired_id not in exploration
+    assert expired_id in {job["id"] for job in list_jobs(tab="all")}
+    assert expired_id in {job["id"] for job in list_jobs(tab="all", sort="fit")}
+    assert expired_id in {job["id"] for job in list_jobs(tab="saved")}
+    assert expired_id in {job["id"] for job in list_jobs(tab="applied")}
 
 
 def test_tinyfish_live_requests_are_quota_counted_but_costed_as_free(monkeypatch):
