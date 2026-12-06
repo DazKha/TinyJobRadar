@@ -565,7 +565,6 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
     if not include_explanations:
         return
     eligible: dict[str, dict] = {}
-    retry_deferred_fingerprints: set[str] = set()
     with connect() as conn:
         for jid in job_ids:
             row = conn.execute(
@@ -593,21 +592,9 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                 conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, now_iso()))
                 summary["deepseek_cache_hits"] += 1
                 continue
-            retry_state = conn.execute("SELECT next_attempt_at FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()
-            if retry_state:
-                try:
-                    next_attempt = datetime.fromisoformat(retry_state["next_attempt_at"])
-                    if next_attempt > now_utc():
-                        if cached and cached_result.get("fallback"):
-                            conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (jid, exp_fp, now_iso()))
-                            summary["deepseek_fallback_cache_hits"] = summary.get("deepseek_fallback_cache_hits", 0) + 1
-                        if exp_fp not in retry_deferred_fingerprints:
-                            retry_deferred_fingerprints.add(exp_fp)
-                            summary["deepseek_retry_deferred"] = summary.get("deepseek_retry_deferred", 0) + 1
-                            summary["explanation_deferred"] += 1
-                        continue
-                except (TypeError, ValueError):
-                    pass
+            # Deterministic fallbacks are retried on the next eligible request;
+            # no persisted cooldown delays recovery after transient/schema errors.
+            conn.execute("DELETE FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,))
             item = eligible.setdefault(exp_fp, {"job": job, "evaluation": evaluation, "eval_fp": eval_fp, "job_ids": []})
             item["job_ids"].append(jid)
     summary["unique_explanation_inputs"] = len(eligible)
@@ -651,15 +638,7 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
                         summary["explanation_fallbacks"] = summary.get("explanation_fallbacks", 0) + 1
                     except Exception as fallback_exc:
                         summary["errors"].append(f"Deterministic explanation fallback: {fallback_exc.__class__.__name__}: {str(fallback_exc)[:120]}")
-                    previous = conn.execute("SELECT attempts FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()
-                    attempts = (int(previous["attempts"]) if previous else 0) + 1
-                    retry_minutes = min(24 * 60, 30 * (2 ** min(attempts - 1, 5)))
-                    retry_after = (failed_at + timedelta(minutes=retry_minutes)).isoformat()
-                    conn.execute(
-                        "INSERT INTO explanation_retry_state(fingerprint,attempts,next_attempt_at,last_error,updated_at) VALUES(?,?,?,?,?) "
-                        "ON CONFLICT(fingerprint) DO UPDATE SET attempts=excluded.attempts,next_attempt_at=excluded.next_attempt_at,last_error=excluded.last_error,updated_at=excluded.updated_at",
-                        (exp_fp, attempts, retry_after, f"{exc.__class__.__name__}: {str(exc)[:180]}", failed_at.isoformat()),
-                    )
+                    conn.execute("DELETE FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,))
 
     await asyncio.gather(*(explain_one(fp, item) for fp, item in explain_items))
 

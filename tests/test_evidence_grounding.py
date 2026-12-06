@@ -206,9 +206,9 @@ def test_explanation_version_does_not_invalidate_compatible_jev_cache(isolated_d
 
     monkeypatch.setattr("services.sync.JevClient", NoJev)
     monkeypatch.setattr("services.sync.DeepSeekClient", FakeDeepSeek)
-    summary = {"jev_cache_hits": 0, "deepseek_cache_hits": 0, "evaluation_failures": 0, "explanation_failures": 0, "explanation_deferred": 0, "deepseek_explanations": 0, "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "_jev_call_fingerprints": [], "_deepseek_call_fingerprints": []}
+    summary = {"jev_cache_hits": 0, "deepseek_cache_hits": 0, "evaluation_failures": 0, "explanation_failures": 0, "explanation_deferred": 0, "deepseek_explanations": 0, "deepseek_retry_deferred": 0, "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "_jev_call_fingerprints": [], "_deepseek_call_fingerprints": []}
     asyncio.run(_evaluate_and_explain({job_id}, prefs, None, summary))
-    second = {"jev_cache_hits": 0, "deepseek_cache_hits": 0, "evaluation_failures": 0, "explanation_failures": 0, "explanation_deferred": 0, "deepseek_explanations": 0, "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "_jev_call_fingerprints": [], "_deepseek_call_fingerprints": []}
+    second = {"jev_cache_hits": 0, "deepseek_cache_hits": 0, "evaluation_failures": 0, "explanation_failures": 0, "explanation_deferred": 0, "deepseek_explanations": 0, "deepseek_retry_deferred": 0, "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "_jev_call_fingerprints": [], "_deepseek_call_fingerprints": []}
     asyncio.run(_evaluate_and_explain({job_id}, prefs, None, second))
 
     assert counts == {"jev": 0, "deepseek": 1}
@@ -220,7 +220,7 @@ def test_explanation_version_does_not_invalidate_compatible_jev_cache(isolated_d
         assert row["prompt_version"] != "deepseek-explanation-v2"
 
 
-def test_failed_live_explanation_displays_fallback_then_honors_cooldown(isolated_db, monkeypatch):
+def test_failed_live_explanation_displays_fallback_then_retries_next_request(isolated_db, monkeypatch):
     monkeypatch.setattr(settings, "live_validation_mode", False)
     observed = datetime.now(timezone.utc)
     job, prefs = _job_and_preferences()
@@ -252,7 +252,7 @@ def test_failed_live_explanation_displays_fallback_then_honors_cooldown(isolated
     monkeypatch.setattr("services.sync.DeepSeekClient", BrokenDeepSeek)
 
     def new_summary():
-        return {"jev_cache_hits": 0, "deepseek_cache_hits": 0, "evaluation_failures": 0, "explanation_failures": 0, "explanation_deferred": 0, "deepseek_explanations": 0, "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "errors": [], "_jev_call_fingerprints": [], "_deepseek_call_fingerprints": []}
+        return {"jev_cache_hits": 0, "deepseek_cache_hits": 0, "evaluation_failures": 0, "explanation_failures": 0, "explanation_deferred": 0, "deepseek_explanations": 0, "deepseek_retry_deferred": 0, "deepseek_input_tokens": 0, "deepseek_output_tokens": 0, "errors": [], "_jev_call_fingerprints": [], "_deepseek_call_fingerprints": []}
 
     first = new_summary()
     asyncio.run(_evaluate_and_explain({job_id}, prefs, None, first))
@@ -260,12 +260,12 @@ def test_failed_live_explanation_displays_fallback_then_honors_cooldown(isolated
     with connect() as conn:
         explanation = json.loads(conn.execute("SELECT e.result_json FROM explanations e JOIN job_explanations je ON je.fingerprint=e.fingerprint WHERE je.job_id=?", (job_id,)).fetchone()[0])
         assert explanation["fallback"] is True
-        assert conn.execute("SELECT attempts FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()[0] == 1
+        assert conn.execute("SELECT count(*) FROM explanation_retry_state WHERE fingerprint=?", (exp_fp,)).fetchone()[0] == 0
 
     second = new_summary()
     asyncio.run(_evaluate_and_explain({job_id}, prefs, None, second))
 
-    assert counts == {"jev": 0, "deepseek": 1}
+    assert counts == {"jev": 0, "deepseek": 2}
     assert first["explanation_fallbacks"] == 1
-    assert second["deepseek_fallback_cache_hits"] == 1
-    assert second["deepseek_retry_deferred"] == 1
+    assert second["explanation_fallbacks"] == 1
+    assert second["deepseek_retry_deferred"] == 0

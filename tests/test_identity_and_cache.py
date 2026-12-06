@@ -346,43 +346,6 @@ def test_historical_resurfacing_with_new_url_preserves_old_publication_date(isol
         assert conn.execute("SELECT posted_at FROM jobs WHERE id=?", (job_id,)).fetchone()[0] == "2026-09-04"
 
 
-def test_failed_deepseek_explanation_respects_persisted_retry_cooldown(isolated_db, monkeypatch):
-    observed = datetime.now(timezone.utc)
-    url = "https://jobs.example/jobs/explanation"
-    job_id, _, _ = _persist_job({"title":"AI Engineer", "company":"Example", "location":"HCMC",
-        "employment_type":"Full-time", "description":"Build AI APIs and backend services. " * 30,
-        "posted_at":None, "job_url":url}, {"canonical_url":url,"original_url":url,"source_ids":[]}, observed)
-    preferences={"roles":["AI Engineer"],"desired_work":"Build LLM systems","location":["HCMC"],
-        "seniority":["Junior"],"employment_type":["Full-time"]}
-    with connect() as conn:
-        job=dict(conn.execute("SELECT * FROM jobs WHERE id=?",(job_id,)).fetchone())
-        evaluation={"decision":"strong","raw_jev_decision":"strong","overall_fit":85,"career_alignment":80,"qualification_alignment":50,"qualification_evidence_status":"unknown","recommendation_group":"worth_exploring","model":"jev-latest"}
-        eval_fp=evaluation_fingerprint(job,preferences,None)
-        exp_fp=explanation_fingerprint(job,evaluation,None,preferences)
-        stamp=(observed+timedelta(hours=1)).isoformat()
-        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?)",
-            (eval_fp,json.dumps(evaluation),"jev-latest",RUBRIC_VERSION,JEV_PROMPT_VERSION,observed.isoformat(),None))
-        conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)",(job_id,eval_fp,observed.isoformat()))
-        conn.execute("INSERT INTO explanation_retry_state(fingerprint,attempts,next_attempt_at,last_error,updated_at) VALUES(?,?,?,?,?)",
-            (exp_fp,1,stamp,"ProviderError: invalid evidence",observed.isoformat()))
-
-    class NoCalls:
-        def __init__(self,*args,**kwargs): pass
-        async def evaluate(self,*args,**kwargs): raise AssertionError("cached Jev result must be reused")
-        async def explain(self,*args,**kwargs): raise AssertionError("explanation retry must wait for cooldown")
-    monkeypatch.setattr("services.sync.JevClient",NoCalls)
-    monkeypatch.setattr("services.sync.DeepSeekClient",NoCalls)
-    summary={"jev_cache_hits":0,"deepseek_cache_hits":0,"evaluation_failures":0,
-        "explanation_failures":0,"explanation_deferred":0,"deepseek_explanations":0,"deepseek_retry_deferred":0,
-        "_jev_call_fingerprints":[],"_deepseek_call_fingerprints":[]}
-
-    asyncio.run(_evaluate_and_explain({job_id},preferences,None,summary))
-
-    assert summary["jev_cache_hits"]==1
-    assert summary["deepseek_retry_deferred"]==1
-    assert summary["deepseek_explanations"]==0
-
-
 def test_saved_job_explanation_is_only_generated_after_explicit_request(isolated_db, monkeypatch):
     observed = datetime.now(timezone.utc)
     url = "https://jobs.example/jobs/on-demand-explanation"
