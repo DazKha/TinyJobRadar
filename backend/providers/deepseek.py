@@ -46,12 +46,13 @@ class DeepSeekClient:
         if reservation:
             settle_request(reservation, "deepseek", usage.get("prompt_tokens"), usage.get("completion_tokens"))
         content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+        finish_reason = data.get("choices", [{}])[0].get("finish_reason")
         if not content.strip():
-            raise ProviderError("DeepSeek returned an empty JSON response", usage)
+            raise ProviderError(f"DeepSeek returned an empty JSON response (finish_reason={finish_reason})", usage)
         try:
             return json.loads(content), usage
         except json.JSONDecodeError as exc:
-            raise ProviderError("DeepSeek returned invalid JSON", usage) from exc
+            raise ProviderError(f"DeepSeek returned invalid JSON (finish_reason={finish_reason})", usage) from exc
 
     @staticmethod
     def _resolve_claim(claim, registry: dict[str, EvidenceSegment]) -> GroundedClaim:
@@ -109,7 +110,7 @@ class DeepSeekClient:
             "consented_cv_available": bool(cv_text),
             "evidence_passages": [segment.public_dict() for segment in segments],
         }, ensure_ascii=False)
-        value, usage = await self._json_completion(system, user, 1800, "deepseek_explanations")
+        value, usage = await self._json_completion(system, user, 2600, "deepseek_explanations")
         if settings.live_validation_mode and cv_text is None:
             self.last_explanation_diagnostic = {"model_output": value}
         try:
