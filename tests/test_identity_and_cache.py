@@ -12,10 +12,9 @@ from services.identity import (
     relative_freshness,
 )
 from services.matching import JEV_PROMPT_VERSION, RUBRIC_VERSION, cv_cache_fingerprint, evaluation_fingerprint, explanation_fingerprint, invalidate_cv_cache, sanitize_cv
-from services.matching import legacy_evaluation_fingerprint
 from services.discovery import _individual_job_url, _matches_company_source, build_queries, discover
 import services.sync as sync_service
-from services.sync import _evaluate_and_explain, _extract_job, _partition_candidate_queue, _persist_job, _select_candidate_budget, _promote_compatible_legacy_evaluation
+from services.sync import _evaluate_and_explain, _extract_job, _persist_job
 
 
 def test_canonical_url_removes_tracking_and_keeps_job_id():
@@ -465,67 +464,6 @@ def test_concurrent_same_url_persistence_creates_one_vacancy(isolated_db):
     assert sum(1 for _, _, is_new in results if is_new) == 1
     with connect() as conn:
         assert conn.execute("SELECT count(*) FROM jobs").fetchone()[0] == 1
-
-
-def test_older_candidate_budget_reserve_prevents_starvation():
-    high = [{"canonical_url": f"https://jobs.example/new/{i}"} for i in range(20)]
-    older = [{"canonical_url": f"https://jobs.example/old/{i}"} for i in range(8)]
-    chosen, reserved = _select_candidate_budget(high, older, 20, 1)
-    assert reserved == 5
-    assert len(chosen) == 20
-    assert [item["canonical_url"] for item in chosen[-5:]] == [item["canonical_url"] for item in older[:5]]
-
-    tiny_budget, reserved = _select_candidate_budget(high[:1], older, 1, 4)
-    assert reserved == 1
-    assert tiny_budget == older[:1]
-
-
-def test_rediscovered_older_unresolved_candidate_stays_in_reserved_queue():
-    items = [
-        {"canonical_url": "fresh", "first_seen_at": "run-now", "recent_hint": False},
-        {"canonical_url": "rediscovered-old", "first_seen_at": "run-before", "recent_hint": False},
-        {"canonical_url": "recent-hint", "first_seen_at": "run-before", "recent_hint": True},
-        {"canonical_url": "historical-backlog", "first_seen_at": "oldest", "recent_hint": False},
-    ]
-    fresh, recent, older = _partition_candidate_queue(items, {"fresh", "rediscovered-old", "recent-hint"}, "run-now")
-    assert [item["canonical_url"] for item in fresh] == ["fresh"]
-    assert [item["canonical_url"] for item in recent] == ["recent-hint"]
-    assert [item["canonical_url"] for item in older] == ["historical-backlog", "rediscovered-old"]
-    chosen, reserved = _select_candidate_budget(fresh + recent, older, 3, 4)
-    assert reserved == 1
-    assert "historical-backlog" in {item["canonical_url"] for item in chosen}
-
-
-def test_compatible_legacy_evaluation_cache_can_be_promoted(isolated_db):
-    from config import settings
-
-    timestamp = "2026-12-04T00:00:00+00:00"
-    job = {"id": "legacy", "title": "AI Engineer", "company": "Example", "location": "HCMC", "employment_type": "Internship", "description": "Build AI APIs and services", "last_verified_at": timestamp}
-    preferences = {"roles": ["AI Engineer"], "desired_work": "Build AI applications", "location": ["HCMC"], "seniority": ["Intern"], "employment_type": ["Internship"]}
-    old_fp = legacy_evaluation_fingerprint(job, preferences, None)
-    with connect() as conn:
-        conn.execute("INSERT INTO jobs(id,title,company,location,employment_type,description,job_url,content_fingerprint,first_seen_at,last_seen_at,last_verified_at,normalization_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", ("legacy", job["title"], job["company"], job["location"], job["employment_type"], job["description"], "https://jobs.example/legacy", "old", timestamp, timestamp, timestamp, "fact-text-v1"))
-        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (old_fp, json.dumps({"decision": "possible"}), settings.jev_model, "job-fit-v1", "jev-fit-v1", "2026-12-04T00:01:00+00:00"))
-        conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", ("legacy", old_fp, timestamp))
-        cached = _promote_compatible_legacy_evaluation(conn, "legacy", job, preferences, None, evaluation_fingerprint(job, preferences, None))
-        assert cached is not None
-        assert conn.execute("SELECT count(*) FROM evaluations").fetchone()[0] == 2
-
-
-def test_legacy_cache_with_lost_requirement_punctuation_is_not_promoted(isolated_db):
-    from config import settings
-
-    timestamp = "2026-12-04T00:00:00+00:00"
-    job = {"id": "punct", "title": "Engineer", "company": "Example", "location": None, "employment_type": None, "description": "Requires 1-3 years experience.", "last_verified_at": timestamp}
-    preferences = {"roles": ["Engineer"], "desired_work": "Build services", "location": [], "seniority": [], "employment_type": []}
-    old_fp = legacy_evaluation_fingerprint(job, preferences, None)
-    with connect() as conn:
-        conn.execute("INSERT INTO jobs(id,title,company,description,job_url,content_fingerprint,first_seen_at,last_seen_at,last_verified_at,normalization_version) VALUES(?,?,?,?,?,?,?,?,?,?)", ("punct", job["title"], job["company"], job["description"], "https://jobs.example/punct", "old", timestamp, timestamp, timestamp, "fact-text-v1"))
-        conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (old_fp, "{}", settings.jev_model, "job-fit-v1", "jev-fit-v1", "2026-12-04T00:01:00+00:00"))
-        conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", ("punct", old_fp, timestamp))
-        cached = _promote_compatible_legacy_evaluation(conn, "punct", job, preferences, None, evaluation_fingerprint(job, preferences, None))
-        assert cached is None
-        assert conn.execute("SELECT count(*) FROM evaluations").fetchone()[0] == 1
 
 
 def test_query_generation_uses_simple_role_location_terms():

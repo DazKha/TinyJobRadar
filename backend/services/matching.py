@@ -77,8 +77,9 @@ def explanation_fingerprint(job: dict, evaluation: dict, cv_text: str | None, pr
         "raw_jev_decision": evaluation.get("raw_jev_decision", evaluation.get("decision")),
         **{
             key: evaluation.get(key) for key in (
-                "overall_fit", "career_alignment", "qualification_alignment",
-                "qualification_evidence_status", "confidence",
+                "overall_fit", "career_alignment", "responsibility_alignment",
+                "application_recommendation", "seniority_alignment",
+                "qualification_alignment", "qualification_evidence_status", "confidence",
             ) if key in evaluation
         },
     }

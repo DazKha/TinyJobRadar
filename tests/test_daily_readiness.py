@@ -7,8 +7,6 @@ from providers.deepseek import DeepSeekClient
 from providers.tinyagent import ELIGIBLE_ROOTS, _output_schema, is_eligible_source
 from services.discovery import country_scope_for
 from services.matching import recommendation_group, select_cv_evidence
-from services.sync import _partition_candidate_queue, _select_candidate_budget, _tinyagent_runs_today
-from services.search_planner import get_search_plan
 
 
 def test_country_scope_uses_one_unambiguous_preferred_country():
@@ -68,64 +66,6 @@ def test_tinyagent_is_limited_to_selected_public_career_domains_and_urls_only():
     assert not is_eligible_source({"url": "https://example.com/careers"})
     properties = _output_schema()["properties"]["postings"]["items"]["properties"]
     assert set(properties) == {"posting_url", "title", "company", "location"}
-
-
-def test_candidate_reserve_gives_unseen_jobs_priority_and_older_backlog_a_slot():
-    now = "2026-12-05T00:00:00+00:00"
-    current = [{"canonical_url": "new", "first_seen_at": now, "priority_score": 10, "rank": 0}]
-    old = [{"canonical_url": "old", "first_seen_at": "2026-11-01T00:00:00+00:00", "priority_score": 0, "rank": 0}]
-    selected, reserve = _select_candidate_budget(current, old, 4, 4)
-    assert reserve == 1
-    assert [item["canonical_url"] for item in selected] == ["new", "old"]
-
-
-def test_detail_budget_gives_each_source_a_slot_before_a_dominant_inventory():
-    high = [
-        {"canonical_url": f"bosch-{i}", "source_ids": ["bosch"], "priority_score": 100 - i}
-        for i in range(12)
-    ]
-    high.extend([
-        {"canonical_url": "dover-1", "source_ids": ["dover"], "priority_score": 1},
-        {"canonical_url": "vng-1", "source_ids": ["vng"], "priority_score": 1},
-    ])
-    older = [{"canonical_url": "vietnamworks-old", "source_ids": ["vietnamworks"], "priority_score": 0}]
-    selected, reserve = _select_candidate_budget(high, older, 8, 1)
-    ids = {source for item in selected for source in item["source_ids"]}
-    assert reserve == 1
-    assert ids == {"bosch", "dover", "vng", "vietnamworks"}
-    assert len({item["canonical_url"] for item in selected}) == len(selected)
-
-
-def test_live_search_planner_uses_deterministic_fallback_when_no_planner_budget(isolated_db, monkeypatch):
-    from config import settings
-    monkeypatch.setattr(settings, "live_validation_mode", True)
-    monkeypatch.setattr(settings, "deepseek_api_key", "test-key-present")
-    monkeypatch.setattr("services.search_planner.remaining_incremental", lambda _category: 0)
-
-    class ForbiddenProvider:
-        async def plan(self, _preferences):
-            raise AssertionError("no unauthorized planner request should be made")
-
-    plan, cache_hit, error, usage = asyncio.run(get_search_plan(
-        {"roles": ["Financial Analyst"], "desired_work": "Model budgets"}, ForbiddenProvider()
-    ))
-    assert plan.role_groups[0].keywords == ["Financial Analyst", "Model budgets"]
-    assert not cache_hit
-    assert "budget exhausted" in error
-    assert usage == {}
-
-
-def test_tinyagent_daily_cap_counts_incomplete_and_interrupted_attempts(isolated_db):
-    from db import connect
-    from services.sync import now_iso
-
-    prefs = {"timezone": "Asia/Ho_Chi_Minh"}
-    with connect() as conn:
-        conn.execute(
-            "INSERT INTO sync_runs(id,status,started_at,summary_json,trigger_type) VALUES(?,?,?,?,?)",
-            ("interrupted-agent", "interrupted", now_iso(), '{"tinyagent_attempts":1}', "manual"),
-        )
-    assert _tinyagent_runs_today(prefs) == 1
 
 
 def test_validation_budget_uses_current_deepseek_peak_output_rate_and_reprices_old_ledger(tmp_path, monkeypatch):

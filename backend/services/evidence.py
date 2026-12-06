@@ -152,7 +152,7 @@ def build_evidence_registry(
             text = ""
         if text:
             registry.append(EvidenceSegment(f"preferences:{key}", "preferences", text))
-    for key in ("decision", "overall_fit", "career_alignment", "qualification_alignment", "qualification_evidence_status", "confidence"):
+    for key in ("decision", "application_recommendation", "responsibility_alignment", "career_alignment", "seniority_alignment", "qualification_alignment", "qualification_evidence_status", "confidence"):
         value = (evaluation or {}).get(key)
         if value is not None:
             registry.append(EvidenceSegment(f"jev:{key}", "jev", f"{key}: {value}"))

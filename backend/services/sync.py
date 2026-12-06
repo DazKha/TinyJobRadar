@@ -459,7 +459,7 @@ async def _listing_links(source: dict, client: TinyFishClient, semaphore: asynci
     try:
         url = validate_public_url(source["url"])
         async with semaphore:
-            response = await client.fetch([url], live=False)
+            response = await client.fetch([url], live=True)
         page = next(iter(response.get("results", [])), None)
         error = next(iter(response.get("errors", [])), None)
         if not page:

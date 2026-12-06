@@ -258,7 +258,11 @@ def list_jobs(tab: str = "all", sort: str = "posted", q: str = ""):
         wanted = {"priority", "worth_exploring"} if tab == "for_you" else {"worth_exploring"}
         payloads = [job for job in payloads if (job.get("evaluation") or {}).get("recommendation_group") in wanted]
     if sort == "fit":
-        payloads.sort(key=lambda job: (int(job.get("evaluation", {}).get("career_alignment") or -1), job.get("posted_at") or "", job.get("first_seen_at") or ""), reverse=True)
+        order = {"apply": 0, "consider": 1, "needs_review": 2, "skip": 3}
+        payloads.sort(key=lambda job: job.get("posted_at") or job.get("first_seen_at") or "", reverse=True)
+        payloads.sort(key=lambda job: int(job.get("evaluation", {}).get("qualification_alignment") or 0), reverse=True)
+        payloads.sort(key=lambda job: int(job.get("evaluation", {}).get("responsibility_alignment", job.get("evaluation", {}).get("career_alignment")) or 0), reverse=True)
+        payloads.sort(key=lambda job: order.get(job.get("evaluation", {}).get("application_recommendation"), 4))
     return payloads
 
 

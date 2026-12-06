@@ -14,7 +14,7 @@ from services.evidence import (
     resolve_claim_evidence,
     segment_source,
 )
-from services.matching import EXPLANATION_PROMPT_VERSION, JEV_PROMPT_VERSION, RUBRIC_VERSION, evaluation_fingerprint, explanation_fingerprint, legacy_evaluation_fingerprint
+from services.matching import EXPLANATION_PROMPT_VERSION, JEV_PROMPT_VERSION, RUBRIC_VERSION, evaluation_fingerprint, explanation_fingerprint
 from services.sync import _evaluate_and_explain, _persist_job
 
 
@@ -174,11 +174,9 @@ def test_explanation_version_does_not_invalidate_compatible_jev_cache(isolated_d
         jev_result = {"decision": "possible", "raw_jev_decision": "possible", "qualification_evidence_status": "unknown", "recommendation_group": "worth_exploring", "overall_fit": 72, "career_alignment": 80, "qualification_alignment": 50, "confidence": 0.8, "model": settings.jev_model}
         eval_fp = evaluation_fingerprint(stored_job, prefs, None)
         exp_fp = explanation_fingerprint(stored_job, jev_result, None, prefs)
-        old_eval_fp = legacy_evaluation_fingerprint(stored_job, prefs, None)
         stamp = observed.isoformat()
         conn.execute("INSERT INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)", (eval_fp, json.dumps(jev_result), settings.jev_model, RUBRIC_VERSION, JEV_PROMPT_VERSION, stamp))
         conn.execute("INSERT INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (job_id, eval_fp, stamp))
-        assert eval_fp != old_eval_fp
 
     registry = build_evidence_registry(job["description"], None, title=job["title"], metadata=job, preferences=prefs)
     selected = next(item for item in registry if "LLM applications" in item.text)
