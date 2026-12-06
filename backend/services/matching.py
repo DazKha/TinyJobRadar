@@ -4,13 +4,13 @@ from config import settings
 from services.evidence import EVIDENCE_SEGMENTATION_VERSION
 from services.identity import FACT_NORMALIZATION_VERSION, legacy_normalize_text, normalize_text, sha256_json
 
-RUBRIC_VERSION = "job-fit-v2-career-qualification-split"
-JEV_PROMPT_VERSION = "jev-fit-v2-career-qualification-evidence"
-EVALUATION_FINGERPRINT_VERSION = "evaluation-v3-cv-selection-v1"
-RECOMMENDATION_POLICY_VERSION = "recommendation-policy-v4-bench-calibrated-career-first"
-CV_SELECTION_VERSION = "cv-evidence-selection-v1"
-EXPLANATION_PROMPT_VERSION = "deepseek-explanation-v6-poc-analysis"
-EXPLANATION_FINGERPRINT_VERSION = "explanation-v7-career-duty-claims"
+RUBRIC_VERSION = "jev-five-question-v1"
+JEV_PROMPT_VERSION = "jev-application-suitability-v1"
+EVALUATION_FINGERPRINT_VERSION = "evaluation-v4-full-cv"
+RECOMMENDATION_POLICY_VERSION = "recommendation-policy-v1-direct-jev"
+CV_SELECTION_VERSION = "full-consented-cv-v1"
+EXPLANATION_PROMPT_VERSION = "deepseek-explanation-v7-personalized-analysis"
+EXPLANATION_FINGERPRINT_VERSION = "explanation-v8-personalized-analysis"
 PLANNER_PROMPT_VERSION = "search-plan-v1"
 
 
@@ -145,73 +145,28 @@ def explanation_fingerprint(job: dict, evaluation: dict, cv_text: str | None, pr
 
 
 def select_cv_evidence(cv_text: str | None, job: dict, preferences: dict, *, max_characters: int = 6000) -> str | None:
-    """Select job-relevant sentences from sanitized CV text without head truncation."""
+    """Supply the complete sanitized CV, truncating only unusually long input."""
     if not cv_text:
         return None
-    import re
-
     text = sanitize_cv(cv_text)
-    sentences = [" ".join(part.split()) for part in re.split(r"(?<=[.!?;])\s+|\n+", text) if part.strip()]
-    if not sentences:
-        return text[:max_characters]
-    interest = " ".join([
-        str(job.get("title") or ""), str(job.get("description") or "")[:12000],
-        " ".join(str(x) for x in preferences.get("roles", [])), str(preferences.get("desired_work") or ""),
-    ])
-    tokens = {word for word in re.findall(r"[a-z0-9+#.]+", interest.casefold()) if len(word) > 2}
-    headings = re.compile(r"\b(experience|project|education|skills|certification|publication|internship|employment|technical|research)\b", re.I)
-    numeric_evidence = re.compile(r"\b\d+\+?\s*(?:years?|months?|%|projects?)\b", re.I)
-    ranked = []
-    for index, sentence in enumerate(sentences):
-        words = {word for word in re.findall(r"[a-z0-9+#.]+", sentence.casefold()) if len(word) > 2}
-        priority = len(tokens & words) * 2 + int(bool(headings.search(sentence))) * 2 + int(bool(numeric_evidence.search(sentence)))
-        ranked.append((priority, index, sentence))
-    selected: list[tuple[int, str]] = []
-    used = 0
-    for priority, index, sentence in sorted(ranked, key=lambda item: (-item[0], item[1])):
-        if used + len(sentence) + 1 <= max_characters:
-            selected.append((index, sentence))
-            used += len(sentence) + 1
-    selected.sort()
-    return "\n".join(sentence for _, sentence in selected) if selected else text[:max_characters]
+    if len(text) <= max_characters:
+        return text
+    return text[:max_characters].rsplit("\n", 1)[0].strip()
 
 
 def recommendation_group(result: dict, job: dict, preferences: dict) -> dict:
-    """Apply the labeled-sample career-first bands without changing Jev's raw Choice.
-
-    In the 29-pair calibration sample, responsibility-relevant backend/API work
-    scored 49 while generic adjacent product/DevOps work scored 36–40. Keep the
-    one-point-below-midpoint relevant case in Worth exploring (45+), and retain
-    adjacent Possible cases from 30. These are product display bands, not hiring
-    odds; Jev's raw Choice and all scores remain available unchanged.
-    """
-    career = int(result.get("career_alignment") or 0)
-    qualification = int(result.get("qualification_alignment") or 0)
-    decision = result.get("decision")
-    evidence = result.get("qualification_evidence_status", "unknown")
-    conflict = _hard_constraint_conflict(job, preferences)
-    result["raw_jev_decision"] = decision
-    result["hard_constraint_status"] = "conflict" if conflict else "none"
+    """Map Jev's application choice directly; preserve historical records."""
+    choice = result.get("application_recommendation")
+    if not choice:
+        # Historical evaluations remain readable but the new prompt fingerprint
+        # prevents them from being silently treated as current.
+        choice = {"strong": "apply", "possible": "consider", "not_relevant": "skip", "insufficient_evidence": "needs_review", "needs_review": "needs_review"}.get(result.get("decision"), "needs_review")
+    seniority = result.get("seniority_alignment")
     result["recommendation_policy_version"] = RECOMMENDATION_POLICY_VERSION
-    if conflict or decision == "not_relevant":
-        group = "not_relevant"
-    elif decision == "insufficient_evidence" and evidence in {"unknown", "mixed"} and career >= 45:
-        # Qualification uncertainty should not hide a job whose responsibilities
-        # already show meaningful career relevance. Keep Jev's raw Choice visible.
-        group = "worth_exploring"
-    elif decision in {"needs_review", "insufficient_evidence"}:
-        group = "needs_review"
-    elif decision == "strong" and career >= 75 and evidence == "confirmed" and qualification >= 50:
-        group = "priority"
-    elif decision in {"strong", "possible"} and career >= 45:
-        # Qualification gaps remain visible in the detail view and do not lower
-        # the career-relevance group. Only confirmed qualifications can become
-        # Priority; uncertain or explicit gaps stay Worth exploring.
-        group = "worth_exploring"
-    elif decision in {"strong", "possible"} and career >= 30:
-        group = "adjacent"
-    else:
-        group = "not_relevant"
+    if seniority == "mismatch" and choice in {"apply", "consider"}:
+        choice = "skip"
+    group = {"apply": "priority", "consider": "worth_exploring", "needs_review": "needs_review", "skip": "not_relevant"}.get(choice, "needs_review")
+    result["application_recommendation"] = choice
     result["recommendation_group"] = group
     return result
 

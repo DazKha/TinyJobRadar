@@ -19,9 +19,12 @@ export type Source = {
 
 export type Evaluation = {
   decision: 'strong' | 'possible' | 'not_relevant' | 'insufficient_evidence' | 'needs_review'
-  overall_fit: number
+  overall_fit?: number
   career_alignment: number
+  responsibility_alignment?: number
   qualification_alignment: number
+  application_recommendation?: 'apply' | 'consider' | 'skip' | 'needs_review'
+  seniority_alignment?: 'aligned' | 'reasonable_stretch' | 'mismatch' | 'unknown'
   confidence?: number | null
   qualification_evidence_status?: 'confirmed' | 'unknown' | 'explicit_gaps' | 'mixed'
   hard_constraint_status?: 'none' | 'conflict' | 'unknown'

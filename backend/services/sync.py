@@ -524,7 +524,7 @@ async def _listing_links(source: dict, client: TinyFishClient, semaphore: asynci
         cached = conn.execute("SELECT * FROM source_listing_cache WHERE source_id=?", (source["id"],)).fetchone()
     if cached:
         fetched = datetime.fromisoformat(cached["fetched_at"])
-        cache_age = timedelta(days=3) if cached["status"] == "success" else timedelta(hours=1)
+        cache_age = timedelta(minutes=15) if cached["status"] == "success" else timedelta(hours=1)
         if now_utc() - fetched < cache_age:
             candidates = _link_candidates(source, json_load(cached["links_json"], []))
             if candidates:
@@ -1027,7 +1027,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
         # A zero-job result alone never triggers a browser run.
         tinyagent_remaining_today = max(0, settings.tinyagent_daily_run_limit - _tinyagent_runs_today(preferences))
         tinyagent_runs_this_sync = 0
-        if trigger_type == "manual" and preferences.get("interactive_fallback_enabled") and tinyagent_remaining_today:
+        if False and trigger_type == "manual" and preferences.get("interactive_fallback_enabled") and tinyagent_remaining_today:
             for entry in source_task_results:
                 source = entry["source"]
                 listing_error = (entry.get("listing_error") or "").casefold()

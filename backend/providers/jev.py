@@ -36,17 +36,19 @@ class JevClient:
             "model": settings.jev_model,
             "state": state,
             "questions": {
-                "decision": {
+                "application_recommendation": {
                     "type": "choice",
-                    "instructions": "Judge whether the actual work and responsibilities fit the candidate's career direction, separately from qualification evidence. Do not require a CV to judge career relevance. Do not use title similarity alone. Use needs_review only when the verified vacancy evidence itself is incomplete or conflicting. Missing candidate evidence is uncertainty, not a reason to reject an otherwise relevant career opportunity.",
+                    "instructions": "Evaluate the full JD against roles, desired work, seniority, location and employment preferences, consented CV, and mandatory eligibility. Technical overlap alone is not application suitability. Substantial explicit seniority mismatch normally means skip. Small preferred-experience gaps may mean consider. Unknown location/employment facts are not conflicts. Do not reject internships for technologies intended to be taught. With no CV, qualification evidence is unknown; use consider or needs_review if that prevents confidence.",
                     "criteria": {
-                        "strong": "The actual responsibilities strongly match the stated career direction. Qualification uncertainty may be described separately and does not by itself weaken this career decision.",
-                        "possible": "Some meaningful responsibility-level alignment exists, but the role is adjacent or only partly aligned.",
-                        "not_relevant": "The actual responsibilities have little relation to the user's stated work interests, even if the title sounds attractive.",
-                        "insufficient_evidence": "The verified vacancy content is too incomplete to judge career relevance; do not select this solely because no CV was supplied.",
-                        "needs_review": "The vacancy evidence conflicts or key job facts needed to judge career relevance are ambiguous.",
+                        "apply": "Realistic role with good direction and qualification fit, with no material conflict.",
+                        "consider": "Adjacent direction, reasonable stretch, or material qualification uncertainty.",
+                        "skip": "Poor direction fit, explicit hard conflict, or substantial seniority mismatch.",
+                        "needs_review": "Vacancy facts are incomplete or contradictory enough to prevent a responsible decision.",
                     },
                 },
+                "responsibility_alignment": {"type": "score", "instructions": "How closely actual day-to-day responsibilities align with desired work and preferred roles, independent of application suitability.", "criteria": ["None", "Low", "Partial/adjacent", "Strong", "Direct"]},
+                "qualification_alignment": {"type": "score", "instructions": "Documented candidate support for mandatory and preferred requirements. Distinguish professional experience from internships, coursework and projects; do not infer missing CV evidence as a confirmed gap.", "criteria": ["Very limited documented support", "Some important gaps", "Mixed or partly unknown", "Most supported", "Strong direct support"]},
+                "seniority_alignment": {"type": "choice", "instructions": "Infer actual vacancy seniority from mandatory experience, responsibilities, independence, leadership and eligibility, not title alone.", "criteria": {"aligned": "Matches stated seniority", "reasonable_stretch": "Minor gap, often preferred experience", "mismatch": "Substantial explicit level mismatch", "unknown": "Insufficient evidence"}},
                 "qualification_evidence_status": {
                     "type": "choice",
                     "instructions": "Classify candidate qualification evidence separately from career relevance. Use only the consented CV evidence or explicitly supplied candidate evidence; job requirements never prove candidate skills.",
@@ -57,9 +59,6 @@ class JevClient:
                         "unknown": "No consented candidate profile evidence is available, or the available evidence cannot support a responsible qualification assessment.",
                     },
                 },
-                "overall_fit": {"type": "score", "instructions": "Overall evidence-based job fit, from poor to excellent.", "criteria": ["No meaningful fit or a hard conflict", "Weak fit with substantial gaps", "Some relevant overlap", "Good fit with manageable gaps", "Excellent fit supported by evidence"]},
-                "career_alignment": {"type": "score", "instructions": "How well the actual responsibilities match the candidate's stated work interests and target direction.", "criteria": ["No alignment", "Limited alignment", "Partial or adjacent alignment", "Strong alignment", "Direct and extensive alignment"]},
-                "qualification_alignment": {"type": "score", "instructions": "Score only documented support for requirements. If candidate evidence is unavailable, choose the midpoint (2) to represent unknown, and report qualification_evidence_status=unknown rather than treating unknown as zero.", "criteria": ["Explicit evidence conflicts with core requirements", "Few requirements supported and important documented gaps", "Unknown or mixed evidence; substantial requirements cannot be verified", "Most requirements supported by candidate evidence", "Strong direct evidence across the core requirements"]},
             },
         }
         reservation = None
@@ -74,27 +73,31 @@ class JevClient:
         if reservation:
             settle_request(reservation, "jev", usage.get("input_tokens"), usage.get("output_tokens"))
         answers = data.get("answers") or {}
-        required = {"decision", "qualification_evidence_status", "overall_fit", "career_alignment", "qualification_alignment"}
+        required = {"application_recommendation", "responsibility_alignment", "qualification_alignment", "seniority_alignment", "qualification_evidence_status"}
         if not required.issubset(answers):
             raise ProviderError("Jev response did not include all named questions", usage)
-        decision = answers["decision"]
-        if decision.get("type") != "choice" or decision.get("choice") not in {"strong", "possible", "not_relevant", "insufficient_evidence", "needs_review"}:
-            raise ProviderError("Jev returned an invalid Choice answer", usage)
+        decision = answers["application_recommendation"]
+        if decision.get("type") != "choice" or decision.get("choice") not in {"apply", "consider", "skip", "needs_review"}:
+            raise ProviderError("Jev returned an invalid application recommendation", usage)
+        seniority = answers["seniority_alignment"]
+        if seniority.get("type") != "choice" or seniority.get("choice") not in {"aligned", "reasonable_stretch", "mismatch", "unknown"}:
+            raise ProviderError("Jev returned an invalid seniority Choice answer", usage)
         evidence_status = answers["qualification_evidence_status"]
         if evidence_status.get("type") != "choice" or evidence_status.get("choice") not in {"confirmed", "unknown", "explicit_gaps", "mixed"}:
             raise ProviderError("Jev returned an invalid qualification-evidence Choice answer", usage)
         scores = {}
-        for key in required - {"decision", "qualification_evidence_status"}:
+        for key in ("responsibility_alignment", "qualification_alignment"):
             answer = answers[key]
             if answer.get("type") != "score" or not isinstance(answer.get("score"), (int, float)) or not 0 <= answer["score"] <= 4:
                 raise ProviderError(f"Jev returned an invalid Score answer for {key}", usage)
             scores[key] = round(float(answer["score"]) * 25)
         return {
             "decision": decision["choice"],
-            "raw_jev_decision": decision["choice"],
+            "application_recommendation": decision["choice"],
+            "seniority_alignment": seniority["choice"],
             "qualification_evidence_status": evidence_status["choice"],
-            "overall_fit": scores["overall_fit"],
-            "career_alignment": scores["career_alignment"],
+            "responsibility_alignment": scores["responsibility_alignment"],
+            "career_alignment": scores["responsibility_alignment"],
             "qualification_alignment": scores["qualification_alignment"],
             "confidence": decision.get("confidence"),
             "model": data.get("model", settings.jev_model),
