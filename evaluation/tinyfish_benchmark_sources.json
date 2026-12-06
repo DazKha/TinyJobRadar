@@ -1,0 +1,133 @@
+{
+  "benchmark": "pure-tinyfish-vietnam-careers",
+  "verified_at": "2026-12-06",
+  "acquisition_methods": [
+    "tinysearch_then_tinyfetch_detail",
+    "tinyfetch_listing_then_tinyfetch_detail",
+    "tinyagent_fpt_only_then_tinyfetch_detail"
+  ],
+  "preferences": {
+    "roles": [
+      "AI Engineer",
+      "Software Engineer",
+      "Backend Engineer"
+    ],
+    "desired_work": "Build AI agents, LLM applications, RAG systems and backend APIs; also consider automation and technical consulting",
+    "location": [
+      "Ho Chi Minh City",
+      "HCMC",
+      "Vietnam"
+    ],
+    "seniority": [
+      "Intern",
+      "Fresher",
+      "Junior",
+      "Mid-level"
+    ],
+    "employment_type": [
+      "Internship",
+      "Full-time"
+    ],
+    "interactive_fallback_enabled": false,
+    "daily_refresh_enabled": false,
+    "daily_refresh_time": "08:00",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "sources": [
+    {
+      "id": "zalo",
+      "name": "Zalo Careers",
+      "url": "https://zalo.careers/job-list",
+      "source_type": "company",
+      "allowed_hostnames": [
+        "zalo.careers",
+        "www.zalo.careers"
+      ],
+      "country_scope": "VN",
+      "tinyagent_enabled_for_this_run": false,
+      "public_access": "The canonical job-list page loads publicly and shows job filters; TinyFetch returned no individual links on that page, while TinySearch indexed individual Zalo job pages."
+    },
+    {
+      "id": "fpt_software",
+      "name": "FPT Software Careers",
+      "url": "https://career.fpt-software.com/jobs-search",
+      "source_type": "company",
+      "allowed_hostnames": [
+        "career.fpt-software.com"
+      ],
+      "country_scope": "VN",
+      "tinyagent_enabled_for_this_run": true,
+      "public_access": "The public listing exposes individual jobs. TinyFetch verified an AI Engineer posting with a substantive description and a visible post date."
+    },
+    {
+      "id": "kms",
+      "name": "KMS Technology Careers",
+      "url": "https://careers.kms-technology.com/job/",
+      "source_type": "company",
+      "allowed_hostnames": [
+        "careers.kms-technology.com"
+      ],
+      "country_scope": "VN",
+      "tinyagent_enabled_for_this_run": false,
+      "public_access": "The public listing page returned current openings. The only relevant detail page verified from this listing during the benchmark was Senior Infrastructure Engineer in Guadalajara, Mexico; no KMS Vietnam vacancy was verified."
+    },
+    {
+      "id": "tma",
+      "name": "TMA Solutions Careers",
+      "url": "https://www.tma.vn/tuyen-dung/viec-lam",
+      "source_type": "company",
+      "allowed_hostnames": [
+        "www.tma.vn",
+        "tma.vn"
+      ],
+      "country_scope": "VN",
+      "tinyagent_enabled_for_this_run": false,
+      "public_access": "The public Vietnamese careers page returned current role content including AI Engineer and System Test Engineer."
+    },
+    {
+      "id": "elca_vietnam",
+      "name": "ELCA Vietnam Careers",
+      "url": "https://careers.elca.vn/jobs",
+      "source_type": "company",
+      "allowed_hostnames": [
+        "careers.elca.vn",
+        "elca.vn",
+        "www.elca.vn",
+        "iaaras.fa.ocs.oraclecloud.com"
+      ],
+      "country_scope": "VN",
+      "tinyagent_enabled_for_this_run": false,
+      "public_access": "The public career page redirects to ELCA Vietnam's Oracle Candidate Experience listing. TinyFetch extracted individual job links, including QA Engineer. Only TinyFish Search/Fetch may be used for it."
+    },
+    {
+      "id": "vietnamworks",
+      "name": "VietnamWorks public job board (Dover replacement)",
+      "url": "https://www.vietnamworks.com/ai-kv",
+      "source_type": "job_board",
+      "allowed_hostnames": [
+        "vietnamworks.com",
+        "www.vietnamworks.com"
+      ],
+      "country_scope": "VN",
+      "tinyagent_enabled_for_this_run": false,
+      "public_access": "The public AI jobs category is accessible and TinySearch returned Vietnam AI/backend leads. In the controlled acquisition run, two detail pages lacked independently verifiable employer attribution and the category listing exposed no individual posting URLs."
+    }
+  ],
+  "excluded_sources": [
+    {
+      "name": "TinyFish / Dover careers",
+      "url": "https://jobs.dover.com",
+      "reason": "TinySearch found TinyFish postings, but TinyFetch followed a public job URL to Dover's recruiter sign-in page and returned no vacancy text. Excluded from the isolated source database and replaced by VietnamWorks; no access restriction was bypassed."
+    },
+    {
+      "name": "Bosch",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup",
+      "reason": "Explicitly excluded by the benchmark scope."
+    },
+    {
+      "name": "SmartRecruiters-powered sources",
+      "url": null,
+      "reason": "Explicitly excluded by the benchmark scope, including replacement sources."
+    }
+  ]
+}

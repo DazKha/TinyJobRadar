@@ -48,8 +48,8 @@ from services.search_planner import get_search_plan
 
 SYNC_LOCK = asyncio.Lock()
 CURRENT_PROGRESS = {"run_id": None, "stage": "idle", "message": "Ready", "updated_at": None}
-JOB_LINK = re.compile(r"(?i)(/jobs?/|/careers?/|greenhouse\.io/|lever\.co/|workdayjobs|ashbyhq\.com/|smartrecruiters\.com/)")
-GENERIC_TITLES = {"careers", "jobs", "job search", "open positions", "all jobs", "search jobs", "job opportunities"}
+JOB_LINK = re.compile(r"(?i)(/jobs?/|/careers?/|/tuyen-dung/(?:chi-tiet|viec-lam)/|greenhouse\.io/|lever\.co/|workdayjobs|ashbyhq\.com/|smartrecruiters\.com/)")
+GENERIC_TITLES = {"careers", "jobs", "job", "job details", "chi tiết", "chi tiet", "job search", "open positions", "all jobs", "search jobs", "job opportunities"}
 
 
 def now_utc() -> datetime:
@@ -241,6 +241,63 @@ def _vietnamworks_seo_identity(page_title: str | None) -> tuple[str | None, str 
     return (title or None, company or None)
 
 
+def _is_generic_posting_title(title: str | None, sources: list[dict]) -> bool:
+    value = re.sub(r"\s+", " ", (title or "").strip()).casefold()
+    if (
+        not value or value in GENERIC_TITLES or "://" in value
+        or re.match(r"^(?:www\.|(?:[a-z0-9-]+\.)+[a-z]{2,}/)", value)
+    ):
+        return True
+    company_terms = []
+    for source in sources:
+        if source.get("source_type") == "company":
+            company = _source_company_name(source.get("name")) or ""
+            company_terms.extend(term for term in re.findall(r"[a-z0-9]+", company.casefold()) if len(term) >= 3)
+    return bool(company_terms and re.search(r"\b(?:careers?|jobs?|job search)\b", value) and any(term in value for term in company_terms))
+
+
+def _candidate_title_fallback(candidate: dict, sources: list[dict], page_text: str, structured_title: str | None) -> str | None:
+    candidate_title = (candidate.get("title") or "").strip()
+    if candidate_title and not _is_generic_posting_title(candidate_title, sources):
+        return candidate_title
+    if structured_title and not _is_generic_posting_title(structured_title, sources):
+        return structured_title.strip()
+
+    snippet = (candidate.get("snippet") or "").strip()
+    matches = re.findall(
+        r"(?im)([^.\n]{3,140})\.\s*(?:full[\s-]?time|part[\s-]?time|internship|post\s+date|apply\s+before)\b",
+        snippet,
+    )
+    if matches:
+        snippet_title = matches[0].strip(" -*|#")
+        if not _is_generic_posting_title(snippet_title, sources):
+            return snippet_title
+
+    parts = urlsplit(candidate.get("original_url") or candidate.get("canonical_url") or "")
+    slug = (parts.path.rstrip("/").rsplit("/", 1)[-1] if parts.path else "").strip()
+    slug = re.sub(r"-n-[A-Za-z0-9_-]{12,}$", "", slug)
+    slug = re.sub(r"-\d+(?:-\d+)?-jv$", "", slug, flags=re.I)
+    slug = re.sub(r"-\d{6,}$", "", slug)
+    if (parts.hostname or "").lower().endswith("tma.vn"):
+        slug = re.sub(r"-\d{3,5}$", "", slug)
+    if (parts.hostname or "").lower().endswith("fpt-software.com"):
+        slug = re.sub(r"-(?:nt|tier\d+)$", "", slug, flags=re.I)
+        slug = re.sub(r"-tier\d+$", "", slug, flags=re.I)
+        slug = re.sub(r"tier\d+$", "", slug, flags=re.I)
+    slug_title = re.sub(r"[-_]+", " ", slug).strip().title()
+    for original, preferred in (("Ai ", "AI "), ("Llm", "LLM"), ("Genai", "GenAI"), ("Aws", "AWS"), ("Api", "API"), ("Reactjs", "ReactJS"), ("Nodejs", "Node.js"), ("Vuejs", "Vue.js"), ("Java", "Java"), ("Python", "Python")):
+        slug_title = slug_title.replace(original, preferred)
+    if slug_title and not _is_generic_posting_title(slug_title, sources):
+        return slug_title
+
+    role_pattern = re.compile(r"(?i)\b(?:AI|LLM|software|backend|full[- ]?stack|data|machine learning|automation|test|QA|system|technical|cloud).{0,70}\b(?:engineer|developer|architect|consultant|scientist|specialist|tester)\b")
+    for line in page_text.splitlines()[:20]:
+        value = line.strip(" -*|#")
+        if len(value) <= 120 and role_pattern.search(value) and not _is_generic_posting_title(value, sources):
+            return value
+    return None
+
+
 def _extract_job(page: dict, candidate: dict, sources: list[dict], observed_at: datetime) -> dict:
     raw_text = page.get("text") or ""
     text = _clean_page_text(raw_text)
@@ -252,15 +309,11 @@ def _extract_job(page: dict, candidate: dict, sources: list[dict], observed_at: 
     )
     structured = date_info.get("jobposting") if isinstance(date_info.get("jobposting"), dict) else {}
     seo_title, seo_company = _vietnamworks_seo_identity(page.get("title"))
-    title = (page.get("title") or "").strip()
-    if seo_title:
-        title = seo_title
-    if not title or title.casefold() in GENERIC_TITLES:
-        title = next((line.strip().lstrip("# ") for line in text.splitlines() if line.strip()), "")
-    if (not title or title.casefold() in GENERIC_TITLES) and structured.get("title"):
-        title = str(structured["title"]).strip()
+    title = (seo_title or page.get("title") or "").strip()
+    if _is_generic_posting_title(title, sources):
+        title = _candidate_title_fallback(candidate, sources, text, str(structured.get("title") or "")) or ""
     title = re.sub(r"\s+[|–—-]\s+(?:careers?|jobs?|job search).*?$", "", title, flags=re.I).strip()
-    if not title or title.casefold() in GENERIC_TITLES:
+    if _is_generic_posting_title(title, sources):
         raise ValueError("Posting page did not provide a job-specific title")
     company = _extract_labeled(text, r"company|employer|hiring organization|legal entity|nhà tuyển dụng|công ty") or seo_company
     hiring_org = structured.get("hiringOrganization")
@@ -484,7 +537,7 @@ def _persist_candidate(candidate: dict, timestamp: str) -> None:
         ids = set(json_load(row["source_ids_json"], [])) if row else set()
         ids.update(candidate.get("source_ids", []))
         metadata = json_load(row["discovery_metadata_json"], {}) if row else {}
-        metadata.update({key: candidate[key] for key in ("smartrecruiters", "interactive_job", "query_classes_by_source", "query_terms") if candidate.get(key) is not None})
+        metadata.update({key: candidate[key] for key in ("smartrecruiters", "interactive_job", "query_classes_by_source", "query_terms", "strategy_labels_by_source") if candidate.get(key) is not None})
         conn.execute(
             "INSERT INTO candidates(canonical_url,original_url,title,snippet,source_ids_json,status,attempts,last_error,first_seen_at,last_seen_at,recent_hint,priority_score,discovery_metadata_json) VALUES(?,?,?,?,?,'queued',0,NULL,?,?,?,?,?) "
             "ON CONFLICT(canonical_url) DO UPDATE SET title=COALESCE(excluded.title,candidates.title),snippet=COALESCE(excluded.snippet,candidates.snippet),source_ids_json=excluded.source_ids_json,last_seen_at=excluded.last_seen_at,recent_hint=MAX(candidates.recent_hint,excluded.recent_hint),priority_score=MAX(candidates.priority_score,excluded.priority_score),discovery_metadata_json=excluded.discovery_metadata_json,status=CASE WHEN candidates.status IN ('failed','needs_review','possibly_unavailable') AND candidates.attempts<3 AND COALESCE(candidates.next_attempt_at,'')<=excluded.last_seen_at THEN 'queued' ELSE candidates.status END",
@@ -518,7 +571,10 @@ async def _listing_links(source: dict, client: TinyFishClient, semaphore: asynci
         fetched = datetime.fromisoformat(cached["fetched_at"])
         cache_age = timedelta(days=3) if cached["status"] == "success" else timedelta(hours=1)
         if now_utc() - fetched < cache_age:
-            return _link_candidates(source, json_load(cached["links_json"], [])), cached["status"], cached["error"], 0
+            candidates = _link_candidates(source, json_load(cached["links_json"], []))
+            if candidates:
+                return candidates, "success", None, 0
+            return candidates, cached["status"], cached["error"], 0
     try:
         url = validate_public_url(source["url"])
         async with semaphore:
@@ -539,33 +595,6 @@ async def _listing_links(source: dict, client: TinyFishClient, semaphore: asynci
         error = f"{exc.__class__.__name__}: {str(exc)[:180]}"
         _cache_listing(source["id"], [], "failed", error, now_iso())
         return [], "failed", error, 1
-
-
-def _interactive_job_details(candidate: dict, source: dict) -> dict:
-    """Validate a bounded TinyAgent visible-page payload; dates stay unknown."""
-    from providers.tinyagent import _has_substantive_jd, _metadata_company_matches
-
-    value = candidate.get("interactive_job") or {}
-    title = str(value.get("title") or "").strip()
-    company = str(value.get("company") or "").strip()
-    description = str(value.get("description") or "").strip()
-    url = validate_public_url(str(value.get("url") or candidate["original_url"]))
-    if not title or title.casefold() in GENERIC_TITLES:
-        raise ValueError("Interactive listing did not provide a job-specific title")
-    if not company or not _metadata_company_matches(source, company):
-        raise ValueError("Interactive listing did not verify the watched employer")
-    if not _has_substantive_jd(description):
-        raise ValueError("Interactive page did not provide substantive responsibilities and qualifications")
-    return {
-        "title": title[:240], "company": company[:240],
-        "location": str(value.get("location") or "").strip() or None,
-        "employment_type": str(value.get("employment_type") or "").strip() or None,
-        "description": _clean_page_text(description), "posted_at": None,
-        "posted_at_raw": None, "posted_at_source": None, "posted_at_confidence": None,
-        "posted_at_observed_at": None, "date_evidence": [], "publication_conflict": False,
-        "job_url": url, "apply_url": value.get("apply_url"),
-        "external_namespace": None, "external_id": None,
-    }
 
 
 def _tinyagent_runs_today(preferences: dict) -> int:
@@ -1163,7 +1192,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                             }
                             candidate["priority_score"] = sum(
                                 1 for term in re.findall(r"[\w+#]+", (" ".join(preferences.get("roles", [])) + " " + (preferences.get("desired_work") or "")).casefold())
-                                if len(term) > 2 and term in (posting.get("title", "") + " " + (posting.get("description") or "")).casefold()
+                                if len(term) > 2 and term in (posting.get("title", "") + " " + (posting.get("company") or "")).casefold()
                             )
                             _merge_candidate(global_candidates, candidate)
                             entry["candidates"].append(candidate)
@@ -1374,21 +1403,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                                     if isinstance(exc, SourceAccessError):
                                         detail_metrics[sid]['direct_api_requests'] += 1
                         errors[item['canonical_url']] = getattr(exc, 'code', None) or f'smartrecruiters_detail:{type(exc).__name__}'
-                elif item.get('interactive_job', {}).get('description'):
-                    try:
-                        item_sources, _ = _source_names(item.get("source_ids", []))
-                        source_value = next((value for value in item_sources if value.get("source_type") == "company"), item_sources[0] if item_sources else {})
-                        key = item["canonical_url"]
-                        details = _interactive_job_details(item, source_value)
-                        structured_details[key] = details
-                        pages[key] = {
-                            "url": item["original_url"], "final_url": item["original_url"],
-                            "title": details["title"], "text": details["description"],
-                            "latency_ms": 0, "format": "tinyagent_visible_public_page", "links": [],
-                        }
-                    except Exception as exc:
-                        errors[item["canonical_url"]] = f"tinyagent_verification:{type(exc).__name__}"
-                        ordinary_items.append({**item, "interactive_job": None})
                 else:
                     ordinary_items.append(item)
             try:

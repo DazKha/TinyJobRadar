@@ -1,0 +1,2265 @@
+{
+  "benchmark": "pure-tinyfish-vietnam-careers",
+  "started_at": "2026-12-06T04:30:20.579482+00:00",
+  "database": "runtime/tinyfish_acquisition_benchmark.sqlite3",
+  "enabled_sources": [
+    {
+      "id": "elca_vietnam",
+      "name": "ELCA Vietnam Careers",
+      "url": "https://careers.elca.vn/jobs"
+    },
+    {
+      "id": "fpt_software",
+      "name": "FPT Software Careers",
+      "url": "https://career.fpt-software.com/jobs-search"
+    },
+    {
+      "id": "kms",
+      "name": "KMS Technology Careers",
+      "url": "https://careers.kms-technology.com/job/"
+    },
+    {
+      "id": "tma",
+      "name": "TMA Solutions Careers",
+      "url": "https://www.tma.vn/tuyen-dung/viec-lam"
+    },
+    {
+      "id": "vietnamworks",
+      "name": "VietnamWorks public job board (Dover replacement)",
+      "url": "https://www.vietnamworks.com/ai-kv"
+    },
+    {
+      "id": "zalo",
+      "name": "Zalo Careers",
+      "url": "https://zalo.careers/job-list"
+    }
+  ],
+  "refresh_count": 2,
+  "sequential": true,
+  "settings": {
+    "detail_fetch_budget_per_refresh": 2,
+    "sync_concurrency": 1,
+    "interactive_fallback_enabled": false
+  },
+  "runs": [
+    {
+      "trigger_type": "tinyfish_benchmark_refresh_1",
+      "status": "partial",
+      "elapsed_ms": 118399,
+      "new_job_rows": 1,
+      "historically_known_job_rows": 8,
+      "job_count_before": 8,
+      "job_count_after": 9,
+      "already_known_jobs": 5,
+      "detail_fetches_avoided": 5,
+      "detail_fetch_urls": 2,
+      "candidates_deferred": 78,
+      "candidate_queue_backlog": 43,
+      "candidate_status_counts": {
+        "needs_review": 1,
+        "queued": 78,
+        "resolved": 10
+      },
+      "search_requests": 12,
+      "listing_fetch_urls": 6,
+      "direct_public_api_requests": 0,
+      "source_results": [
+        {
+          "id": "elca_vietnam",
+          "name": "ELCA Vietnam Careers",
+          "status": "success",
+          "failure_category": null,
+          "interaction_required": false,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": true,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 0,
+          "duplicate_count": 0,
+          "candidate_count": 0,
+          "listing_status": "success",
+          "search_latency_ms": 23960,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 0,
+            "rejected_results": 20,
+            "duplicate_result_count": 0,
+            "duplicate_result_ratio": 0.0,
+            "rejection_ratio": 1.0,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 0,
+                "unique_urls": 0,
+                "duplicates": 0,
+                "rejected": 10,
+                "latency_ms": 2538
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 0,
+                "unique_urls": 0,
+                "duplicates": 0,
+                "rejected": 10,
+                "latency_ms": 21422
+              }
+            ],
+            "deterministic_valid_urls": 0,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": null,
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 1,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "fpt_software",
+          "name": "FPT Software Careers",
+          "status": "success",
+          "failure_category": null,
+          "interaction_required": false,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": true,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 8,
+          "duplicate_count": 0,
+          "candidate_count": 8,
+          "listing_status": "success",
+          "search_latency_ms": 28778,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 8,
+            "rejected_results": 12,
+            "duplicate_result_count": 0,
+            "duplicate_result_ratio": 0.0,
+            "rejection_ratio": 0.6,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 7,
+                "unique_urls": 7,
+                "duplicates": 0,
+                "rejected": 3,
+                "latency_ms": 5432
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 1,
+                "unique_urls": 1,
+                "duplicates": 0,
+                "rejected": 9,
+                "latency_ms": 23346
+              }
+            ],
+            "deterministic_valid_urls": 7,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": null,
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 1,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "kms",
+          "name": "KMS Technology Careers",
+          "status": "success",
+          "failure_category": null,
+          "interaction_required": false,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": true,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 11,
+          "duplicate_count": 2,
+          "candidate_count": 11,
+          "listing_status": "success",
+          "search_latency_ms": 31597,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 11,
+            "rejected_results": 7,
+            "duplicate_result_count": 2,
+            "duplicate_result_ratio": 0.1,
+            "rejection_ratio": 0.35,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 7,
+                "unique_urls": 7,
+                "duplicates": 0,
+                "rejected": 3,
+                "latency_ms": 8920
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 6,
+                "unique_urls": 4,
+                "duplicates": 2,
+                "rejected": 4,
+                "latency_ms": 22677
+              }
+            ],
+            "deterministic_valid_urls": 7,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": null,
+          "detail_candidates": 1,
+          "verified_jobs": 1,
+          "substantive_jd_extraction_rate": 1.0,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": 0.0,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {
+            "listing": 1
+          },
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 14137,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 2,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "tma",
+          "name": "TMA Solutions Careers",
+          "status": "partial",
+          "failure_category": "interaction_required",
+          "interaction_required": true,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": false,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 0,
+          "duplicate_count": 0,
+          "candidate_count": 0,
+          "listing_status": "partial",
+          "search_latency_ms": 33319,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 0,
+            "rejected_results": 20,
+            "duplicate_result_count": 0,
+            "duplicate_result_ratio": 0.0,
+            "rejection_ratio": 1.0,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 0,
+                "unique_urls": 0,
+                "duplicates": 0,
+                "rejected": 10,
+                "latency_ms": 12550
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 0,
+                "unique_urls": 0,
+                "duplicates": 0,
+                "rejected": 10,
+                "latency_ms": 20769
+              }
+            ],
+            "deterministic_valid_urls": 0,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": "interaction_required: public listing exposed no individual posting links",
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 1,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "vietnamworks",
+          "name": "VietnamWorks public job board (Dover replacement)",
+          "status": "partial",
+          "failure_category": "interaction_required",
+          "interaction_required": true,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": false,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 14,
+          "duplicate_count": 2,
+          "candidate_count": 14,
+          "listing_status": "partial",
+          "search_latency_ms": 34863,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 14,
+            "rejected_results": 4,
+            "duplicate_result_count": 2,
+            "duplicate_result_ratio": 0.1,
+            "rejection_ratio": 0.2,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 7,
+                "unique_urls": 7,
+                "duplicates": 0,
+                "rejected": 3,
+                "latency_ms": 15308
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 9,
+                "unique_urls": 7,
+                "duplicates": 2,
+                "rejected": 1,
+                "latency_ms": 19555
+              }
+            ],
+            "deterministic_valid_urls": 7,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": "interaction_required: public listing exposed no individual posting links; 1 posting page(s) could not be verified",
+          "detail_candidates": 1,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": 0.0,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 18666,
+          "detail_fetch_failures": 1,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 2,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "zalo",
+          "name": "Zalo Careers",
+          "status": "partial",
+          "failure_category": "interaction_required",
+          "interaction_required": true,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": false,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 16,
+          "duplicate_count": 2,
+          "candidate_count": 16,
+          "listing_status": "partial",
+          "search_latency_ms": 36608,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 16,
+            "rejected_results": 2,
+            "duplicate_result_count": 2,
+            "duplicate_result_ratio": 0.1,
+            "rejection_ratio": 0.1,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 9,
+                "unique_urls": 9,
+                "duplicates": 0,
+                "rejected": 1,
+                "latency_ms": 21691
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 9,
+                "unique_urls": 7,
+                "duplicates": 2,
+                "rejected": 1,
+                "latency_ms": 14917
+              }
+            ],
+            "deterministic_valid_urls": 9,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": "interaction_required: public listing exposed no individual posting links",
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 1,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        }
+      ],
+      "cache": {
+        "jev_cache_hits": 0,
+        "deepseek_cache_hits": 0,
+        "deepseek_fallback_cache_hits": 0,
+        "jev_live_calls": 0,
+        "deepseek_live_explanations": 0,
+        "deepseek_live_explanation_attempts": 0
+      },
+      "errors": [
+        "Search planner budget exhausted; deterministic plan used",
+        "Job verification: ValueError: Company was not verifiable from the posting page or company watchlist source"
+      ],
+      "snapshot": {
+        "jobs": [
+          {
+            "id": "328b0f39-69f9-4d87-b99f-c6d9286e7728",
+            "job_url": "https://career.fpt-software.com/jobs/senior-data-ai-engineer-genai-aws",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "42f5cf1a-9236-498c-b4bc-d0c68e03b6ea",
+            "job_url": "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "56eb74f3-2826-4a9c-b8de-b2f19851a0da",
+            "job_url": "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "7fb1918d-34ea-4efb-b61d-e344853dd815",
+            "job_url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "8b9b3d26-ee66-4c43-8439-0f7293fe2173",
+            "job_url": "https://www.tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "9b201f04-a22f-45f7-874a-7203a16e81a1",
+            "job_url": "https://career.fpt-software.com/jobs/senior-fullstack-developer-java-reactjstier2-nt",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "cdba363b-5d2e-4761-901e-3215ab09cfd0",
+            "job_url": "https://careers.kms-technology.com/job/senior-infrastructure-engineer-744000159422090",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "dddf7c09-f47e-4033-8dda-3c61db8fe6c1",
+            "job_url": "https://careers.kms-technology.com/job/financial-planning-analysis-manager-revenue-commercial-fpa-744000164269569",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "eb07a179-dde8-40e0-8b91-c495edef9d45",
+            "job_url": "https://zalo.careers/job/senior-software-engineer-zalo-games-n-fI2gTr0ymNV6A58n",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          }
+        ],
+        "job_count": 9,
+        "candidate_status_counts": {
+          "needs_review": 1,
+          "queued": 78,
+          "resolved": 10
+        },
+        "sources": [
+          {
+            "id": "elca_vietnam",
+            "health": "success",
+            "last_error": null,
+            "failure_category": null,
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 1,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "fpt_software",
+            "health": "success",
+            "last_error": null,
+            "failure_category": null,
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 1,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "kms",
+            "health": "success",
+            "last_error": null,
+            "failure_category": null,
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 1,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "tma",
+            "health": "partial",
+            "last_error": "interaction_required: public listing exposed no individual posting links",
+            "failure_category": "interaction_required",
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 0,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "vietnamworks",
+            "health": "partial",
+            "last_error": "interaction_required: public listing exposed no individual posting links; 1 posting page(s) could not be verified",
+            "failure_category": "detail_or_coverage_failure",
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 0,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "zalo",
+            "health": "partial",
+            "last_error": "interaction_required: public listing exposed no individual posting links",
+            "failure_category": "interaction_required",
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 0,
+            "last_checked_scope": "VN"
+          }
+        ],
+        "duplicate_job_url_groups": 0,
+        "smartrecruiters_jobs": 0,
+        "job_alias_count": 10,
+        "evaluation_cache_rows": 0,
+        "explanation_cache_rows": 0,
+        "publication_dates_with_provenance": 0,
+        "publication_dates_without_provenance": 0
+      }
+    },
+    {
+      "trigger_type": "tinyfish_benchmark_refresh_2",
+      "status": "partial",
+      "elapsed_ms": 21524,
+      "new_job_rows": 1,
+      "historically_known_job_rows": 9,
+      "job_count_before": 9,
+      "job_count_after": 10,
+      "already_known_jobs": 6,
+      "detail_fetches_avoided": 6,
+      "detail_fetch_urls": 2,
+      "candidates_deferred": 76,
+      "candidate_queue_backlog": 78,
+      "candidate_status_counts": {
+        "needs_review": 2,
+        "queued": 76,
+        "resolved": 11
+      },
+      "search_requests": 12,
+      "listing_fetch_urls": 0,
+      "direct_public_api_requests": 0,
+      "source_results": [
+        {
+          "id": "elca_vietnam",
+          "name": "ELCA Vietnam Careers",
+          "status": "success",
+          "failure_category": null,
+          "interaction_required": false,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": true,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 0,
+          "duplicate_count": 0,
+          "candidate_count": 0,
+          "listing_status": "success",
+          "search_latency_ms": 8030,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 0,
+            "rejected_results": 20,
+            "duplicate_result_count": 0,
+            "duplicate_result_ratio": 0.0,
+            "rejection_ratio": 1.0,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 0,
+                "unique_urls": 0,
+                "duplicates": 0,
+                "rejected": 10,
+                "latency_ms": 999
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 0,
+                "unique_urls": 0,
+                "duplicates": 0,
+                "rejected": 10,
+                "latency_ms": 7031
+              }
+            ],
+            "deterministic_valid_urls": 0,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": null,
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 0,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "fpt_software",
+          "name": "FPT Software Careers",
+          "status": "success",
+          "failure_category": null,
+          "interaction_required": false,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": true,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 8,
+          "duplicate_count": 0,
+          "candidate_count": 8,
+          "listing_status": "success",
+          "search_latency_ms": 9317,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 8,
+            "rejected_results": 12,
+            "duplicate_result_count": 0,
+            "duplicate_result_ratio": 0.0,
+            "rejection_ratio": 0.6,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 7,
+                "unique_urls": 7,
+                "duplicates": 0,
+                "rejected": 3,
+                "latency_ms": 2748
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 1,
+                "unique_urls": 1,
+                "duplicates": 0,
+                "rejected": 9,
+                "latency_ms": 6569
+              }
+            ],
+            "deterministic_valid_urls": 7,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": null,
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 0,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "kms",
+          "name": "KMS Technology Careers",
+          "status": "success",
+          "failure_category": null,
+          "interaction_required": false,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": true,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 11,
+          "duplicate_count": 2,
+          "candidate_count": 11,
+          "listing_status": "success",
+          "search_latency_ms": 10398,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 11,
+            "rejected_results": 7,
+            "duplicate_result_count": 2,
+            "duplicate_result_ratio": 0.1,
+            "rejection_ratio": 0.35,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 7,
+                "unique_urls": 7,
+                "duplicates": 0,
+                "rejected": 3,
+                "latency_ms": 4328
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 6,
+                "unique_urls": 4,
+                "duplicates": 2,
+                "rejected": 4,
+                "latency_ms": 6070
+              }
+            ],
+            "deterministic_valid_urls": 7,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": null,
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 0,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "tma",
+          "name": "TMA Solutions Careers",
+          "status": "partial",
+          "failure_category": "interaction_required",
+          "interaction_required": true,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": false,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 0,
+          "duplicate_count": 0,
+          "candidate_count": 0,
+          "listing_status": "partial",
+          "search_latency_ms": 11145,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 0,
+            "rejected_results": 20,
+            "duplicate_result_count": 0,
+            "duplicate_result_ratio": 0.0,
+            "rejection_ratio": 1.0,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 0,
+                "unique_urls": 0,
+                "duplicates": 0,
+                "rejected": 10,
+                "latency_ms": 5630
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 0,
+                "unique_urls": 0,
+                "duplicates": 0,
+                "rejected": 10,
+                "latency_ms": 5515
+              }
+            ],
+            "deterministic_valid_urls": 0,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": "interaction_required: public listing exposed no individual posting links",
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 0,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "vietnamworks",
+          "name": "VietnamWorks public job board (Dover replacement)",
+          "status": "partial",
+          "failure_category": "interaction_required",
+          "interaction_required": true,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": false,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 14,
+          "duplicate_count": 2,
+          "candidate_count": 14,
+          "listing_status": "partial",
+          "search_latency_ms": 12357,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 14,
+            "rejected_results": 4,
+            "duplicate_result_count": 2,
+            "duplicate_result_ratio": 0.1,
+            "rejection_ratio": 0.2,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 7,
+                "unique_urls": 7,
+                "duplicates": 0,
+                "rejected": 3,
+                "latency_ms": 6645
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 9,
+                "unique_urls": 7,
+                "duplicates": 2,
+                "rejected": 1,
+                "latency_ms": 5712
+              }
+            ],
+            "deterministic_valid_urls": 7,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": "interaction_required: public listing exposed no individual posting links",
+          "detail_candidates": 0,
+          "verified_jobs": 0,
+          "substantive_jd_extraction_rate": null,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": null,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {},
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 0,
+          "detail_fetch_failures": 0,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 0,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        },
+        {
+          "id": "zalo",
+          "name": "Zalo Careers",
+          "status": "partial",
+          "failure_category": "interaction_required",
+          "interaction_required": true,
+          "access_restricted": false,
+          "retry_eligible": true,
+          "coverage_complete": false,
+          "checked_scope": "VN",
+          "search_queries": 2,
+          "search_leads": 20,
+          "valid_posting_urls": 16,
+          "duplicate_count": 2,
+          "candidate_count": 16,
+          "listing_status": "partial",
+          "search_latency_ms": 13243,
+          "search_diagnostics": {
+            "search_result_count": 20,
+            "valid_posting_urls": 16,
+            "rejected_results": 2,
+            "duplicate_result_count": 2,
+            "duplicate_result_ratio": 0.1,
+            "rejection_ratio": 0.1,
+            "queries": [
+              {
+                "class": "deterministic",
+                "terms": [
+                  "AI Engineer",
+                  "Software Engineer",
+                  "Backend Engineer",
+                  "Build AI agents",
+                  "LLM applications",
+                  "RAG systems"
+                ],
+                "results": 10,
+                "valid_urls": 9,
+                "unique_urls": 9,
+                "duplicates": 0,
+                "rejected": 1,
+                "latency_ms": 7557
+              },
+              {
+                "class": "deterministic_expansion",
+                "terms": [
+                  "backend APIs",
+                  "also consider automation"
+                ],
+                "results": 10,
+                "valid_urls": 9,
+                "unique_urls": 7,
+                "duplicates": 2,
+                "rejected": 1,
+                "latency_ms": 5686
+              }
+            ],
+            "deterministic_valid_urls": 9,
+            "planner_valid_urls": 0,
+            "planner_only_leads": 0
+          },
+          "error": "interaction_required: public listing exposed no individual posting links; 1 posting page(s) could not be verified",
+          "detail_candidates": 2,
+          "verified_jobs": 1,
+          "substantive_jd_extraction_rate": 0.5,
+          "publication_dates_verified": 0,
+          "publication_date_coverage": 0.0,
+          "publication_date_conflicts": 0,
+          "relevant_recommendations": 0,
+          "verified_jobs_by_query_class": {
+            "deterministic": 1,
+            "deterministic_expansion": 1
+          },
+          "recommendations_by_query_class": {},
+          "marginal_planner_verified_jobs": 0,
+          "marginal_planner_relevant_jobs": 0,
+          "identity_reconciliations": 0,
+          "reposted_jobs": 0,
+          "updated_jobs": 0,
+          "detail_latency_ms": 7763,
+          "detail_fetch_failures": 1,
+          "tinyagent_attempts": 0,
+          "tinyagent_steps": 0,
+          "tinyagent_latency_ms": 0,
+          "provider_usage": {
+            "tinysearch_requests": 2,
+            "tinyfetch_urls_attributed": 2,
+            "direct_public_api_requests": 0,
+            "jev_evaluations_attributed": 0,
+            "deepseek_explanations_attributed": 0,
+            "tinyagent_runs": 0
+          }
+        }
+      ],
+      "cache": {
+        "jev_cache_hits": 0,
+        "deepseek_cache_hits": 0,
+        "deepseek_fallback_cache_hits": 0,
+        "jev_live_calls": 0,
+        "deepseek_live_explanations": 0,
+        "deepseek_live_explanation_attempts": 0
+      },
+      "errors": [
+        "Search planner budget exhausted; deterministic plan used",
+        "Job verification: ValueError: Posting page did not contain a substantive job description"
+      ],
+      "snapshot": {
+        "jobs": [
+          {
+            "id": "136616d4-d005-443b-90fa-7f570bc35e2e",
+            "job_url": "https://zalo.careers/job/software-engineer-rust-c-python-n-Qfxd3IvA51rtvyKY",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "328b0f39-69f9-4d87-b99f-c6d9286e7728",
+            "job_url": "https://career.fpt-software.com/jobs/senior-data-ai-engineer-genai-aws",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "42f5cf1a-9236-498c-b4bc-d0c68e03b6ea",
+            "job_url": "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "56eb74f3-2826-4a9c-b8de-b2f19851a0da",
+            "job_url": "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "7fb1918d-34ea-4efb-b61d-e344853dd815",
+            "job_url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "8b9b3d26-ee66-4c43-8439-0f7293fe2173",
+            "job_url": "https://www.tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "9b201f04-a22f-45f7-874a-7203a16e81a1",
+            "job_url": "https://career.fpt-software.com/jobs/senior-fullstack-developer-java-reactjstier2-nt",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "cdba363b-5d2e-4761-901e-3215ab09cfd0",
+            "job_url": "https://careers.kms-technology.com/job/senior-infrastructure-engineer-744000159422090",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "dddf7c09-f47e-4033-8dda-3c61db8fe6c1",
+            "job_url": "https://careers.kms-technology.com/job/financial-planning-analysis-manager-revenue-commercial-fpa-744000164269569",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          },
+          {
+            "id": "eb07a179-dde8-40e0-8b91-c495edef9d45",
+            "job_url": "https://zalo.careers/job/senior-software-engineer-zalo-games-n-fI2gTr0ymNV6A58n",
+            "posted_at": null,
+            "posted_at_source": null,
+            "posted_at_confidence": null,
+            "publication_conflict": 0,
+            "date_evidence": []
+          }
+        ],
+        "job_count": 10,
+        "candidate_status_counts": {
+          "needs_review": 2,
+          "queued": 76,
+          "resolved": 11
+        },
+        "sources": [
+          {
+            "id": "elca_vietnam",
+            "health": "success",
+            "last_error": null,
+            "failure_category": null,
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 1,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "fpt_software",
+            "health": "success",
+            "last_error": null,
+            "failure_category": null,
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 1,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "kms",
+            "health": "success",
+            "last_error": null,
+            "failure_category": null,
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 1,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "tma",
+            "health": "partial",
+            "last_error": "interaction_required: public listing exposed no individual posting links",
+            "failure_category": "interaction_required",
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 0,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "vietnamworks",
+            "health": "partial",
+            "last_error": "interaction_required: public listing exposed no individual posting links",
+            "failure_category": "interaction_required",
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 0,
+            "last_checked_scope": "VN"
+          },
+          {
+            "id": "zalo",
+            "health": "partial",
+            "last_error": "interaction_required: public listing exposed no individual posting links; 1 posting page(s) could not be verified",
+            "failure_category": "detail_or_coverage_failure",
+            "access_restricted": 0,
+            "retry_eligible": 1,
+            "coverage_complete": 0,
+            "last_checked_scope": "VN"
+          }
+        ],
+        "duplicate_job_url_groups": 0,
+        "smartrecruiters_jobs": 0,
+        "job_alias_count": 11,
+        "evaluation_cache_rows": 0,
+        "explanation_cache_rows": 0,
+        "publication_dates_with_provenance": 0,
+        "publication_dates_without_provenance": 0
+      }
+    }
+  ],
+  "historical_deduplication": {
+    "initial_job_count": 8,
+    "final_job_count": 10,
+    "final_duplicate_job_url_groups": 0,
+    "stable_job_ids_reused_across_refreshes": 9,
+    "job_alias_count_final": 11
+  },
+  "posting_date_provenance": {
+    "final_jobs_with_date_and_evidence_source": 0,
+    "final_jobs_with_date_but_missing_provenance": 0
+  },
+  "ai_cache_reuse": {
+    "live_cache_stats_by_refresh": [
+      {
+        "jev_cache_hits": 0,
+        "deepseek_cache_hits": 0,
+        "deepseek_fallback_cache_hits": 0,
+        "jev_live_calls": 0,
+        "deepseek_live_explanations": 0,
+        "deepseek_live_explanation_attempts": 0
+      },
+      {
+        "jev_cache_hits": 0,
+        "deepseek_cache_hits": 0,
+        "deepseek_fallback_cache_hits": 0,
+        "jev_live_calls": 0,
+        "deepseek_live_explanations": 0,
+        "deepseek_live_explanation_attempts": 0
+      }
+    ],
+    "live_jev_and_explanation_calls": 0,
+    "cache_rows_final": {
+      "evaluations": 0,
+      "explanations": 0
+    },
+    "cache_reuse_regression": "tests/test_identity_and_cache.py and tests/test_evidence_grounding.py exercise Jev/DeepSeek cache hits without repeat provider calls; live budget prevented seeding fresh AI cache entries in this run."
+  },
+  "provider_usage": {
+    "before": {
+      "deepseek_explanations": 111,
+      "deepseek_input_tokens": 183499,
+      "deepseek_output_tokens": 32924,
+      "deepseek_planning": 7,
+      "estimated_cost_usd": 0.88522014,
+      "jev_evaluations": 102,
+      "jev_input_tokens": 161700,
+      "jev_output_tokens": 12135,
+      "reserved_costs": {},
+      "tinyagent_runs": 3,
+      "tinyfetch_urls": 198,
+      "tinysearch": 67
+    },
+    "after": {
+      "deepseek_explanations": 111,
+      "deepseek_input_tokens": 183499,
+      "deepseek_output_tokens": 32924,
+      "deepseek_planning": 7,
+      "estimated_cost_usd": 1.01522014,
+      "jev_evaluations": 102,
+      "jev_input_tokens": 161700,
+      "jev_output_tokens": 12135,
+      "reserved_costs": {},
+      "tinyagent_runs": 3,
+      "tinyfetch_urls": 208,
+      "tinysearch": 91
+    },
+    "delta": {
+      "tinysearch": 24,
+      "tinyfetch_urls": 10,
+      "jev_evaluations": 0,
+      "deepseek_planning": 0,
+      "deepseek_explanations": 0,
+      "tinyagent_runs": 0
+    },
+    "estimated_cost_delta_usd": 0.13,
+    "reserved_cost_usd_final": 0
+  },
+  "tinyagent_runs_during_refreshes": 0,
+  "direct_smartrecruiters_api_requests": 0,
+  "direct_public_listing_api_requests": 0,
+  "finished_at": "2026-12-06T04:30:20.579555+00:00",
+  "post_fix_refresh": {
+    "trigger_type": "tinyfish_benchmark_postfix_refresh",
+    "status": "partial",
+    "elapsed_ms": 27353,
+    "sources_checked": 6,
+    "source_results": [
+      {
+        "id": "elca_vietnam",
+        "name": "ELCA Vietnam Careers",
+        "status": "success",
+        "failure_category": null,
+        "interaction_required": false,
+        "access_restricted": false,
+        "retry_eligible": true,
+        "coverage_complete": true,
+        "checked_scope": "VN",
+        "search_queries": 2,
+        "search_leads": 20,
+        "valid_posting_urls": 0,
+        "duplicate_count": 0,
+        "candidate_count": 0,
+        "listing_status": "success",
+        "search_latency_ms": 6879,
+        "search_diagnostics": {
+          "search_result_count": 20,
+          "valid_posting_urls": 0,
+          "rejected_results": 20,
+          "duplicate_result_count": 0,
+          "duplicate_result_ratio": 0.0,
+          "rejection_ratio": 1.0,
+          "queries": [
+            {
+              "class": "deterministic",
+              "terms": [
+                "AI Engineer",
+                "Software Engineer",
+                "Backend Engineer",
+                "Build AI agents",
+                "LLM applications",
+                "RAG systems"
+              ],
+              "results": 10,
+              "valid_urls": 0,
+              "unique_urls": 0,
+              "duplicates": 0,
+              "rejected": 10,
+              "latency_ms": 1223
+            },
+            {
+              "class": "deterministic_expansion",
+              "terms": [
+                "backend APIs",
+                "also consider automation"
+              ],
+              "results": 10,
+              "valid_urls": 0,
+              "unique_urls": 0,
+              "duplicates": 0,
+              "rejected": 10,
+              "latency_ms": 5656
+            }
+          ],
+          "deterministic_valid_urls": 0,
+          "planner_valid_urls": 0,
+          "planner_only_leads": 0
+        },
+        "error": null,
+        "detail_candidates": 0,
+        "verified_jobs": 0,
+        "substantive_jd_extraction_rate": null,
+        "publication_dates_verified": 0,
+        "publication_date_coverage": null,
+        "publication_date_conflicts": 0,
+        "relevant_recommendations": 0,
+        "verified_jobs_by_query_class": {},
+        "recommendations_by_query_class": {},
+        "marginal_planner_verified_jobs": 0,
+        "marginal_planner_relevant_jobs": 0,
+        "identity_reconciliations": 0,
+        "reposted_jobs": 0,
+        "updated_jobs": 0,
+        "detail_latency_ms": 0,
+        "detail_fetch_failures": 0,
+        "tinyagent_attempts": 0,
+        "tinyagent_steps": 0,
+        "tinyagent_latency_ms": 0,
+        "provider_usage": {
+          "tinysearch_requests": 2,
+          "tinyfetch_urls_attributed": 0,
+          "direct_public_api_requests": 0,
+          "jev_evaluations_attributed": 0,
+          "deepseek_explanations_attributed": 0,
+          "tinyagent_runs": 0
+        }
+      },
+      {
+        "id": "fpt_software",
+        "name": "FPT Software Careers",
+        "status": "success",
+        "failure_category": null,
+        "interaction_required": false,
+        "access_restricted": false,
+        "retry_eligible": true,
+        "coverage_complete": true,
+        "checked_scope": "VN",
+        "search_queries": 2,
+        "search_leads": 20,
+        "valid_posting_urls": 8,
+        "duplicate_count": 0,
+        "candidate_count": 8,
+        "listing_status": "success",
+        "search_latency_ms": 8985,
+        "search_diagnostics": {
+          "search_result_count": 20,
+          "valid_posting_urls": 8,
+          "rejected_results": 12,
+          "duplicate_result_count": 0,
+          "duplicate_result_ratio": 0.0,
+          "rejection_ratio": 0.6,
+          "queries": [
+            {
+              "class": "deterministic",
+              "terms": [
+                "AI Engineer",
+                "Software Engineer",
+                "Backend Engineer",
+                "Build AI agents",
+                "LLM applications",
+                "RAG systems"
+              ],
+              "results": 10,
+              "valid_urls": 7,
+              "unique_urls": 7,
+              "duplicates": 0,
+              "rejected": 3,
+              "latency_ms": 3092
+            },
+            {
+              "class": "deterministic_expansion",
+              "terms": [
+                "backend APIs",
+                "also consider automation"
+              ],
+              "results": 10,
+              "valid_urls": 1,
+              "unique_urls": 1,
+              "duplicates": 0,
+              "rejected": 9,
+              "latency_ms": 5893
+            }
+          ],
+          "deterministic_valid_urls": 7,
+          "planner_valid_urls": 0,
+          "planner_only_leads": 0
+        },
+        "error": null,
+        "detail_candidates": 0,
+        "verified_jobs": 0,
+        "substantive_jd_extraction_rate": null,
+        "publication_dates_verified": 0,
+        "publication_date_coverage": null,
+        "publication_date_conflicts": 0,
+        "relevant_recommendations": 0,
+        "verified_jobs_by_query_class": {},
+        "recommendations_by_query_class": {},
+        "marginal_planner_verified_jobs": 0,
+        "marginal_planner_relevant_jobs": 0,
+        "identity_reconciliations": 0,
+        "reposted_jobs": 0,
+        "updated_jobs": 0,
+        "detail_latency_ms": 0,
+        "detail_fetch_failures": 0,
+        "tinyagent_attempts": 0,
+        "tinyagent_steps": 0,
+        "tinyagent_latency_ms": 0,
+        "provider_usage": {
+          "tinysearch_requests": 2,
+          "tinyfetch_urls_attributed": 0,
+          "direct_public_api_requests": 0,
+          "jev_evaluations_attributed": 0,
+          "deepseek_explanations_attributed": 0,
+          "tinyagent_runs": 0
+        }
+      },
+      {
+        "id": "kms",
+        "name": "KMS Technology Careers",
+        "status": "partial",
+        "failure_category": "transient",
+        "interaction_required": false,
+        "access_restricted": false,
+        "retry_eligible": true,
+        "coverage_complete": false,
+        "checked_scope": "VN",
+        "search_queries": 2,
+        "search_leads": 10,
+        "valid_posting_urls": 7,
+        "duplicate_count": 0,
+        "candidate_count": 7,
+        "listing_status": "success",
+        "search_latency_ms": 9050,
+        "search_diagnostics": {
+          "search_result_count": 10,
+          "valid_posting_urls": 7,
+          "rejected_results": 3,
+          "duplicate_result_count": 0,
+          "duplicate_result_ratio": 0.0,
+          "rejection_ratio": 0.3,
+          "queries": [
+            {
+              "class": "deterministic",
+              "terms": [
+                "AI Engineer",
+                "Software Engineer",
+                "Backend Engineer",
+                "Build AI agents",
+                "LLM applications",
+                "RAG systems"
+              ],
+              "results": 10,
+              "valid_urls": 7,
+              "unique_urls": 7,
+              "duplicates": 0,
+              "rejected": 3,
+              "latency_ms": 4170
+            },
+            {
+              "class": "deterministic_expansion",
+              "terms": [
+                "backend APIs",
+                "also consider automation"
+              ],
+              "results": 0,
+              "valid_urls": 0,
+              "unique_urls": 0,
+              "duplicates": 0,
+              "rejected": 0,
+              "latency_ms": 4880
+            }
+          ],
+          "deterministic_valid_urls": 7,
+          "planner_valid_urls": 0,
+          "planner_only_leads": 0
+        },
+        "error": "RuntimeError: Approved live-validation cap reached for tinysearch",
+        "detail_candidates": 0,
+        "verified_jobs": 0,
+        "substantive_jd_extraction_rate": null,
+        "publication_dates_verified": 0,
+        "publication_date_coverage": null,
+        "publication_date_conflicts": 0,
+        "relevant_recommendations": 0,
+        "verified_jobs_by_query_class": {},
+        "recommendations_by_query_class": {},
+        "marginal_planner_verified_jobs": 0,
+        "marginal_planner_relevant_jobs": 0,
+        "identity_reconciliations": 0,
+        "reposted_jobs": 0,
+        "updated_jobs": 0,
+        "detail_latency_ms": 0,
+        "detail_fetch_failures": 0,
+        "tinyagent_attempts": 0,
+        "tinyagent_steps": 0,
+        "tinyagent_latency_ms": 0,
+        "provider_usage": {
+          "tinysearch_requests": 2,
+          "tinyfetch_urls_attributed": 0,
+          "direct_public_api_requests": 0,
+          "jev_evaluations_attributed": 0,
+          "deepseek_explanations_attributed": 0,
+          "tinyagent_runs": 0
+        }
+      },
+      {
+        "id": "tma",
+        "name": "TMA Solutions Careers",
+        "status": "partial",
+        "failure_category": "interaction_required",
+        "interaction_required": true,
+        "access_restricted": false,
+        "retry_eligible": true,
+        "coverage_complete": false,
+        "checked_scope": "VN",
+        "search_queries": 2,
+        "search_leads": 10,
+        "valid_posting_urls": 0,
+        "duplicate_count": 0,
+        "candidate_count": 0,
+        "listing_status": "success",
+        "search_latency_ms": 9048,
+        "search_diagnostics": {
+          "search_result_count": 10,
+          "valid_posting_urls": 0,
+          "rejected_results": 10,
+          "duplicate_result_count": 0,
+          "duplicate_result_ratio": 0.0,
+          "rejection_ratio": 1.0,
+          "queries": [
+            {
+              "class": "deterministic",
+              "terms": [
+                "AI Engineer",
+                "Software Engineer",
+                "Backend Engineer",
+                "Build AI agents",
+                "LLM applications",
+                "RAG systems"
+              ],
+              "results": 10,
+              "valid_urls": 0,
+              "unique_urls": 0,
+              "duplicates": 0,
+              "rejected": 10,
+              "latency_ms": 5040
+            },
+            {
+              "class": "deterministic_expansion",
+              "terms": [
+                "backend APIs",
+                "also consider automation"
+              ],
+              "results": 0,
+              "valid_urls": 0,
+              "unique_urls": 0,
+              "duplicates": 0,
+              "rejected": 0,
+              "latency_ms": 4008
+            }
+          ],
+          "deterministic_valid_urls": 0,
+          "planner_valid_urls": 0,
+          "planner_only_leads": 0
+        },
+        "error": "RuntimeError: Approved live-validation cap reached for tinysearch",
+        "detail_candidates": 1,
+        "verified_jobs": 1,
+        "substantive_jd_extraction_rate": 1.0,
+        "publication_dates_verified": 0,
+        "publication_date_coverage": 0.0,
+        "publication_date_conflicts": 0,
+        "relevant_recommendations": 0,
+        "verified_jobs_by_query_class": {
+          "listing": 1
+        },
+        "recommendations_by_query_class": {},
+        "marginal_planner_verified_jobs": 0,
+        "marginal_planner_relevant_jobs": 0,
+        "identity_reconciliations": 0,
+        "reposted_jobs": 0,
+        "updated_jobs": 0,
+        "detail_latency_ms": 907,
+        "detail_fetch_failures": 0,
+        "tinyagent_attempts": 0,
+        "tinyagent_steps": 0,
+        "tinyagent_latency_ms": 0,
+        "provider_usage": {
+          "tinysearch_requests": 2,
+          "tinyfetch_urls_attributed": 1,
+          "direct_public_api_requests": 0,
+          "jev_evaluations_attributed": 0,
+          "deepseek_explanations_attributed": 0,
+          "tinyagent_runs": 0
+        }
+      },
+      {
+        "id": "vietnamworks",
+        "name": "VietnamWorks public job board (Dover replacement)",
+        "status": "partial",
+        "failure_category": "interaction_required",
+        "interaction_required": true,
+        "access_restricted": false,
+        "retry_eligible": true,
+        "coverage_complete": false,
+        "checked_scope": "VN",
+        "search_queries": 2,
+        "search_leads": 10,
+        "valid_posting_urls": 7,
+        "duplicate_count": 0,
+        "candidate_count": 7,
+        "listing_status": "partial",
+        "search_latency_ms": 9050,
+        "search_diagnostics": {
+          "search_result_count": 10,
+          "valid_posting_urls": 7,
+          "rejected_results": 3,
+          "duplicate_result_count": 0,
+          "duplicate_result_ratio": 0.0,
+          "rejection_ratio": 0.3,
+          "queries": [
+            {
+              "class": "deterministic",
+              "terms": [
+                "AI Engineer",
+                "Software Engineer",
+                "Backend Engineer",
+                "Build AI agents",
+                "LLM applications",
+                "RAG systems"
+              ],
+              "results": 10,
+              "valid_urls": 7,
+              "unique_urls": 7,
+              "duplicates": 0,
+              "rejected": 3,
+              "latency_ms": 6139
+            },
+            {
+              "class": "deterministic_expansion",
+              "terms": [
+                "backend APIs",
+                "also consider automation"
+              ],
+              "results": 0,
+              "valid_urls": 0,
+              "unique_urls": 0,
+              "duplicates": 0,
+              "rejected": 0,
+              "latency_ms": 2911
+            }
+          ],
+          "deterministic_valid_urls": 7,
+          "planner_valid_urls": 0,
+          "planner_only_leads": 0
+        },
+        "error": "RuntimeError: Approved live-validation cap reached for tinysearch; interaction_required: public listing exposed no individual posting links; 1 posting page(s) could not be verified",
+        "detail_candidates": 1,
+        "verified_jobs": 0,
+        "substantive_jd_extraction_rate": 0.0,
+        "publication_dates_verified": 0,
+        "publication_date_coverage": null,
+        "publication_date_conflicts": 0,
+        "relevant_recommendations": 0,
+        "verified_jobs_by_query_class": {},
+        "recommendations_by_query_class": {},
+        "marginal_planner_verified_jobs": 0,
+        "marginal_planner_relevant_jobs": 0,
+        "identity_reconciliations": 0,
+        "reposted_jobs": 0,
+        "updated_jobs": 0,
+        "detail_latency_ms": 15562,
+        "detail_fetch_failures": 1,
+        "tinyagent_attempts": 0,
+        "tinyagent_steps": 0,
+        "tinyagent_latency_ms": 0,
+        "provider_usage": {
+          "tinysearch_requests": 2,
+          "tinyfetch_urls_attributed": 1,
+          "direct_public_api_requests": 0,
+          "jev_evaluations_attributed": 0,
+          "deepseek_explanations_attributed": 0,
+          "tinyagent_runs": 0
+        }
+      },
+      {
+        "id": "zalo",
+        "name": "Zalo Careers",
+        "status": "partial",
+        "failure_category": "interaction_required",
+        "interaction_required": true,
+        "access_restricted": false,
+        "retry_eligible": true,
+        "coverage_complete": false,
+        "checked_scope": "VN",
+        "search_queries": 2,
+        "search_leads": 10,
+        "valid_posting_urls": 9,
+        "duplicate_count": 0,
+        "candidate_count": 9,
+        "listing_status": "partial",
+        "search_latency_ms": 9051,
+        "search_diagnostics": {
+          "search_result_count": 10,
+          "valid_posting_urls": 9,
+          "rejected_results": 1,
+          "duplicate_result_count": 0,
+          "duplicate_result_ratio": 0.0,
+          "rejection_ratio": 0.1,
+          "queries": [
+            {
+              "class": "deterministic",
+              "terms": [
+                "AI Engineer",
+                "Software Engineer",
+                "Backend Engineer",
+                "Build AI agents",
+                "LLM applications",
+                "RAG systems"
+              ],
+              "results": 10,
+              "valid_urls": 9,
+              "unique_urls": 9,
+              "duplicates": 0,
+              "rejected": 1,
+              "latency_ms": 7086
+            },
+            {
+              "class": "deterministic_expansion",
+              "terms": [
+                "backend APIs",
+                "also consider automation"
+              ],
+              "results": 0,
+              "valid_urls": 0,
+              "unique_urls": 0,
+              "duplicates": 0,
+              "rejected": 0,
+              "latency_ms": 1965
+            }
+          ],
+          "deterministic_valid_urls": 9,
+          "planner_valid_urls": 0,
+          "planner_only_leads": 0
+        },
+        "error": "RuntimeError: Approved live-validation cap reached for tinysearch; interaction_required: public listing exposed no individual posting links",
+        "detail_candidates": 0,
+        "verified_jobs": 0,
+        "substantive_jd_extraction_rate": null,
+        "publication_dates_verified": 0,
+        "publication_date_coverage": null,
+        "publication_date_conflicts": 0,
+        "relevant_recommendations": 0,
+        "verified_jobs_by_query_class": {},
+        "recommendations_by_query_class": {},
+        "marginal_planner_verified_jobs": 0,
+        "marginal_planner_relevant_jobs": 0,
+        "identity_reconciliations": 0,
+        "reposted_jobs": 0,
+        "updated_jobs": 0,
+        "detail_latency_ms": 0,
+        "detail_fetch_failures": 0,
+        "tinyagent_attempts": 0,
+        "tinyagent_steps": 0,
+        "tinyagent_latency_ms": 0,
+        "provider_usage": {
+          "tinysearch_requests": 2,
+          "tinyfetch_urls_attributed": 0,
+          "direct_public_api_requests": 0,
+          "jev_evaluations_attributed": 0,
+          "deepseek_explanations_attributed": 0,
+          "tinyagent_runs": 0
+        }
+      }
+    ],
+    "source_health_after": [
+      {
+        "id": "elca_vietnam",
+        "health": "success",
+        "last_error": null,
+        "failure_category": null,
+        "access_restricted": 0,
+        "retry_eligible": 1,
+        "coverage_complete": 1
+      },
+      {
+        "id": "fpt_software",
+        "health": "success",
+        "last_error": null,
+        "failure_category": null,
+        "access_restricted": 0,
+        "retry_eligible": 1,
+        "coverage_complete": 1
+      },
+      {
+        "id": "kms",
+        "health": "partial",
+        "last_error": "RuntimeError: Approved live-validation cap reached for tinysearch",
+        "failure_category": "transient",
+        "access_restricted": 0,
+        "retry_eligible": 1,
+        "coverage_complete": 0
+      },
+      {
+        "id": "tma",
+        "health": "partial",
+        "last_error": "RuntimeError: Approved live-validation cap reached for tinysearch",
+        "failure_category": "interaction_required",
+        "access_restricted": 0,
+        "retry_eligible": 1,
+        "coverage_complete": 0
+      },
+      {
+        "id": "vietnamworks",
+        "health": "partial",
+        "last_error": "RuntimeError: Approved live-validation cap reached for tinysearch; interaction_required: public listing exposed no individual posting links; 1 posting page(s) could not be verified",
+        "failure_category": "detail_or_coverage_failure",
+        "access_restricted": 0,
+        "retry_eligible": 1,
+        "coverage_complete": 0
+      },
+      {
+        "id": "zalo",
+        "health": "partial",
+        "last_error": "RuntimeError: Approved live-validation cap reached for tinysearch; interaction_required: public listing exposed no individual posting links",
+        "failure_category": "interaction_required",
+        "access_restricted": 0,
+        "retry_eligible": 1,
+        "coverage_complete": 0
+      }
+    ],
+    "jobs_after": 11,
+    "search_requests": 12,
+    "listing_fetch_urls": 0,
+    "detail_fetch_urls": 2,
+    "candidates_deferred": 77,
+    "already_known_jobs": 8,
+    "detail_fetches_avoided": 8,
+    "jev_cache_hits": 0,
+    "deepseek_cache_hits": 0,
+    "jev_live_calls": 0,
+    "deepseek_live_explanations": 0,
+    "tinyagent_runs": 0,
+    "direct_public_api_requests": 0,
+    "errors": [
+      "Search planner budget exhausted; deterministic plan used",
+      "KMS Technology Careers: RuntimeError: Approved live-validation cap reached for tinysearch",
+      "TMA Solutions Careers: RuntimeError: Approved live-validation cap reached for tinysearch",
+      "VietnamWorks public job board (Dover replacement): RuntimeError: Approved live-validation cap reached for tinysearch",
+      "Zalo Careers: RuntimeError: Approved live-validation cap reached for tinysearch",
+      "Job verification: ValueError: Company was not verifiable from the posting page or company watchlist source"
+    ],
+    "provider_usage_delta": {
+      "tinysearch": 8,
+      "tinyfetch_urls": 2,
+      "jev_evaluations": 0,
+      "deepseek_planning": 0,
+      "deepseek_explanations": 0,
+      "tinyagent_runs": 0
+    },
+    "estimated_cost_delta_usd": 0.042,
+    "validated_at": "2026-12-06T04:44:26.634293+00:00"
+  },
+  "posting_date_provenance_after_local_reconciliation": {
+    "final_jobs_with_date_and_evidence_source": 4,
+    "final_jobs_with_date_but_missing_provenance": 0,
+    "source_counts": {
+      "visible_text": 4
+    },
+    "evidence_source": "visible_text",
+    "note": "Recounted after reparsing stored TinyFetch text; no pages were fetched again. The earlier posting_date_provenance field describes the snapshot before this local reconciliation."
+  },
+  "final_isolated_database_state_after_post_fix_reconciliation": {
+    "enabled_source_count": 6,
+    "enabled_source_ids": [
+      "zalo",
+      "fpt_software",
+      "kms",
+      "tma",
+      "elca_vietnam",
+      "vietnamworks"
+    ],
+    "job_rows": 11,
+    "duplicate_job_url_groups": 0,
+    "candidate_status_counts": {
+      "needs_review": 3,
+      "queued": 77,
+      "resolved": 12
+    },
+    "jobs_with_date_and_provenance": 4,
+    "jobs_with_date_but_missing_provenance": 0,
+    "evaluation_cache_rows": 0,
+    "explanation_cache_rows": 0,
+    "direct_smartrecruiters_api_requests": 0,
+    "direct_public_listing_api_requests": 0
+  }
+}

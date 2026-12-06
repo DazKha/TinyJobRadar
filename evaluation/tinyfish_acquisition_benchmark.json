@@ -1,0 +1,1545 @@
+{
+  "benchmark": "pure-tinyfish-vietnam-careers",
+  "started_at": "2026-12-06T04:19:02.337750+00:00",
+  "finished_at": "2026-12-06T04:25:04.813792+00:00",
+  "database": "runtime/tinyfish_acquisition_benchmark.sqlite3",
+  "source_count": 6,
+  "sources": [
+    {
+      "id": "zalo",
+      "name": "Zalo Careers",
+      "url": "https://zalo.careers/job-list",
+      "methods": {
+        "tinysearch_then_tinyfetch": {
+          "status": "partial",
+          "discovered_urls": [
+            "https://zalo.careers/job-list",
+            "https://zalo.careers/",
+            "https://zalo.careers/job/senior-backend-engineer-database-n-7NAf1RSHGa2PKDjt",
+            "https://zalo.careers/job/senior-ai-engineer-zalo-n-omHO7aHNhHcyOi4-",
+            "https://zalo.careers/job/software-engineer-rust-c-python-n-Qfxd3IvA51rtvyKY",
+            "https://zalo.careers/job/senior-software-engineer-zalo-games-n-fI2gTr0ymNV6A58n",
+            "https://zalo.careers/job/senior-lead-ai-engineer-zalo-n-8GMZ4gjpU2ovHkWB",
+            "https://zalo.careers/job/lead-ai-research-engineer-zalo-ai-n-8KGy2dj2hdPfDwT4",
+            "https://zalo.careers/job/senior-software-engineer-java-zalo-oa-n-1TkNC-9Sm1xLi6uL",
+            "https://zalo.careers/job/lead-senior-ai-engineer-llm-agent-n-CrJeFf8ckpgJIcCm"
+          ],
+          "valid_posting_urls": [
+            "https://zalo.careers/job/senior-backend-engineer-database-n-7NAf1RSHGa2PKDjt",
+            "https://zalo.careers/job/senior-ai-engineer-zalo-n-omHO7aHNhHcyOi4-",
+            "https://zalo.careers/job/software-engineer-rust-c-python-n-Qfxd3IvA51rtvyKY",
+            "https://zalo.careers/job/senior-software-engineer-zalo-games-n-fI2gTr0ymNV6A58n",
+            "https://zalo.careers/job/senior-lead-ai-engineer-zalo-n-8GMZ4gjpU2ovHkWB",
+            "https://zalo.careers/job/lead-ai-research-engineer-zalo-ai-n-8KGy2dj2hdPfDwT4",
+            "https://zalo.careers/job/senior-software-engineer-java-zalo-oa-n-1TkNC-9Sm1xLi6uL",
+            "https://zalo.careers/job/lead-senior-ai-engineer-llm-agent-n-CrJeFf8ckpgJIcCm"
+          ],
+          "detail_attempted_urls": [
+            "https://zalo.careers/job/lead-senior-ai-engineer-llm-agent-n-CrJeFf8ckpgJIcCm",
+            "https://zalo.careers/job/senior-software-engineer-zalo-games-n-fI2gTr0ymNV6A58n"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [
+            "https://zalo.careers/job/senior-software-engineer-zalo-games-n-fI2gTr0ymNV6A58n"
+          ],
+          "verified_job_ids": [
+            "eb07a179-dde8-40e0-8b91-c495edef9d45"
+          ],
+          "detail_failures": [
+            {
+              "url": "https://zalo.careers/job/lead-senior-ai-engineer-llm-agent-n-CrJeFf8ckpgJIcCm",
+              "error": "ValueError: Posting page did not contain a substantive job description"
+            }
+          ],
+          "source_failures": [],
+          "discovery_latency_ms": 3010,
+          "detail_latency_ms": 17519,
+          "search_queries": 1,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 2,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 1
+        },
+        "tinyfetch_listing_then_tinyfetch": {
+          "status": "partial",
+          "discovered_urls": [
+            "https://zalo.careers/",
+            "https://zalo.careers/about",
+            "https://zalo.careers/life-at-zalo",
+            "https://zalo.careers/internship-collaboration",
+            "https://zalo.careers/pmt",
+            "https://zalo.careers/techfresher",
+            "https://zalo.careers/jobs",
+            "https://zalo.careers/blog",
+            "https://zalo.careers/ask-zalo",
+            "https://zalo.careers/job-list",
+            "https://www.facebook.com/zalocareers/",
+            "https://www.linkedin.com/company/zalo/"
+          ],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [
+            "TinyFetch listing exposed no in-scope relevant individual posting URL"
+          ],
+          "discovery_latency_ms": 2516,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 1,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        },
+        "tinyagent_then_tinyfetch": {
+          "status": "not_run_by_authorized_scope",
+          "discovered_urls": [],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 0,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        }
+      }
+    },
+    {
+      "id": "fpt_software",
+      "name": "FPT Software Careers",
+      "url": "https://career.fpt-software.com/jobs-search",
+      "methods": {
+        "tinysearch_then_tinyfetch": {
+          "status": "success",
+          "discovered_urls": [
+            "https://career.fpt-software.com/",
+            "https://career.fpt-software.com/employer/fpt-software-ho-chi-minh/",
+            "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+            "https://career.fpt-software.com/jobs/senior-full-stack-ai-engineer-react-fastapi-ai-frameworks",
+            "https://career.fpt-software.com/jobs/senior-embedded-software-engineer-salary-up-to-3000",
+            "https://career.fpt-software.com/jobs/senior-data-ai-engineer-genai-aws/",
+            "https://career.fpt-software.com/vieclam/hcm-10-software-engineer",
+            "https://career.fpt-software.com/jobs/bridge-software-engineer-n2-signing-bonus-upto-60m-3",
+            "https://career.fpt-software.com/jobs/bridge-software-engineer-n2-signing-bonus-upto-60m-2",
+            "https://career.fpt-software.com/jobs/bridge-software-engineer-n2"
+          ],
+          "valid_posting_urls": [
+            "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+            "https://career.fpt-software.com/jobs/senior-full-stack-ai-engineer-react-fastapi-ai-frameworks",
+            "https://career.fpt-software.com/jobs/senior-embedded-software-engineer-salary-up-to-3000",
+            "https://career.fpt-software.com/jobs/senior-data-ai-engineer-genai-aws",
+            "https://career.fpt-software.com/jobs/bridge-software-engineer-n2-signing-bonus-upto-60m-3",
+            "https://career.fpt-software.com/jobs/bridge-software-engineer-n2-signing-bonus-upto-60m-2",
+            "https://career.fpt-software.com/jobs/bridge-software-engineer-n2"
+          ],
+          "detail_attempted_urls": [
+            "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+            "https://career.fpt-software.com/jobs/senior-data-ai-engineer-genai-aws"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [
+            "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+            "https://career.fpt-software.com/jobs/senior-data-ai-engineer-genai-aws"
+          ],
+          "verified_job_ids": [
+            "328b0f39-69f9-4d87-b99f-c6d9286e7728",
+            "56eb74f3-2826-4a9c-b8de-b2f19851a0da"
+          ],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 4028,
+          "detail_latency_ms": 12006,
+          "search_queries": 1,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 2,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 2
+        },
+        "tinyfetch_listing_then_tinyfetch": {
+          "status": "success",
+          "discovered_urls": [
+            "https://career.fpt-software.com/",
+            "https://career.fpt-software.com/jobs-search",
+            "https://career.fpt-software.com/about-us",
+            "https://career.fpt-software.com/tech-blog",
+            "https://career.fpt-software.com/events",
+            "https://career.fpt-software.com/contact-us",
+            "https://career.fpt-software.com/jobs/plm-technical-lead",
+            "https://career.fpt-software.com/jobs/mechanical-cad",
+            "https://career.fpt-software.com/jobs/electrical-cad",
+            "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+            "https://career.fpt-software.com/jobs/senior-fullstack-developer-java-reactjstier2-nt",
+            "https://career.fpt-software.com/jobs/senior-java-engineer-tier2-nt",
+            "https://career.fpt-software.com/jobs/3d-blender-modeler",
+            "https://career.fpt-software.com/jobs/autosar-engineer",
+            "https://career.fpt-software.com/jobs/techlead-java-developer",
+            "https://career.fpt-software.com/jobs/network-solution-architect-sa-level-package-up-to-4000",
+            "https://twitter.com/fptsoftware",
+            "https://www.linkedin.com/company/fptsoftwarecareer",
+            "https://www.facebook.com/Fsoftglobal.Recruitment",
+            "https://www.youtube.com/@FPTSoftwareCareer",
+            "https://www.tiktok.com/@tolaptrinhvien",
+            "https://career.fpt-software.com/terms",
+            "https://fptsoftware.com/privacy-statement",
+            "https://fptsoftware.com/data-protection-policy",
+            "https://fptsoftware.com/risk-violation-reporting"
+          ],
+          "valid_posting_urls": [
+            "https://career.fpt-software.com/jobs/plm-technical-lead",
+            "https://career.fpt-software.com/jobs/mechanical-cad",
+            "https://career.fpt-software.com/jobs/electrical-cad",
+            "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+            "https://career.fpt-software.com/jobs/senior-fullstack-developer-java-reactjstier2-nt",
+            "https://career.fpt-software.com/jobs/senior-java-engineer-tier2-nt",
+            "https://career.fpt-software.com/jobs/3d-blender-modeler",
+            "https://career.fpt-software.com/jobs/autosar-engineer",
+            "https://career.fpt-software.com/jobs/techlead-java-developer",
+            "https://career.fpt-software.com/jobs/network-solution-architect-sa-level-package-up-to-4000"
+          ],
+          "detail_attempted_urls": [
+            "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+            "https://career.fpt-software.com/jobs/senior-fullstack-developer-java-reactjstier2-nt"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [
+            "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+            "https://career.fpt-software.com/jobs/senior-fullstack-developer-java-reactjstier2-nt"
+          ],
+          "verified_job_ids": [
+            "7fb1918d-34ea-4efb-b61d-e344853dd815",
+            "9b201f04-a22f-45f7-874a-7203a16e81a1"
+          ],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 13212,
+          "detail_latency_ms": 14148,
+          "search_queries": 0,
+          "listing_fetch_urls": 1,
+          "detail_fetch_urls": 2,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 2
+        },
+        "tinyagent_then_tinyfetch": {
+          "status": "blocked",
+          "discovered_urls": [],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [
+            "TinyAgent explicitly reported access restriction; no workaround attempted"
+          ],
+          "discovery_latency_ms": 169102,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 1,
+          "tinyagent_steps": 40,
+          "substantive_jd_extractions": 0,
+          "tinyagent_run_id": "fe8cd647-d406-4c69-acc4-52db44b2ab72"
+        }
+      }
+    },
+    {
+      "id": "kms",
+      "name": "KMS Technology Careers",
+      "url": "https://careers.kms-technology.com/job/",
+      "methods": {
+        "tinysearch_then_tinyfetch": {
+          "status": "partial",
+          "discovered_urls": [
+            "https://careers.kms-technology.com",
+            "https://careers.kms-technology.com/job",
+            "https://careers.kms-technology.com/job/743999678765504-senior-java-data-software-engineer",
+            "https://careers.kms-technology.com/fresher/",
+            "https://careers.kms-technology.com/job/java-software-engineer-spring-aws-744000138289509",
+            "https://careers.kms-technology.com/job/senior-machine-learning-engineer-744000071110280",
+            "https://careers.kms-technology.com/job/senior-full-stack-software-engineer-node-js-typescript-744000152103869",
+            "https://careers.kms-technology.com/job/senior-test-engineer-ai-augmented-spec-driven-testing-744000158042229",
+            "https://careers.kms-technology.com/job/fresher-test-engineer-full-stack-manual-744000155975597",
+            "https://careers.kms-technology.com/job/fresher-software-developer-low-code-platform-743999883973693"
+          ],
+          "valid_posting_urls": [
+            "https://careers.kms-technology.com/job/743999678765504-senior-java-data-software-engineer",
+            "https://careers.kms-technology.com/job/java-software-engineer-spring-aws-744000138289509",
+            "https://careers.kms-technology.com/job/senior-machine-learning-engineer-744000071110280",
+            "https://careers.kms-technology.com/job/senior-full-stack-software-engineer-node-js-typescript-744000152103869",
+            "https://careers.kms-technology.com/job/senior-test-engineer-ai-augmented-spec-driven-testing-744000158042229",
+            "https://careers.kms-technology.com/job/fresher-test-engineer-full-stack-manual-744000155975597",
+            "https://careers.kms-technology.com/job/fresher-software-developer-low-code-platform-743999883973693"
+          ],
+          "detail_attempted_urls": [
+            "https://careers.kms-technology.com/job/java-software-engineer-spring-aws-744000138289509",
+            "https://careers.kms-technology.com/job/743999678765504-senior-java-data-software-engineer"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [
+            {
+              "url": "https://careers.kms-technology.com/job/java-software-engineer-spring-aws-744000138289509",
+              "error": "page_not_found"
+            },
+            {
+              "url": "https://careers.kms-technology.com/job/743999678765504-senior-java-data-software-engineer",
+              "error": "page_not_found"
+            }
+          ],
+          "source_failures": [],
+          "discovery_latency_ms": 3213,
+          "detail_latency_ms": 7060,
+          "search_queries": 1,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 2,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        },
+        "tinyfetch_listing_then_tinyfetch": {
+          "status": "success",
+          "discovered_urls": [
+            "https://careers.kms-technology.com/",
+            "https://careers.kms-technology.com/job/",
+            "https://careers.kms-technology.com/job/financial-planning-analysis-manager-revenue-commercial-fpa-744000164269569",
+            "https://careers.kms-technology.com/job/senior-infrastructure-engineer-744000159422090",
+            "https://careers.kms-technology.com/job/databricks-partner-development-manager-744000159294904",
+            "https://careers.kms-technology.com/job/#popup_submit_resume",
+            "https://kms-technology.com/privacy-policy",
+            "https://kms-technology.com/terms-conditions",
+            "https://kms-technology.com/services/technology-advisory-and-digital-consulting/",
+            "https://kms-technology.com/services/application-modernization-and-platform-migration/",
+            "https://kms-technology.com/services/artificial-intelligence-and-machine-learning/",
+            "https://kms-technology.com/services/cloud-devops/",
+            "https://kms-technology.com/services/product-engineering/",
+            "https://kms-technology.com/services/quality-engineering-and-automation-testing/",
+            "https://kms-technology.com/services/system-integration/",
+            "https://kms-technology.com/services/data-analytics-and-business-intelligence/",
+            "https://kms-technology.com/services/offerings/30-day-agent-from-idea-to-production-in-just-one-month/",
+            "https://kms-technology.com/services/offerings/ai-poc-and-pov-development-workshop/",
+            "https://kms-technology.com/services/offerings/ai-readiness-assessment/",
+            "https://kms-technology.com/services/offerings/application-modernization-roadmap-workshop/",
+            "https://kms-technology.com/services/offerings/data-pipeline-assessment/",
+            "https://kms-technology.com/services/offerings/five-in-five-ai-workshop/",
+            "https://kms-technology.com/services/offerings/product-strategy-and-ux-design/",
+            "https://kms-technology.com/services/offerings/squads/",
+            "https://kms-technology.com/services/offerings/technical-assessments/",
+            "https://kms-technology.com/services/offerings/technology-due-diligence-consulting/",
+            "https://kms-technology.com/services/offerings/maturity-assessment/",
+            "https://kms-technology.com/industry/fintech/",
+            "https://kms-technology.com/industry/healthcare-and-life-sciences/",
+            "https://kms-technology.com/industry/high-tech/",
+            "https://kms-technology.com/industry/logistics-and-supply-chain/",
+            "https://kms-technology.com/industry/manufacturing-and-industrial-automation/",
+            "https://kms-technology.com/industry/private-equity/",
+            "https://kms-technology.com/industry/retail-and-consumer-goods-technology/",
+            "https://kms-technology.com/category/news/",
+            "https://kms-technology.com/category/blog/",
+            "https://kms-technology.com/resources/",
+            "https://kms-technology.com/our-work/",
+            "https://kms-technology.com/podcasts/",
+            "https://kms-technology.com/partnership/aws/",
+            "https://kms-technology.com/partnership/sas/",
+            "https://kms-technology.com/partnership/databricks/",
+            "https://kms-technology.com/about-us/",
+            "https://kms-technology.com/about-us#awards",
+            "https://kms-technology.com/careers/",
+            "https://kms-technology.com/leadership/",
+            "https://kms-technology.com/careers#locations",
+            "https://kms-technology.com/kms-gives/",
+            "https://kms-technology.com/contact/",
+            "https://www.facebook.com/KMSTechnology",
+            "https://www.linkedin.com/company/kms-technology"
+          ],
+          "valid_posting_urls": [
+            "https://careers.kms-technology.com/job/senior-infrastructure-engineer-744000159422090"
+          ],
+          "detail_attempted_urls": [
+            "https://careers.kms-technology.com/job/senior-infrastructure-engineer-744000159422090"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [
+            "https://careers.kms-technology.com/job/senior-infrastructure-engineer-744000159422090"
+          ],
+          "verified_job_ids": [
+            "cdba363b-5d2e-4761-901e-3215ab09cfd0"
+          ],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 9649,
+          "detail_latency_ms": 11119,
+          "search_queries": 0,
+          "listing_fetch_urls": 1,
+          "detail_fetch_urls": 1,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 1
+        },
+        "tinyagent_then_tinyfetch": {
+          "status": "not_run_by_authorized_scope",
+          "discovered_urls": [],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 0,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        }
+      }
+    },
+    {
+      "id": "tma",
+      "name": "TMA Solutions Careers",
+      "url": "https://www.tma.vn/tuyen-dung/viec-lam",
+      "methods": {
+        "tinysearch_then_tinyfetch": {
+          "status": "partial",
+          "discovered_urls": [
+            "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-963",
+            "http://w.tma.vn/",
+            "https://tma.vn/tuyen-dung/ung-tuyen/software-development-engineer-in-test-sdet-1001",
+            "https://www.tma.vn/",
+            "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+            "https://tma.vn/lien-he",
+            "https://tma.vn/tin-tuc/tmathichsechia-khi-ai-tro-thanh-dong-doi-trong-cong-viec",
+            "https://tma.vn/tin-tuc/tma-talent-fresher-program-2026-da-san-sang-chao-don-nam-moi",
+            "https://tma.vn/tuyen-dung/viec-lam",
+            "https://tma.vn/tin-tuc/tma-internship-batch-50-thuc-tap-chat-mentor-dinh-co-hoi-xin"
+          ],
+          "valid_posting_urls": [
+            "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-963",
+            "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091"
+          ],
+          "detail_attempted_urls": [
+            "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+            "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-963"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [
+            "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091"
+          ],
+          "verified_job_ids": [
+            "8b9b3d26-ee66-4c43-8439-0f7293fe2173"
+          ],
+          "detail_failures": [
+            {
+              "url": "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-963",
+              "error": "page_not_found"
+            }
+          ],
+          "source_failures": [],
+          "discovery_latency_ms": 8117,
+          "detail_latency_ms": 6043,
+          "search_queries": 1,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 2,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 1
+        },
+        "tinyfetch_listing_then_tinyfetch": {
+          "status": "success",
+          "discovered_urls": [
+            "https://www.tma.vn/",
+            "https://www.tma.vn/tuyen-dung",
+            "https://www.tma.vn/tai-sao-chon-tma",
+            "https://www.tma.vn/tin-tuc",
+            "https://www.tma.vn/hoi-dap",
+            "https://www.tma.vn/lien-he",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/scrum-master-1094",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/senior-business-development-1092",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/telecom-performance-testing-1090",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/technical-architect-ai-first-platform-development-1088",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/full-stack-developer-java-1086",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/full-stack-developer-net-1085",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/system-test-engineer-1083",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+            "https://www.tma.vn/tuyen-dung/viec-lam?page=2",
+            "https://www.tma.vn/tuyen-dung/viec-lam?page=3",
+            "https://www.tma.vn/privacy-policy",
+            "https://www.tma-binhdinh.vn/",
+            "https://www.tmasolutions.vn",
+            "https://www.tmainnovation.vn",
+            "https://www.facebook.com/tmasolutions/",
+            "https://www.linkedin.com/in/wearetma/",
+            "https://www.tiktok.com/@tma_tech_group",
+            "https://www.youtube.com/@Tmasolutions"
+          ],
+          "valid_posting_urls": [
+            "https://www.tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/technical-architect-ai-first-platform-development-1088",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/full-stack-developer-java-1086",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/full-stack-developer-net-1085",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/system-test-engineer-1083",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081"
+          ],
+          "detail_attempted_urls": [
+            "https://www.tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [
+            "https://www.tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+            "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081"
+          ],
+          "verified_job_ids": [
+            "42f5cf1a-9236-498c-b4bc-d0c68e03b6ea",
+            "8b9b3d26-ee66-4c43-8439-0f7293fe2173"
+          ],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 6638,
+          "detail_latency_ms": 2595,
+          "search_queries": 0,
+          "listing_fetch_urls": 1,
+          "detail_fetch_urls": 2,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 2
+        },
+        "tinyagent_then_tinyfetch": {
+          "status": "not_run_by_authorized_scope",
+          "discovered_urls": [],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 0,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        }
+      }
+    },
+    {
+      "id": "elca_vietnam",
+      "name": "ELCA Vietnam Careers",
+      "url": "https://careers.elca.vn/jobs",
+      "methods": {
+        "tinysearch_then_tinyfetch": {
+          "status": "partial",
+          "discovered_urls": [
+            "https://careers.elca.vn/",
+            "https://elca.vn/en/jobs/system-engineer-ho-chi-minh-city",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/requisitions",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/requisitions?lastSelectedFacet=AttributeChar4&selectedFlexFieldsFacets=%22AttributeChar4%7CYoung+professionals%22",
+            "https://elca.vn/en/jobs/test-automation-engineer-secutix-ho-chi-minh-city",
+            "https://careers.elca.vn/jobs/automation-test-engineer",
+            "https://elca.vn/en/jobs/test-automation-engineer-java-ho-chi-minh-city",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/2957",
+            "https://elca.vn/en/jobs/senior-java-architect-ho-chi-minh-city",
+            "https://elca.vn/en/jobs/technical-architect-ho-chi-minh-city"
+          ],
+          "valid_posting_urls": [
+            "https://elca.vn/en/jobs/system-engineer-ho-chi-minh-city",
+            "https://elca.vn/en/jobs/test-automation-engineer-secutix-ho-chi-minh-city",
+            "https://careers.elca.vn/jobs/automation-test-engineer",
+            "https://elca.vn/en/jobs/test-automation-engineer-java-ho-chi-minh-city",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/2957"
+          ],
+          "detail_attempted_urls": [
+            "https://elca.vn/en/jobs/test-automation-engineer-secutix-ho-chi-minh-city",
+            "https://elca.vn/en/jobs/test-automation-engineer-java-ho-chi-minh-city"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [
+            {
+              "url": "https://elca.vn/en/jobs/test-automation-engineer-secutix-ho-chi-minh-city",
+              "error": "proxy_error"
+            },
+            {
+              "url": "https://elca.vn/en/jobs/test-automation-engineer-java-ho-chi-minh-city",
+              "error": "proxy_error"
+            }
+          ],
+          "source_failures": [],
+          "discovery_latency_ms": 5022,
+          "detail_latency_ms": 16270,
+          "search_queries": 1,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 2,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        },
+        "tinyfetch_listing_then_tinyfetch": {
+          "status": "partial",
+          "discovered_urls": [
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/jobs#main",
+            "https://careers.elca.vn",
+            "https://iaaras.fa.ocs.oraclecloud.com:443/hcmUI/CandidateExperience/sitemaps/sitemapIndex",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/join-talent-community",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/my-profile/sign-in",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/2957",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/2695",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/2715",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/2894",
+            "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/2638",
+            "https://elca-careers.com/terms-use",
+            "https://www.elca.ch/en/cookie-policy",
+            "https://www.elca.ch/en/privacy-notice",
+            "https://www.elca.ch/en",
+            "https://elca-careers.com/our-group",
+            "https://iaaras.fa.ocs.oraclecloud.com:443/fscmUI/faces/deeplink?objType=IRC_RECRUITING&action=ICE_JOB_SEARCH_RESP"
+          ],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [
+            "TinyFetch listing exposed no in-scope relevant individual posting URL"
+          ],
+          "discovery_latency_ms": 25578,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 1,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        },
+        "tinyagent_then_tinyfetch": {
+          "status": "not_run_by_authorized_scope",
+          "discovered_urls": [],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 0,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        }
+      }
+    },
+    {
+      "id": "vietnamworks",
+      "name": "VietnamWorks public job board (Dover replacement)",
+      "url": "https://www.vietnamworks.com/ai-kv",
+      "methods": {
+        "tinysearch_then_tinyfetch": {
+          "status": "partial",
+          "discovered_urls": [
+            "https://vietnamworks.com/backend-engineer-go-language-or-python-java-c-c-plus-plus-1-1-1-1-1335907-jd",
+            "https://vietnamworks.com/backend-engineer-generative-ai-1793843397252231380-2127940-jv?placement=2127941&qs=0&searchType=2&sortBy=date",
+            "https://vietnamworks.com/hcm-software-engineer-full-stack-back-end--1737504-jv",
+            "https://vietnamworks.com/senior-backend-engineer-golang-nodejs-1414256-jd",
+            "https://vietnamworks.com/senior-backend-engineer-java-2129969-jv",
+            "https://vietnamworks.com/middle-senior-backend-engineer-nodejs-4-headcounts-1792406102744900514-2121166-jv",
+            "https://www.vietnamworks.com/automation-engineering-kv",
+            "https://vietnamworks.com/expert-backend-engineer-aws-devops-1985018-jv",
+            "https://vietnamworks.com/senior-ai-engineer-data-scientist-machine-learning-python-1939340-jv",
+            "https://vietnamworks.com/ai-developer-1795684799384775452-2135404-jv"
+          ],
+          "valid_posting_urls": [
+            "https://vietnamworks.com/backend-engineer-generative-ai-1793843397252231380-2127940-jv?placement=2127941&qs=0&searchType=2&sortBy=date",
+            "https://vietnamworks.com/hcm-software-engineer-full-stack-back-end--1737504-jv",
+            "https://vietnamworks.com/senior-backend-engineer-java-2129969-jv",
+            "https://vietnamworks.com/middle-senior-backend-engineer-nodejs-4-headcounts-1792406102744900514-2121166-jv",
+            "https://vietnamworks.com/expert-backend-engineer-aws-devops-1985018-jv",
+            "https://vietnamworks.com/ai-developer-1795684799384775452-2135404-jv"
+          ],
+          "detail_attempted_urls": [
+            "https://vietnamworks.com/backend-engineer-generative-ai-1793843397252231380-2127940-jv?placement=2127941&qs=0&searchType=2&sortBy=date",
+            "https://vietnamworks.com/expert-backend-engineer-aws-devops-1985018-jv"
+          ],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [
+            {
+              "url": "https://vietnamworks.com/backend-engineer-generative-ai-1793843397252231380-2127940-jv?placement=2127941&qs=0&searchType=2&sortBy=date",
+              "error": "ValueError: Company was not verifiable from the posting page or company watchlist source"
+            },
+            {
+              "url": "https://vietnamworks.com/expert-backend-engineer-aws-devops-1985018-jv",
+              "error": "ValueError: Company was not verifiable from the posting page or company watchlist source"
+            }
+          ],
+          "source_failures": [],
+          "discovery_latency_ms": 3075,
+          "detail_latency_ms": 18393,
+          "search_queries": 1,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 2,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        },
+        "tinyfetch_listing_then_tinyfetch": {
+          "status": "partial",
+          "discovered_urls": [
+            "https://www.vietnamworks.com/?utm_source_navi=header&utm_medium_navi=vnwlogo",
+            "https://www.vietnamworks.com/",
+            "https://www.vietnamworks.com/tim-viec-lam/tim-tat-ca-viec-lam",
+            "https://www.vietnamworks.com/danh-sach-cong-ty",
+            "https://www.vietnamworks.com/community",
+            "https://www.vietnamworks.com",
+            "https://www.vietnamworks.com/tim-viec-lam"
+          ],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [
+            "TinyFetch listing exposed no in-scope relevant individual posting URL"
+          ],
+          "discovery_latency_ms": 4158,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 1,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        },
+        "tinyagent_then_tinyfetch": {
+          "status": "not_run_by_authorized_scope",
+          "discovered_urls": [],
+          "valid_posting_urls": [],
+          "detail_attempted_urls": [],
+          "detail_reused_urls": [],
+          "verified_job_urls": [],
+          "verified_job_ids": [],
+          "detail_failures": [],
+          "source_failures": [],
+          "discovery_latency_ms": 0,
+          "detail_latency_ms": 0,
+          "search_queries": 0,
+          "listing_fetch_urls": 0,
+          "detail_fetch_urls": 0,
+          "tinyagent_runs": 0,
+          "tinyagent_steps": null,
+          "substantive_jd_extractions": 0
+        }
+      }
+    }
+  ],
+  "excluded_sources": [
+    {
+      "name": "TinyFish / Dover careers",
+      "url": "https://jobs.dover.com",
+      "reason": "TinySearch found TinyFish postings, but TinyFetch followed a public job URL to Dover's recruiter sign-in page and returned no vacancy text. Excluded from the isolated source database and replaced by VietnamWorks; no access restriction was bypassed."
+    },
+    {
+      "name": "Bosch",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup",
+      "reason": "Explicitly excluded by the benchmark scope."
+    },
+    {
+      "name": "SmartRecruiters-powered sources",
+      "url": null,
+      "reason": "Explicitly excluded by the benchmark scope, including replacement sources."
+    }
+  ],
+  "discovery_method_order": [
+    "tinysearch_then_tinyfetch",
+    "tinyfetch_listing_then_tinyfetch",
+    "tinyagent_then_tinyfetch"
+  ],
+  "tinyagent_scope": {
+    "source_id": "fpt_software",
+    "runs_attempted": 1,
+    "runs_allowed": 1,
+    "requested_max_listing_pages": 2,
+    "requested_max_postings": 5,
+    "actual_steps": 40,
+    "reported_step_cost_usd": 0.64,
+    "run_id": "fe8cd647-d406-4c69-acc4-52db44b2ab72",
+    "latency_ms": 169102,
+    "status": "blocked",
+    "max_steps_parameter_sent": false,
+    "default_max_billed_steps": 151,
+    "maximum_run_cost_usd": 2.416
+  },
+  "acquisition_totals": {
+    "discovered_urls_by_method": {
+      "tinysearch_then_tinyfetch": 60,
+      "tinyfetch_listing_then_tinyfetch": 136,
+      "tinyagent_then_tinyfetch": 0
+    },
+    "valid_posting_urls_by_method": {
+      "tinysearch_then_tinyfetch": 35,
+      "tinyfetch_listing_then_tinyfetch": 17,
+      "tinyagent_then_tinyfetch": 0
+    },
+    "standalone_and_incremental_verified": {
+      "tinysearch_then_tinyfetch": {
+        "standalone_verified_job_ids": [
+          "328b0f39-69f9-4d87-b99f-c6d9286e7728",
+          "56eb74f3-2826-4a9c-b8de-b2f19851a0da",
+          "8b9b3d26-ee66-4c43-8439-0f7293fe2173",
+          "eb07a179-dde8-40e0-8b91-c495edef9d45"
+        ],
+        "standalone_verified_vacancies": 4,
+        "incremental_verified_job_ids": [
+          "328b0f39-69f9-4d87-b99f-c6d9286e7728",
+          "56eb74f3-2826-4a9c-b8de-b2f19851a0da",
+          "8b9b3d26-ee66-4c43-8439-0f7293fe2173",
+          "eb07a179-dde8-40e0-8b91-c495edef9d45"
+        ],
+        "incremental_verified_vacancies": 4
+      },
+      "tinyfetch_listing_then_tinyfetch": {
+        "standalone_verified_job_ids": [
+          "42f5cf1a-9236-498c-b4bc-d0c68e03b6ea",
+          "7fb1918d-34ea-4efb-b61d-e344853dd815",
+          "8b9b3d26-ee66-4c43-8439-0f7293fe2173",
+          "9b201f04-a22f-45f7-874a-7203a16e81a1",
+          "cdba363b-5d2e-4761-901e-3215ab09cfd0"
+        ],
+        "standalone_verified_vacancies": 5,
+        "incremental_verified_job_ids": [
+          "42f5cf1a-9236-498c-b4bc-d0c68e03b6ea",
+          "7fb1918d-34ea-4efb-b61d-e344853dd815",
+          "9b201f04-a22f-45f7-874a-7203a16e81a1",
+          "cdba363b-5d2e-4761-901e-3215ab09cfd0"
+        ],
+        "incremental_verified_vacancies": 4
+      },
+      "tinyagent_then_tinyfetch": {
+        "standalone_verified_job_ids": [],
+        "standalone_verified_vacancies": 0,
+        "incremental_verified_job_ids": [],
+        "incremental_verified_vacancies": 0
+      }
+    },
+    "overlap_between_methods": {
+      "tinysearch_then_tinyfetch__tinyfetch_listing_then_tinyfetch": {
+        "shared_valid_posting_urls": [],
+        "shared_verified_job_ids": [
+          "8b9b3d26-ee66-4c43-8439-0f7293fe2173"
+        ]
+      },
+      "tinysearch_then_tinyfetch__tinyagent_then_tinyfetch": {
+        "shared_valid_posting_urls": [],
+        "shared_verified_job_ids": []
+      },
+      "tinyfetch_listing_then_tinyfetch__tinyagent_then_tinyfetch": {
+        "shared_valid_posting_urls": [],
+        "shared_verified_job_ids": []
+      }
+    },
+    "unique_verified_vacancies": 8,
+    "substantive_jd_extractions": 9,
+    "substantive_jd_extraction_rate": 0.529,
+    "unique_verified_jobs": [
+      {
+        "job_id": "56eb74f3-2826-4a9c-b8de-b2f19851a0da",
+        "url": "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+        "title": "AI Champion - Up to $4000",
+        "company": "FPT Software",
+        "location": null,
+        "source_id": "fpt_software",
+        "source_name": "FPT Software Careers",
+        "jd_characters": 3502,
+        "posted_at": "2025-12-25",
+        "posted_at_raw": "December 25, 2025",
+        "posted_at_source": "visible_text",
+        "posted_at_confidence": "high",
+        "posted_at_observed_at": null,
+        "date_evidence": [
+          {
+            "date": "2025-12-25",
+            "raw": "December 25, 2025",
+            "source": "visible_text",
+            "confidence": "high",
+            "relative": false
+          }
+        ],
+        "tinyfetch_page_published_date": null,
+        "potential_relevance_terms": [
+          "ai",
+          "rag",
+          "software",
+          "engineer",
+          "machine learning"
+        ],
+        "jev_recommendation": null,
+        "registry_classification": "newly_discovered",
+        "new_to_registry": true,
+        "location_scope": "vietnam_or_unspecified"
+      },
+      {
+        "job_id": "328b0f39-69f9-4d87-b99f-c6d9286e7728",
+        "url": "https://career.fpt-software.com/jobs/senior-data-ai-engineer-genai-aws",
+        "title": "Senior Data/ AI Engineer (GenAI, AWS)",
+        "company": "FPT Software",
+        "location": null,
+        "source_id": "fpt_software",
+        "source_name": "FPT Software Careers",
+        "jd_characters": 3833,
+        "posted_at": "2026-01-14",
+        "posted_at_raw": "January 14, 2026",
+        "posted_at_source": "visible_text",
+        "posted_at_confidence": "high",
+        "posted_at_observed_at": null,
+        "date_evidence": [
+          {
+            "date": "2026-01-14",
+            "raw": "January 14, 2026",
+            "source": "visible_text",
+            "confidence": "high",
+            "relative": false
+          }
+        ],
+        "tinyfetch_page_published_date": null,
+        "potential_relevance_terms": [
+          "ai",
+          "llm",
+          "rag",
+          "software",
+          "engineer",
+          "machine learning"
+        ],
+        "jev_recommendation": null,
+        "registry_classification": "newly_discovered",
+        "new_to_registry": true,
+        "location_scope": "vietnam_or_unspecified"
+      },
+      {
+        "job_id": "7fb1918d-34ea-4efb-b61d-e344853dd815",
+        "url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+        "title": "AI Engineer",
+        "company": "FPT Software",
+        "location": "Hanoi",
+        "source_id": "fpt_software",
+        "source_name": "FPT Software Careers",
+        "jd_characters": 4410,
+        "posted_at": "2026-11-28",
+        "posted_at_raw": "November 28, 2026",
+        "posted_at_source": "visible_text",
+        "posted_at_confidence": "high",
+        "posted_at_observed_at": null,
+        "date_evidence": [
+          {
+            "date": "2026-11-28",
+            "raw": "November 28, 2026",
+            "source": "visible_text",
+            "confidence": "high",
+            "relative": false
+          }
+        ],
+        "tinyfetch_page_published_date": null,
+        "potential_relevance_terms": [
+          "ai",
+          "artificial intelligence",
+          "llm",
+          "rag",
+          "software",
+          "developer",
+          "engineer",
+          "machine learning"
+        ],
+        "jev_recommendation": null,
+        "registry_classification": "newly_discovered",
+        "new_to_registry": true,
+        "location_scope": "vietnam_or_unspecified"
+      },
+      {
+        "job_id": "9b201f04-a22f-45f7-874a-7203a16e81a1",
+        "url": "https://career.fpt-software.com/jobs/senior-fullstack-developer-java-reactjstier2-nt",
+        "title": "Senior Fullstack Developer Java ReactJS",
+        "company": "FPT Software",
+        "location": "Hanoi",
+        "source_id": "fpt_software",
+        "source_name": "FPT Software Careers",
+        "jd_characters": 3561,
+        "posted_at": "2026-11-28",
+        "posted_at_raw": "November 28, 2026",
+        "posted_at_source": "visible_text",
+        "posted_at_confidence": "high",
+        "posted_at_observed_at": null,
+        "date_evidence": [
+          {
+            "date": "2026-11-28",
+            "raw": "November 28, 2026",
+            "source": "visible_text",
+            "confidence": "high",
+            "relative": false
+          }
+        ],
+        "tinyfetch_page_published_date": null,
+        "potential_relevance_terms": [
+          "ai",
+          "rag",
+          "software",
+          "backend",
+          "engineer"
+        ],
+        "jev_recommendation": null,
+        "registry_classification": "newly_discovered",
+        "new_to_registry": true,
+        "location_scope": "vietnam_or_unspecified"
+      },
+      {
+        "job_id": "cdba363b-5d2e-4761-901e-3215ab09cfd0",
+        "url": "https://careers.kms-technology.com/job/senior-infrastructure-engineer-744000159422090",
+        "title": "Senior Infrastructure Engineer",
+        "company": "KMS Technology",
+        "location": "Guadalajara, Jalisco, Mexico (Hybrid)",
+        "source_id": "kms",
+        "source_name": "KMS Technology Careers",
+        "jd_characters": 6794,
+        "posted_at": null,
+        "posted_at_raw": null,
+        "posted_at_source": null,
+        "posted_at_confidence": null,
+        "posted_at_observed_at": null,
+        "date_evidence": [],
+        "tinyfetch_page_published_date": "2018-04-10",
+        "potential_relevance_terms": [
+          "ai",
+          "llm",
+          "rag",
+          "software",
+          "engineer",
+          "automation"
+        ],
+        "jev_recommendation": null,
+        "registry_classification": "newly_discovered",
+        "new_to_registry": true,
+        "location_scope": "outside_vietnam"
+      },
+      {
+        "job_id": "8b9b3d26-ee66-4c43-8439-0f7293fe2173",
+        "url": "https://www.tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+        "title": "AI Engineer",
+        "company": "TMA Solutions",
+        "location": "Hồ Chí Minh",
+        "source_id": "tma",
+        "source_name": "TMA Solutions Careers",
+        "jd_characters": 3041,
+        "posted_at": null,
+        "posted_at_raw": null,
+        "posted_at_source": null,
+        "posted_at_confidence": null,
+        "posted_at_observed_at": null,
+        "date_evidence": [],
+        "tinyfetch_page_published_date": null,
+        "potential_relevance_terms": [
+          "ai",
+          "llm",
+          "rag",
+          "engineer",
+          "automation",
+          "machine learning"
+        ],
+        "jev_recommendation": null,
+        "registry_classification": "newly_discovered",
+        "new_to_registry": true,
+        "location_scope": "vietnam_or_unspecified"
+      },
+      {
+        "job_id": "42f5cf1a-9236-498c-b4bc-d0c68e03b6ea",
+        "url": "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+        "title": "Senior Backend Developer",
+        "company": "TMA Solutions",
+        "location": "Hồ Chí Minh",
+        "source_id": "tma",
+        "source_name": "TMA Solutions Careers",
+        "jd_characters": 3251,
+        "posted_at": null,
+        "posted_at_raw": null,
+        "posted_at_source": null,
+        "posted_at_confidence": null,
+        "posted_at_observed_at": null,
+        "date_evidence": [],
+        "tinyfetch_page_published_date": null,
+        "potential_relevance_terms": [
+          "ai",
+          "software",
+          "backend",
+          "developer",
+          "engineer"
+        ],
+        "jev_recommendation": null,
+        "registry_classification": "newly_discovered",
+        "new_to_registry": true,
+        "location_scope": "vietnam_or_unspecified"
+      },
+      {
+        "job_id": "eb07a179-dde8-40e0-8b91-c495edef9d45",
+        "url": "https://zalo.careers/job/senior-software-engineer-zalo-games-n-fI2gTr0ymNV6A58n",
+        "title": "Senior Software Engineer, Zalo Games",
+        "company": "Zalo",
+        "location": "Hồ Chí Minh",
+        "source_id": "zalo",
+        "source_name": "Zalo Careers",
+        "jd_characters": 2766,
+        "posted_at": null,
+        "posted_at_raw": null,
+        "posted_at_source": null,
+        "posted_at_confidence": null,
+        "posted_at_observed_at": null,
+        "date_evidence": [],
+        "tinyfetch_page_published_date": null,
+        "potential_relevance_terms": [
+          "ai",
+          "software",
+          "backend",
+          "developer",
+          "engineer"
+        ],
+        "jev_recommendation": null,
+        "registry_classification": "newly_discovered",
+        "new_to_registry": true,
+        "location_scope": "vietnam_or_unspecified"
+      }
+    ],
+    "verified_publication_dates": 4,
+    "publication_date_coverage": 0.5,
+    "potentially_relevant_verified_vacancies_pending_jev": [
+      {
+        "job_id": "56eb74f3-2826-4a9c-b8de-b2f19851a0da",
+        "url": "https://career.fpt-software.com/jobs/ai-champion-up-to-4000",
+        "title": "AI Champion - Up to $4000",
+        "company": "FPT Software",
+        "location": null,
+        "source_id": "fpt_software",
+        "potential_relevance_terms": [
+          "ai",
+          "rag",
+          "software",
+          "engineer",
+          "machine learning"
+        ]
+      },
+      {
+        "job_id": "328b0f39-69f9-4d87-b99f-c6d9286e7728",
+        "url": "https://career.fpt-software.com/jobs/senior-data-ai-engineer-genai-aws",
+        "title": "Senior Data/ AI Engineer (GenAI, AWS)",
+        "company": "FPT Software",
+        "location": null,
+        "source_id": "fpt_software",
+        "potential_relevance_terms": [
+          "ai",
+          "llm",
+          "rag",
+          "software",
+          "engineer",
+          "machine learning"
+        ]
+      },
+      {
+        "job_id": "7fb1918d-34ea-4efb-b61d-e344853dd815",
+        "url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+        "title": "AI Engineer",
+        "company": "FPT Software",
+        "location": "Hanoi",
+        "source_id": "fpt_software",
+        "potential_relevance_terms": [
+          "ai",
+          "artificial intelligence",
+          "llm",
+          "rag",
+          "software",
+          "developer",
+          "engineer",
+          "machine learning"
+        ]
+      },
+      {
+        "job_id": "9b201f04-a22f-45f7-874a-7203a16e81a1",
+        "url": "https://career.fpt-software.com/jobs/senior-fullstack-developer-java-reactjstier2-nt",
+        "title": "Senior Fullstack Developer Java ReactJS",
+        "company": "FPT Software",
+        "location": "Hanoi",
+        "source_id": "fpt_software",
+        "potential_relevance_terms": [
+          "ai",
+          "rag",
+          "software",
+          "backend",
+          "engineer"
+        ]
+      },
+      {
+        "job_id": "8b9b3d26-ee66-4c43-8439-0f7293fe2173",
+        "url": "https://www.tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+        "title": "AI Engineer",
+        "company": "TMA Solutions",
+        "location": "Hồ Chí Minh",
+        "source_id": "tma",
+        "potential_relevance_terms": [
+          "ai",
+          "llm",
+          "rag",
+          "engineer",
+          "automation",
+          "machine learning"
+        ]
+      },
+      {
+        "job_id": "42f5cf1a-9236-498c-b4bc-d0c68e03b6ea",
+        "url": "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+        "title": "Senior Backend Developer",
+        "company": "TMA Solutions",
+        "location": "Hồ Chí Minh",
+        "source_id": "tma",
+        "potential_relevance_terms": [
+          "ai",
+          "software",
+          "backend",
+          "developer",
+          "engineer"
+        ]
+      },
+      {
+        "job_id": "eb07a179-dde8-40e0-8b91-c495edef9d45",
+        "url": "https://zalo.careers/job/senior-software-engineer-zalo-games-n-fI2gTr0ymNV6A58n",
+        "title": "Senior Software Engineer, Zalo Games",
+        "company": "Zalo",
+        "location": "Hồ Chí Minh",
+        "source_id": "zalo",
+        "potential_relevance_terms": [
+          "ai",
+          "software",
+          "backend",
+          "developer",
+          "engineer"
+        ]
+      }
+    ],
+    "jev_recommendations": [],
+    "jev_recommendations_note": "No live Jev calls were made: the previously authorized Jev request cap is exhausted. New vacancies remain pending the existing Jev matching path.",
+    "tinyagent_only_verified_vacancies": [],
+    "deferred_candidate_urls_after_acquisition": [
+      "https://career.fpt-software.com/jobs/3d-blender-modeler",
+      "https://career.fpt-software.com/jobs/autosar-engineer",
+      "https://career.fpt-software.com/jobs/bridge-software-engineer-n2",
+      "https://career.fpt-software.com/jobs/bridge-software-engineer-n2-signing-bonus-upto-60m-2",
+      "https://career.fpt-software.com/jobs/bridge-software-engineer-n2-signing-bonus-upto-60m-3",
+      "https://career.fpt-software.com/jobs/electrical-cad",
+      "https://career.fpt-software.com/jobs/mechanical-cad",
+      "https://career.fpt-software.com/jobs/network-solution-architect-sa-level-package-up-to-4000",
+      "https://career.fpt-software.com/jobs/plm-technical-lead",
+      "https://career.fpt-software.com/jobs/senior-embedded-software-engineer-salary-up-to-3000",
+      "https://career.fpt-software.com/jobs/senior-full-stack-ai-engineer-react-fastapi-ai-frameworks",
+      "https://career.fpt-software.com/jobs/senior-java-engineer-tier2-nt",
+      "https://career.fpt-software.com/jobs/techlead-java-developer",
+      "https://careers.elca.vn/jobs/automation-test-engineer",
+      "https://careers.kms-technology.com/job/fresher-software-developer-low-code-platform-743999883973693",
+      "https://careers.kms-technology.com/job/fresher-test-engineer-full-stack-manual-744000155975597",
+      "https://careers.kms-technology.com/job/senior-full-stack-software-engineer-node-js-typescript-744000152103869",
+      "https://careers.kms-technology.com/job/senior-machine-learning-engineer-744000071110280",
+      "https://careers.kms-technology.com/job/senior-test-engineer-ai-augmented-spec-driven-testing-744000158042229",
+      "https://elca.vn/en/jobs/system-engineer-ho-chi-minh-city",
+      "https://iaaras.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_3/job/2957",
+      "https://vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+      "https://vietnamworks.com/hcm-software-engineer-full-stack-back-end--1737504-jv",
+      "https://vietnamworks.com/middle-senior-backend-engineer-nodejs-4-headcounts-1792406102744900514-2121166-jv",
+      "https://vietnamworks.com/senior-backend-engineer-java-2129969-jv",
+      "https://www.tma.vn/tuyen-dung/chi-tiet/full-stack-developer-java-1086",
+      "https://www.tma.vn/tuyen-dung/chi-tiet/full-stack-developer-net-1085",
+      "https://www.tma.vn/tuyen-dung/chi-tiet/system-test-engineer-1083",
+      "https://www.tma.vn/tuyen-dung/chi-tiet/technical-architect-ai-first-platform-development-1088",
+      "https://zalo.careers/job/lead-ai-research-engineer-zalo-ai-n-8KGy2dj2hdPfDwT4",
+      "https://zalo.careers/job/senior-ai-engineer-zalo-n-omHO7aHNhHcyOi4-",
+      "https://zalo.careers/job/senior-backend-engineer-database-n-7NAf1RSHGa2PKDjt",
+      "https://zalo.careers/job/senior-lead-ai-engineer-zalo-n-8GMZ4gjpU2ovHkWB",
+      "https://zalo.careers/job/senior-software-engineer-java-zalo-oa-n-1TkNC-9Sm1xLi6uL",
+      "https://zalo.careers/job/software-engineer-rust-c-python-n-Qfxd3IvA51rtvyKY"
+    ],
+    "detail_failures": [
+      {
+        "source_id": "zalo",
+        "method": "tinysearch_then_tinyfetch",
+        "url": "https://zalo.careers/job/lead-senior-ai-engineer-llm-agent-n-CrJeFf8ckpgJIcCm",
+        "error": "ValueError: Posting page did not contain a substantive job description"
+      },
+      {
+        "source_id": "kms",
+        "method": "tinysearch_then_tinyfetch",
+        "url": "https://careers.kms-technology.com/job/java-software-engineer-spring-aws-744000138289509",
+        "error": "page_not_found"
+      },
+      {
+        "source_id": "kms",
+        "method": "tinysearch_then_tinyfetch",
+        "url": "https://careers.kms-technology.com/job/743999678765504-senior-java-data-software-engineer",
+        "error": "page_not_found"
+      },
+      {
+        "source_id": "tma",
+        "method": "tinysearch_then_tinyfetch",
+        "url": "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-963",
+        "error": "page_not_found"
+      },
+      {
+        "source_id": "elca_vietnam",
+        "method": "tinysearch_then_tinyfetch",
+        "url": "https://elca.vn/en/jobs/test-automation-engineer-secutix-ho-chi-minh-city",
+        "error": "proxy_error"
+      },
+      {
+        "source_id": "elca_vietnam",
+        "method": "tinysearch_then_tinyfetch",
+        "url": "https://elca.vn/en/jobs/test-automation-engineer-java-ho-chi-minh-city",
+        "error": "proxy_error"
+      },
+      {
+        "source_id": "vietnamworks",
+        "method": "tinysearch_then_tinyfetch",
+        "url": "https://vietnamworks.com/backend-engineer-generative-ai-1793843397252231380-2127940-jv?placement=2127941&qs=0&searchType=2&sortBy=date",
+        "error": "ValueError: Company was not verifiable from the posting page or company watchlist source"
+      },
+      {
+        "source_id": "vietnamworks",
+        "method": "tinysearch_then_tinyfetch",
+        "url": "https://vietnamworks.com/expert-backend-engineer-aws-devops-1985018-jv",
+        "error": "ValueError: Company was not verifiable from the posting page or company watchlist source"
+      }
+    ],
+    "total_detail_latency_ms": 105153,
+    "out_of_vietnam_scope_verified_vacancies": [
+      {
+        "job_id": "cdba363b-5d2e-4761-901e-3215ab09cfd0",
+        "url": "https://careers.kms-technology.com/job/senior-infrastructure-engineer-744000159422090",
+        "title": "Senior Infrastructure Engineer",
+        "company": "KMS Technology",
+        "location": "Guadalajara, Jalisco, Mexico (Hybrid)"
+      }
+    ],
+    "vietnam_or_unspecified_verified_vacancies": 7
+  },
+  "provider_usage": {
+    "ledger_before": {
+      "deepseek_explanations": 111,
+      "deepseek_input_tokens": 183499,
+      "deepseek_output_tokens": 32924,
+      "deepseek_planning": 7,
+      "estimated_cost_usd": 0.19222013999999998,
+      "jev_evaluations": 102,
+      "jev_input_tokens": 161700,
+      "jev_output_tokens": 12135,
+      "reserved_costs": {},
+      "tinyagent_runs": 2,
+      "tinyfetch_urls": 175,
+      "tinysearch": 61
+    },
+    "ledger_after": {
+      "deepseek_explanations": 111,
+      "deepseek_input_tokens": 183499,
+      "deepseek_output_tokens": 32924,
+      "deepseek_planning": 7,
+      "estimated_cost_usd": 0.88522014,
+      "jev_evaluations": 102,
+      "jev_input_tokens": 161700,
+      "jev_output_tokens": 12135,
+      "reserved_costs": {},
+      "tinyagent_runs": 3,
+      "tinyfetch_urls": 198,
+      "tinysearch": 67
+    },
+    "ledger_delta": {
+      "tinysearch": 6,
+      "tinyfetch_urls": 23,
+      "jev_evaluations": 0,
+      "deepseek_planning": 0,
+      "deepseek_explanations": 0,
+      "tinyagent_runs": 1
+    },
+    "estimated_cost_delta_usd": 0.693,
+    "reserved_cost_delta_usd": 0.0,
+    "conservative_cost_ceiling_delta_usd": 0.693,
+    "tinysearch_max_usd_per_query": 0.005,
+    "tinyfetch_max_usd_per_url": 0.001,
+    "tinyagent_usd_per_step": 0.016,
+    "tinysearch_and_fetch_cost_basis": "conservative highest wallet rate displayed; Hobby rate may be $0"
+  },
+  "mcp_preflight_usage_outside_app_ledger": {
+    "tinysearch_queries": 9,
+    "tinyfetch_urls": 27,
+    "conservative_cost_upper_bound_usd": 0.072
+  },
+  "direct_smartrecruiters_api_requests": 0,
+  "direct_public_listing_api_requests": 0,
+  "recall_claimed": false,
+  "recall_note": "No verified reference inventory exists, so these bounded results do not establish recall.",
+  "local_evidence_reconciliation": {
+    "network_calls": 0,
+    "jobs_reparsed_from_stored_tinyfetch_text": 10,
+    "title_changes": 6,
+    "date_values_recovered": 4,
+    "changes": [
+      {
+        "job_id": "136616d4-d005-443b-90fa-7f570bc35e2e",
+        "source_ids": [
+          "zalo"
+        ],
+        "title_before": "Software Engineer (Rust/C++/Python)",
+        "title_after": "Software Engineer (Rust/C++/Python)",
+        "title_changed": false,
+        "posted_at_before": null,
+        "posted_at_after": null,
+        "posted_at_source": null,
+        "classification": "already_known"
+      },
+      {
+        "job_id": "328b0f39-69f9-4d87-b99f-c6d9286e7728",
+        "source_ids": [
+          "fpt_software"
+        ],
+        "title_before": "Career FPT Software - FPT Software",
+        "title_after": "Senior Data/ AI Engineer (GenAI, AWS)",
+        "title_changed": true,
+        "posted_at_before": null,
+        "posted_at_after": "2026-01-14",
+        "posted_at_source": "visible_text",
+        "classification": "updated"
+      },
+      {
+        "job_id": "42f5cf1a-9236-498c-b4bc-d0c68e03b6ea",
+        "source_ids": [
+          "tma"
+        ],
+        "title_before": "Chi tiết",
+        "title_after": "Senior Backend Developer",
+        "title_changed": true,
+        "posted_at_before": null,
+        "posted_at_after": null,
+        "posted_at_source": null,
+        "classification": "already_known"
+      },
+      {
+        "job_id": "56eb74f3-2826-4a9c-b8de-b2f19851a0da",
+        "source_ids": [
+          "fpt_software"
+        ],
+        "title_before": "Career FPT Software - FPT Software",
+        "title_after": "AI Champion - Up to $4000",
+        "title_changed": true,
+        "posted_at_before": null,
+        "posted_at_after": "2025-12-25",
+        "posted_at_source": "visible_text",
+        "classification": "already_known"
+      },
+      {
+        "job_id": "7fb1918d-34ea-4efb-b61d-e344853dd815",
+        "source_ids": [
+          "fpt_software"
+        ],
+        "title_before": "Career FPT Software - FPT Software",
+        "title_after": "AI Engineer",
+        "title_changed": true,
+        "posted_at_before": null,
+        "posted_at_after": "2026-11-28",
+        "posted_at_source": "visible_text",
+        "classification": "already_known"
+      },
+      {
+        "job_id": "8b9b3d26-ee66-4c43-8439-0f7293fe2173",
+        "source_ids": [
+          "tma"
+        ],
+        "title_before": "Chi tiết",
+        "title_after": "AI Engineer",
+        "title_changed": true,
+        "posted_at_before": null,
+        "posted_at_after": null,
+        "posted_at_source": null,
+        "classification": "already_known"
+      },
+      {
+        "job_id": "9b201f04-a22f-45f7-874a-7203a16e81a1",
+        "source_ids": [
+          "fpt_software"
+        ],
+        "title_before": "Career FPT Software - FPT Software",
+        "title_after": "Senior Fullstack Developer Java ReactJS",
+        "title_changed": true,
+        "posted_at_before": null,
+        "posted_at_after": "2026-11-28",
+        "posted_at_source": "visible_text",
+        "classification": "updated"
+      },
+      {
+        "job_id": "cdba363b-5d2e-4761-901e-3215ab09cfd0",
+        "source_ids": [
+          "kms"
+        ],
+        "title_before": "Senior Infrastructure Engineer",
+        "title_after": "Senior Infrastructure Engineer",
+        "title_changed": false,
+        "posted_at_before": null,
+        "posted_at_after": null,
+        "posted_at_source": null,
+        "classification": "already_known"
+      },
+      {
+        "job_id": "dddf7c09-f47e-4033-8dda-3c61db8fe6c1",
+        "source_ids": [
+          "kms"
+        ],
+        "title_before": "Financial Planning & Analysis Manager (Revenue/Commercial FP&A)",
+        "title_after": "Financial Planning & Analysis Manager (Revenue/Commercial FP&A)",
+        "title_changed": false,
+        "posted_at_before": null,
+        "posted_at_after": null,
+        "posted_at_source": null,
+        "classification": "already_known"
+      },
+      {
+        "job_id": "eb07a179-dde8-40e0-8b91-c495edef9d45",
+        "source_ids": [
+          "zalo"
+        ],
+        "title_before": "Senior Software Engineer, Zalo Games",
+        "title_after": "Senior Software Engineer, Zalo Games",
+        "title_changed": false,
+        "posted_at_before": null,
+        "posted_at_after": null,
+        "posted_at_source": null,
+        "classification": "already_known"
+      }
+    ],
+    "note": "Titles and publication dates were normalized from previously stored TinyFetch page text and candidate snippets; no page was fetched again."
+  }
+}

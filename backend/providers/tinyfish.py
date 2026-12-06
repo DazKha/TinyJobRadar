@@ -5,7 +5,12 @@ from urllib.parse import urlsplit
 import httpx
 
 from config import settings
-from validation_budget import begin_tinyfish_request, settle_fixed_reservation
+from validation_budget import (
+    TINYFETCH_MAX_USD_PER_URL,
+    TINYSEARCH_MAX_USD_PER_REQUEST,
+    begin_tinyfish_request,
+    settle_fixed_reservation,
+)
 
 
 class ProviderError(RuntimeError):
@@ -42,9 +47,7 @@ class TinyFishClient:
                 return response.json()
         finally:
             if reservation:
-                # Current TinyFish pricing lists Search as free within published
-                # quotas. Request-count caps still apply in the validation ledger.
-                settle_fixed_reservation(reservation, 0.0)
+                settle_fixed_reservation(reservation, TINYSEARCH_MAX_USD_PER_REQUEST)
 
     async def fetch(self, urls: list[str], *, live: bool = True, format: str = "markdown") -> dict:
         if not 1 <= len(urls) <= 10:
@@ -62,7 +65,7 @@ class TinyFishClient:
                 return response.json()
         finally:
             if reservation:
-                settle_fixed_reservation(reservation, 0.0)
+                settle_fixed_reservation(reservation, TINYFETCH_MAX_USD_PER_URL * len(urls))
 
     @staticmethod
     def domain_for(url: str) -> str:

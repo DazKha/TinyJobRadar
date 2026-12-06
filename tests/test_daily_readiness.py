@@ -107,13 +107,21 @@ def test_evidence_validation_preserves_experience_and_candidate_evidence_sources
         raise AssertionError("JD requirements cannot establish a candidate skill")
 
 
-def test_tinyagent_is_limited_to_supported_public_domains_and_nullable_schema():
-    assert is_eligible_source({"url": "https://jobs.dover.com/tinyfish"})
-    assert is_eligible_source({"url": "https://career.vng.com.vn/"})
+def test_tinyagent_is_limited_to_selected_public_career_domains_and_urls_only():
+    assert all(is_eligible_source({"url": url}) for url in (
+        "https://zalo.careers/job-list",
+        "https://career.fpt-software.com/jobs-search",
+        "https://careers.kms-technology.com/job/",
+        "https://www.tma.vn/tuyen-dung/viec-lam",
+        "https://careers.elca.vn/jobs",
+        "https://www.vietnamworks.com/ai-kv",
+    ))
+    assert not is_eligible_source({"url": "https://career.vng.com.vn/"})
+    assert not is_eligible_source({"url": "https://jobs.dover.com/tinyfish"})
+    assert not is_eligible_source({"url": "https://jobs.smartrecruiters.com/BoschGroup"})
     assert not is_eligible_source({"url": "https://example.com/careers"})
-    assert ELIGIBLE_ROOTS == ("jobs.dover.com", "app.dover.com", "vng.com.vn")
-    nullable = _output_schema()["properties"]["postings"]["items"]["properties"]["description"]
-    assert nullable["type"] == "string" and nullable["nullable"] is True
+    properties = _output_schema()["properties"]["postings"]["items"]["properties"]
+    assert set(properties) == {"posting_url", "title", "company", "location"}
 
 
 def test_candidate_reserve_gives_unseen_jobs_priority_and_older_backlog_a_slot():
@@ -161,103 +169,6 @@ def test_live_search_planner_uses_deterministic_fallback_when_no_planner_budget(
     assert usage == {}
 
 
-def test_tinyagent_request_is_bounded_and_filters_returned_urls(monkeypatch):
-    from config import settings
-    import providers.tinyagent as tinyagent
-
-    description = ("Responsibilities: build public AI assistant features and maintain APIs. "
-                   "Qualifications: Python experience and knowledge of language models. ") * 8
-    sent = {}
-
-    class Response:
-        def raise_for_status(self):
-            return None
-
-        def json(self):
-            return {
-                "status": "COMPLETED", "num_of_steps": 5,
-                "result": {
-                    "status": "partial", "coverage_note": "Inspected first public result page.",
-                    "postings": [
-                        {"posting_url": "https://career.vng.com.vn/jobs/123", "title": "AI Engineer",
-                         "company": "VNG", "location": "Ho Chi Minh City", "employment_type": "Full-time",
-                         "visible_posting_date_raw": "Posted yesterday", "visible_posting_date_iso": "2026-12-04",
-                         "description": description, "apply_url": None},
-                        {"posting_url": "http://127.0.0.1/admin", "title": "AI Engineer",
-                         "company": "VNG", "location": None, "employment_type": None,
-                         "visible_posting_date_raw": None, "visible_posting_date_iso": None,
-                         "description": description, "apply_url": None},
-                    ],
-                },
-            }
-
-    class Client:
-        def __init__(self, **_kwargs):
-            pass
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *_args):
-            return None
-
-        async def post(self, url, *, json, headers):
-            sent.update({"url": url, "body": json, "headers": headers})
-            return Response()
-
-    monkeypatch.setattr(settings, "live_validation_mode", False)
-    monkeypatch.setattr(settings, "tinyfish_api_key", "test-key")
-    monkeypatch.setattr(settings, "tinyagent_max_steps", 10)
-    monkeypatch.setattr(settings, "tinyagent_step_budget_enabled", True)
-    monkeypatch.setattr(tinyagent.httpx, "AsyncClient", Client)
-    result = asyncio.run(tinyagent.TinyAgentClient().discover(
-        {"url": "https://career.vng.com.vn/", "name": "VNG Careers"},
-        {"roles": ["AI Engineer"], "location": ["Ho Chi Minh City"]},
-    ))
-    assert sent["url"] == tinyagent.RUN_URL
-    assert sent["body"]["agent_config"]["max_steps"] == 10
-    assert sent["body"]["agent_config"]["max_duration_seconds"] == 300
-    assert len(result["postings"]) == 1
-    assert result["postings"][0]["visible_posting_date_raw"] == "Posted yesterday"
-
-
-def test_tinyagent_skips_without_account_step_budget_capability(monkeypatch):
-    import providers.tinyagent as tinyagent
-    from config import settings
-    from providers.tinyfish import ProviderError
-
-    called = False
-
-    class Client:
-        def __init__(self, **_kwargs):
-            pass
-
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *_args):
-            return None
-
-        async def post(self, *_args, **_kwargs):
-            nonlocal called
-            called = True
-            raise AssertionError("unbounded paid run must not be sent")
-
-    monkeypatch.setattr(settings, "tinyfish_api_key", "test-key")
-    monkeypatch.setattr(settings, "tinyagent_step_budget_enabled", False)
-    monkeypatch.setattr(tinyagent.httpx, "AsyncClient", Client)
-    try:
-        asyncio.run(tinyagent.TinyAgentClient().discover(
-            {"url": "https://career.vng.com.vn/", "name": "VNG Careers"},
-            {"roles": ["AI Engineer"]},
-        ))
-    except ProviderError as exc:
-        assert "unbounded paid run" in str(exc)
-    else:
-        raise AssertionError("TinyAgent must require an explicit step-budget capability")
-    assert called is False
-
-
 def test_tinyagent_daily_cap_counts_incomplete_and_interrupted_attempts(isolated_db):
     from db import connect
     from services.sync import now_iso
@@ -291,7 +202,7 @@ def test_validation_budget_uses_current_deepseek_peak_output_rate_and_reprices_o
     assert budget.DEEPSEEK_PEAK_OUTPUT_USD_PER_M == 3.96
     assert current["estimated_cost_usd"] == expected
     assert json.loads(path.read_text())["estimated_cost_usd"] == expected
-    assert budget.COST_CEILING_USD == budget.BASELINE_COST_USD + 2.0
+    assert budget.COST_CEILING_USD == budget.BASELINE_COST_USD + 3.0
 
 
 def test_stale_jev_link_is_not_explained_when_current_profile_evaluation_is_deferred(isolated_db, monkeypatch):
@@ -442,7 +353,7 @@ def test_tinyfish_live_requests_are_quota_counted_but_costed_as_free(monkeypatch
     asyncio.run(client.search("site:example.com jobs"))
     asyncio.run(client.fetch(["https://example.com/jobs/1", "https://example.com/jobs/2"], format="html"))
     assert reserved == [("tinysearch", 1), ("tinyfetch_urls", 2)]
-    assert settled == [0.0, 0.0]
+    assert settled == [0.005, 0.002]
 
 
 def test_jev_only_benchmark_mode_persists_match_without_touching_deepseek(isolated_db, monkeypatch):

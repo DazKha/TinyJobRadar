@@ -19,12 +19,7 @@ class Settings(BaseSettings):
     max_posting_age_days: int = 30
     active_revalidation_days: int = 3
     sync_concurrency: int = 4
-    tinyagent_max_steps: int = Field(default=10, ge=1, le=10)
     tinyagent_max_duration_seconds: int = Field(default=300, ge=300, le=300)
-    # TinyFish only accepts the API max_steps bound for accounts with the beta
-    # capability. Never omit the bound on a paid run; an unbounded default can
-    # exceed this app's per-run and cumulative validation ceilings.
-    tinyagent_step_budget_enabled: bool = False
     tinyagent_daily_run_limit: int = Field(default=1, ge=0, le=2)
     timezone: str = "Asia/Ho_Chi_Minh"
     api_base_url: str = "http://localhost:8000"

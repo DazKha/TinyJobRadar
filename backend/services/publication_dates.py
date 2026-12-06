@@ -15,7 +15,7 @@ from services.identity import canonicalize_url, observation_date
 EN_MONTH = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
 DATE_VALUE = rf"(?:20\d{{2}}-\d{{1,2}}-\d{{1,2}}|\d{{1,2}}[/.\-]\d{{1,2}}[/.\-]20\d{{2}}|{EN_MONTH}\.?\s+\d{{1,2}},?\s+20\d{{2}}|\d{{1,2}}\s+{EN_MONTH}\.?\s+20\d{{2}}|\d{{1,2}}\s+(?:thg\.?|thang)\s*\d{{1,2}}(?:\s*,?\s*|\s+nam\s+)20\d{{2}}|\d+\s+(?:days?|weeks?|months?)\s+ago|\d+\s+(?:ngay|tuan|thang)\s+truoc|today|yesterday|hom\s+nay|hom\s+qua)"
 POSTED_LABEL = re.compile(
-    rf"(?i)(?:date\s+posted|job\s+posted|posted\s+on|posted|published\s+on|published|employer\s+posted|"
+    rf"(?i)(?:date\s+posted|post(?:ing)?\s+date|job\s+posted|posted\s+on|posted|published\s+on|published|employer\s+posted|"
     rf"ngay\s+dang(?:\s+tuyen|\s+tin)?|dang(?:\s+tuyen|\s+ngay)?|duoc\s+dang)\s*[:：\-]?\s*({DATE_VALUE})"
 )
 DATE_FORMATS = (

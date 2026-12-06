@@ -15,7 +15,7 @@ CAPS = {
     "jev_evaluations": 102,
     "deepseek_planning": 7,
     "deepseek_explanations": 111,
-    "tinyagent_runs": 5,
+    "tinyagent_runs": 3,
 }
 BASELINE_USAGE = {
     "tinysearch": 49,
@@ -23,7 +23,7 @@ BASELINE_USAGE = {
     "jev_evaluations": 42,
     "deepseek_planning": 7,
     "deepseek_explanations": 81,
-    "tinyagent_runs": 0,
+    "tinyagent_runs": 2,
 }
 APPROVED_ADDITIONAL = {
     "tinysearch": 50,
@@ -31,7 +31,7 @@ APPROVED_ADDITIONAL = {
     "jev_evaluations": 60,
     "deepseek_planning": 0,
     "deepseek_explanations": 30,
-    "tinyagent_runs": 5,
+    "tinyagent_runs": 1,
 }
 BASELINE_DEEPSEEK_INPUT_TOKENS = 98_869
 BASELINE_DEEPSEEK_OUTPUT_TOKENS = 22_547
@@ -44,12 +44,15 @@ BASELINE_COST_USD = (
     + BASELINE_DEEPSEEK_OUTPUT_TOKENS * DEEPSEEK_PEAK_OUTPUT_USD_PER_M
     + BASELINE_JEV_INPUT_TOKENS * JEV_INPUT_USD_PER_M
 ) / 1_000_000
-COST_CEILING_USD = BASELINE_COST_USD + 2.0
-# Current TinyFish public pricing lists TinySearch and TinyFetch as free. Counts
-# remain quota-limited; only TinyAgent draws from the wallet.
-TINYSEARCH_MAX_USD_PER_REQUEST = 0.0
-TINYFETCH_MAX_USD_PER_URL = 0.0
+COST_CEILING_USD = BASELINE_COST_USD + 3.0
+# Reserve at the highest rates exposed in the connected TinyFish wallet. Hobby
+# calls may be free, but the live account's active tier is not exposed here.
+TINYSEARCH_MAX_USD_PER_REQUEST = 0.005
+TINYFETCH_MAX_USD_PER_URL = 0.001
 TINYAGENT_USD_PER_STEP = 0.016
+TINYAGENT_DEFAULT_MAX_STEPS = 150
+TINYAGENT_WRAP_UP_STEPS = 1
+TINYAGENT_MAX_BILLED_STEPS = TINYAGENT_DEFAULT_MAX_STEPS + TINYAGENT_WRAP_UP_STEPS
 LEDGER = ROOT / "runtime" / "live_validation_usage.json"
 _LOCK = threading.Lock()
 
@@ -115,7 +118,7 @@ def _reserve(category: str, estimated_cost: float, input_bytes: int, max_output_
         reserved = sum(float(value) for value in data["reserved_costs"].values())
         actual = float(data.get("estimated_cost_usd", 0.0))
         if actual + reserved + estimated_cost > COST_CEILING_USD:
-            raise RuntimeError("Conservative live-validation cost reserve reached the authorized $2.00 incremental stop limit")
+            raise RuntimeError("Conservative live-validation cost reserve reached the authorized $3.00 incremental stop limit")
         token = str(uuid.uuid4())
         data[category] = data.get(category, 0) + count
         data["reserved_costs"][token] = round(estimated_cost, 8)
@@ -149,11 +152,10 @@ def begin_tinyfish_request(category: str, units: int = 1) -> str:
     return _reserve(category, estimate, 0, 0, count=units)
 
 
-def begin_tinyagent_run(max_steps: int) -> str:
-    if not 1 <= max_steps <= 10:
-        raise ValueError("TinyAgent is restricted to at most 10 browser steps per run")
-    # The documented agent may use one additional step to summarize when its limit is reached.
-    estimated_cost = (max_steps + 1) * TINYAGENT_USD_PER_STEP
+def begin_tinyagent_run() -> str:
+    # max_steps is deliberately omitted from the request on standard accounts.
+    # The documented default is 150 steps, plus one possible wrap-up step.
+    estimated_cost = (TINYAGENT_DEFAULT_MAX_STEPS + TINYAGENT_WRAP_UP_STEPS) * TINYAGENT_USD_PER_STEP
     return _reserve("tinyagent_runs", estimated_cost, 0, 0)
 
 
