@@ -316,12 +316,25 @@ def update_job_status(job_id: str, body: JobStatusUpdate):
     return _job_payload(row, _latest_sync_start(), profile=_current_matching_profile())
 
 
-@app.put("/api/jobs/{job_id}/dismiss", status_code=204)
-def dismiss_job(job_id: str):
+@app.delete("/api/jobs/{job_id}", status_code=204)
+def delete_job(job_id: str):
     with connect() as conn:
-        result = conn.execute("UPDATE jobs SET dismissed=1 WHERE id=?", (job_id,))
-        if result.rowcount == 0:
+        job = conn.execute("SELECT job_url FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if not job:
             raise HTTPException(404, "Job not found")
+        from services.identity import canonicalize_url
+
+        urls = {job["job_url"]}
+        urls.update(row[0] for row in conn.execute("SELECT url FROM job_aliases WHERE job_id=?", (job_id,)))
+        canonicals = {canonicalize_url(url) for url in urls}
+        conn.executemany("DELETE FROM candidates WHERE canonical_url=?", ((url,) for url in canonicals))
+        conn.execute("DELETE FROM jobs WHERE id=?", (job_id,))
+        orphaned = [row[0] for row in conn.execute("SELECT fingerprint FROM evaluations WHERE fingerprint NOT IN (SELECT fingerprint FROM job_evaluations)")]
+        for fingerprint in orphaned:
+            explanation_fingerprints = [row[0] for row in conn.execute("SELECT fingerprint FROM explanations WHERE evaluation_fingerprint=?", (fingerprint,))]
+            conn.executemany("DELETE FROM explanation_retry_state WHERE fingerprint=?", ((value,) for value in explanation_fingerprints))
+            conn.execute("DELETE FROM explanations WHERE evaluation_fingerprint=?", (fingerprint,))
+            conn.execute("DELETE FROM evaluations WHERE fingerprint=?", (fingerprint,))
 
 
 @app.get("/api/cv")

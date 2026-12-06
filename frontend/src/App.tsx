@@ -159,10 +159,10 @@ function App() {
 
   const dismissJob = async (job: Job) => {
     try {
-      await api.dismissJob(job.id)
+      await api.deleteJob(job.id)
       setJobs((items) => items.filter((item) => item.id !== job.id))
       setSelectedJob((current) => current?.id === job.id ? null : current)
-      setToast('Removed from Radar. The job remains in your saved and application history.')
+      setToast('Job and its saved/applied history were deleted. It can be discovered again later.')
     } catch (error) { setToast(error instanceof Error ? error.message : 'Could not remove job from Radar') }
   }
 
@@ -284,7 +284,7 @@ function JobRow({ job, onOpen, onToggleSave, onDismiss }: { job: Job; onOpen: ()
       {fit && <div className="fit-meter" aria-label={`${fit.responsibility_alignment ?? fit.career_alignment}% responsibility alignment`}><span style={{ width: `${fit.career_alignment}%` }} /></div>}
       <div className="job-row-actions">
         <button className={`icon-button save-button ${job.saved ? 'saved' : ''}`} onClick={(event) => { event.stopPropagation(); onToggleSave() }} aria-label={job.saved ? 'Remove saved job' : 'Save job'} title={job.saved ? 'Saved' : 'Save job'}><Bookmark size={16} fill={job.saved ? 'currentColor' : 'none'} /></button>
-        {onDismiss && <button className="icon-button dismiss-button" onClick={(event) => { event.stopPropagation(); onDismiss() }} aria-label="Remove from Radar" title="Remove from Radar"><X size={16} /></button>}
+        {onDismiss && <button className="icon-button dismiss-button" onClick={(event) => { event.stopPropagation(); onDismiss() }} aria-label="Delete job and history" title="Delete job and history"><X size={16} /></button>}
       </div>
     </div>
   </article>
