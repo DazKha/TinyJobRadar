@@ -157,6 +157,15 @@ function App() {
     } catch (error) { setToast(error instanceof Error ? error.message : 'Could not update job') }
   }
 
+  const dismissJob = async (job: Job) => {
+    try {
+      await api.dismissJob(job.id)
+      setJobs((items) => items.filter((item) => item.id !== job.id))
+      setSelectedJob((current) => current?.id === job.id ? null : current)
+      setToast('Removed from Radar. The job remains in your saved and application history.')
+    } catch (error) { setToast(error instanceof Error ? error.message : 'Could not remove job from Radar') }
+  }
+
   const navigate = (item: Screen) => {
     setScreen(item)
     if (item === 'radar') setJobTab('for_you')
@@ -210,7 +219,7 @@ function App() {
           {screen === 'radar' && <RadarScreen
             jobs={jobs} tab={jobTab} setTab={setJobTab} sort={sort} setSort={setSort}
             sources={sources} preferences={preferences} summary={summary} syncing={syncing} onOpen={openJob}
-            onToggleSave={(job) => updateJob(job, { saved: !job.saved })} onGoSettings={() => navigate('settings')} onGoWatchlist={() => navigate('watchlist')} onDiscover={handleDiscover}
+            onToggleSave={(job) => updateJob(job, { saved: !job.saved })} onDismiss={dismissJob} onGoSettings={() => navigate('settings')} onGoWatchlist={() => navigate('watchlist')} onDiscover={handleDiscover}
           />}
           {screen === 'watchlist' && <WatchlistScreen sources={sources} onRefresh={refreshSources} onToast={setToast} onCheck={handleSourceRefresh} />}
           {screen === 'saved' && <SavedScreen jobs={jobs} view={jobTab} onView={setJobTab} onOpen={openJob} onToggleSave={(job) => updateJob(job, { saved: !job.saved })} onMarkApplied={(job) => updateJob(job, { applied: !job.applied })} />}
@@ -234,8 +243,8 @@ function PageHeading({ title, subtitle, actions }: { title: string; subtitle: st
   return <div className="page-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{actions && <div className="page-heading-actions">{actions}</div>}</div>
 }
 
-function RadarScreen({ jobs, tab, setTab, sort, setSort, sources, preferences, summary, syncing, onOpen, onToggleSave, onGoSettings, onGoWatchlist, onDiscover }: {
-  jobs: Job[]; tab: string; setTab: (v: string) => void; sort: string; setSort: (v: string) => void; sources: Source[]; preferences: Preferences; summary: SyncSummary | null; syncing: boolean; onOpen: (job: Job) => void; onToggleSave: (job: Job) => void; onGoSettings: () => void; onGoWatchlist: () => void; onDiscover: () => Promise<void>
+function RadarScreen({ jobs, tab, setTab, sort, setSort, sources, preferences, summary, syncing, onOpen, onToggleSave, onDismiss, onGoSettings, onGoWatchlist, onDiscover }: {
+  jobs: Job[]; tab: string; setTab: (v: string) => void; sort: string; setSort: (v: string) => void; sources: Source[]; preferences: Preferences; summary: SyncSummary | null; syncing: boolean; onOpen: (job: Job) => void; onToggleSave: (job: Job) => void; onDismiss: (job: Job) => void; onGoSettings: () => void; onGoWatchlist: () => void; onDiscover: () => Promise<void>
 }) {
   const tabs = [{ id: 'for_you', label: 'For you' }, { id: 'worth_exploring', label: 'Worth exploring' }, { id: 'all', label: 'All jobs' }, { id: 'new', label: 'New' }]
   const recommended = jobs.filter((job) => ['priority', 'worth_exploring'].includes(job.evaluation?.recommendation_group ?? '')).length
@@ -248,7 +257,7 @@ function RadarScreen({ jobs, tab, setTab, sort, setSort, sources, preferences, s
       <div className="segmented-tabs">{tabs.map((item) => <button key={item.id} className={tab === item.id ? 'selected' : ''} onClick={() => setTab(item.id)}>{item.label}</button>)}</div>
       <label className="sort-control"><ArrowDownUp size={14} /><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="posted">Posting date</option><option value="fit">Job fit</option></select><ChevronDown size={13} /></label>
     </div>
-    {jobs.length ? <div className="job-list">{jobs.map((job) => <JobRow key={job.id} job={job} onOpen={() => onOpen(job)} onToggleSave={() => onToggleSave(job)} />)}</div> : (
+    {jobs.length ? <div className="job-list">{jobs.map((job) => <JobRow key={job.id} job={job} onOpen={() => onOpen(job)} onToggleSave={() => onToggleSave(job)} onDismiss={() => onDismiss(job)} />)}</div> : (
       <div className="empty-state">
         <div className="empty-icon"><Radar size={22} /></div>
         <h2>{!hasSetup ? 'Set up your radar' : tab === 'for_you' ? 'No recommendations yet' : tab === 'worth_exploring' ? 'Nothing to explore yet' : tab === 'new' ? 'Nothing new on your radar' : 'No verified jobs yet'}</h2>
@@ -260,7 +269,7 @@ function RadarScreen({ jobs, tab, setTab, sort, setSort, sources, preferences, s
   </>
 }
 
-function JobRow({ job, onOpen, onToggleSave }: { job: Job; onOpen: () => void; onToggleSave: () => void }) {
+function JobRow({ job, onOpen, onToggleSave, onDismiss }: { job: Job; onOpen: () => void; onToggleSave: () => void; onDismiss?: () => void }) {
   const fit = job.evaluation
   const reason = job.explanation?.summary.text ?? (fit ? fit.qualification_evidence_status === 'unknown' ? `${fit.career_alignment}% career alignment; qualifications are unverified without candidate evidence.` : `${(fit.recommendation_group || fit.decision).replaceAll('_', ' ')} based on the verified responsibilities.` : 'Fit assessment pending.')
   return <article className="job-row" onClick={onOpen} tabIndex={0} onKeyDown={(event) => event.key === 'Enter' && onOpen()}>
@@ -273,7 +282,10 @@ function JobRow({ job, onOpen, onToggleSave }: { job: Job; onOpen: () => void; o
       <div className="job-side-date"><span>{formatDate(job.posted_at)}</span>{fit && <span className={`fit-label ${fit.recommendation_group || fit.decision}`}>{(fit.recommendation_group || fit.decision).replaceAll('_', ' ')}</span>}</div>
       {fit && <div className="career-meter-label">Responsibility alignment {fit.responsibility_alignment ?? fit.career_alignment}</div>}
       {fit && <div className="fit-meter" aria-label={`${fit.responsibility_alignment ?? fit.career_alignment}% responsibility alignment`}><span style={{ width: `${fit.career_alignment}%` }} /></div>}
-      <button className={`icon-button save-button ${job.saved ? 'saved' : ''}`} onClick={(event) => { event.stopPropagation(); onToggleSave() }} aria-label={job.saved ? 'Remove saved job' : 'Save job'} title={job.saved ? 'Saved' : 'Save job'}><Bookmark size={16} fill={job.saved ? 'currentColor' : 'none'} /></button>
+      <div className="job-row-actions">
+        <button className={`icon-button save-button ${job.saved ? 'saved' : ''}`} onClick={(event) => { event.stopPropagation(); onToggleSave() }} aria-label={job.saved ? 'Remove saved job' : 'Save job'} title={job.saved ? 'Saved' : 'Save job'}><Bookmark size={16} fill={job.saved ? 'currentColor' : 'none'} /></button>
+        {onDismiss && <button className="icon-button dismiss-button" onClick={(event) => { event.stopPropagation(); onDismiss() }} aria-label="Remove from Radar" title="Remove from Radar"><X size={16} /></button>}
+      </div>
     </div>
   </article>
 }

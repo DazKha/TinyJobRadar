@@ -153,6 +153,7 @@ def init_db() -> None:
             "normalization_version": "TEXT NOT NULL DEFAULT 'fact-text-v1'",
             "identity_version": "TEXT NOT NULL DEFAULT 'vacancy-identity-v1'",
             "lifecycle_status": "TEXT NOT NULL DEFAULT 'unknown'",
+            "dismissed": "INTEGER NOT NULL DEFAULT 0",
         }
         for column, declaration in migrations.items():
             if column not in job_columns:

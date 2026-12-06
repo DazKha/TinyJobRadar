@@ -244,6 +244,8 @@ def list_jobs(tab: str = "all", sort: str = "posted", q: str = ""):
     elif tab == "new":
         clauses.append("j.first_seen_at>=?")
         params.append(latest_start or (now_utc() - timedelta(days=1)).isoformat())
+    if tab not in {"saved", "applied"}:
+        clauses.append("j.dismissed=0")
     current_evaluation_filter = tab in {"for_you", "worth_exploring"}
     if q.strip():
         clauses.append("(j.title LIKE ? OR j.company LIKE ? OR j.location LIKE ?)")
@@ -312,6 +314,14 @@ def update_job_status(job_id: str, body: JobStatusUpdate):
         conn.execute(f"UPDATE jobs SET {assignments} WHERE id=?", [*values.values(), job_id])
         row = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
     return _job_payload(row, _latest_sync_start(), profile=_current_matching_profile())
+
+
+@app.put("/api/jobs/{job_id}/dismiss", status_code=204)
+def dismiss_job(job_id: str):
+    with connect() as conn:
+        result = conn.execute("UPDATE jobs SET dismissed=1 WHERE id=?", (job_id,))
+        if result.rowcount == 0:
+            raise HTTPException(404, "Job not found")
 
 
 @app.get("/api/cv")

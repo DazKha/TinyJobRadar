@@ -108,9 +108,13 @@ a { color: inherit; }
 .career-meter-label { color: #7f8b83; font-size: 9px; }
 .fit-meter { width: 96px; height: 3px; border-radius: 5px; overflow: hidden; background: #e8ece9; }
 .fit-meter span { height: 100%; display: block; background: #70a389; border-radius: inherit; }
-.save-button { position: absolute; bottom: 0; right: 0; opacity: 0; width: 25px; height: 25px; }
-.job-row:hover .save-button, .save-button.saved { opacity: 1; }
+.job-row-actions { position: absolute; bottom: 0; right: 0; display: flex; gap: 3px; opacity: 1; }
+.job-row-actions .save-button { opacity: 0; }
+.job-row:hover .job-row-actions .save-button, .job-row:focus-within .job-row-actions .save-button, .job-row-actions .save-button.saved { opacity: 1; }
+.job-row-actions .dismiss-button { opacity: 1; }
+.job-row-actions .icon-button { width: 27px; height: 27px; }
 .save-button.saved { color: var(--accent); }
+.dismiss-button:hover { color: #a45e55; }
 
 .empty-state { min-height: 330px; border: 1px dashed #e1e5e7; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px 20px; text-align: center; margin-top: 16px; background: #fafbfb; }
 .empty-icon { width: 42px; height: 42px; display: grid; place-items: center; color: #718d7c; background: #edf3ef; border-radius: 12px; margin-bottom: 15px; }
@@ -230,7 +234,7 @@ a { color: inherit; }
   .summary-line { gap: 9px; overflow-x: auto; white-space: nowrap; font-size: 9px; }
   .job-row { min-height: 96px; gap: 8px; padding-right: 0; }
   .job-row h3 { font-size: 12px; }.job-meta { gap: 4px; font-size: 9px; }.job-reason { font-size: 9.5px; }
-  .job-row-side { min-width: 98px; gap: 6px; }.job-side-date { flex-direction: column; align-items: flex-end; gap: 3px; font-size: 8px; }.fit-meter { width: 65px; }.save-button { opacity: 1; position: static; width: 23px; height: 23px; }
+  .job-row-side { min-width: 98px; gap: 6px; }.job-side-date { flex-direction: column; align-items: flex-end; gap: 3px; font-size: 8px; }.fit-meter { width: 65px; }.job-row-actions { opacity: 1; position: static; }
   .empty-state { min-height: 300px; padding: 28px 16px; }.empty-state h2 { font-size: 14px; }.empty-state p { font-size: 10px; }
   .partial-banner { align-items: flex-start; font-size: 9px; line-height: 1.5; }.partial-banner button { flex-shrink: 0; font-size: 9px; }
   .source-row { gap: 9px; align-items: flex-start; }.source-icon { width: 30px; height: 30px; }.source-row-actions { gap: 0; align-self: center; }.source-row-actions .icon-button { width: 28px; }
