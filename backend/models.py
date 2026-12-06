@@ -76,7 +76,7 @@ class SearchPlan(BaseModel):
 
 
 class ExplanationDraftClaim(BaseModel):
-    text: str = Field(min_length=3, max_length=600)
+    text: str = Field(min_length=3)
     evidence_ids: list[str] = Field(min_length=1, max_length=12)
 
 
@@ -94,7 +94,7 @@ class ResolvedEvidence(BaseModel):
 
 
 class GroundedClaim(BaseModel):
-    text: str = Field(min_length=3, max_length=600)
+    text: str = Field(min_length=3)
     evidence: list[ResolvedEvidence] = Field(min_length=1, max_length=12)
 
 

@@ -18,6 +18,14 @@ from services.matching import EXPLANATION_PROMPT_VERSION, JEV_PROMPT_VERSION, RU
 from services.sync import _evaluate_and_explain, _persist_job
 
 
+def test_explanation_claims_accept_detailed_text_over_600_characters():
+    detailed = "A detailed, evidence-grounded comparison. " * 20
+    draft = ExplanationDraftClaim(text=detailed, evidence_ids=["jd:example"])
+    resolved = GroundedClaim(text=detailed, evidence=[ResolvedEvidence(id="jd:example", source="jd", quote="Verified job description passage.")])
+    assert len(draft.text) > 600
+    assert len(resolved.text) > 600
+
+
 def _job_and_preferences():
     job = {
         "title": "AI Engineer Intern",
