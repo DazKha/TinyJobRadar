@@ -14,7 +14,6 @@ from db import connect, json_load
 from providers.deepseek import DeepSeekClient, deterministic_explanation
 from providers.jev import JevClient
 from providers.tinyfish import ProviderError, TinyFishClient
-from providers.tinyagent import TinyAgentClient, is_eligible_source
 from validation_budget import remaining, usage as budget_usage
 from services.discovery import _individual_job_url, _looks_like_posting, discover
 from services.identity import (
@@ -22,7 +21,6 @@ from services.identity import (
     content_fingerprint,
     extract_posted_date,
     external_identity,
-    legacy_content_fingerprint,
     relative_freshness,
     sha256_json,
     validate_public_url,
@@ -37,9 +35,6 @@ from services.matching import (
     explanation_fingerprint,
     recommendation_group,
     select_cv_evidence,
-    legacy_cv_cache_fingerprint,
-    legacy_evaluation_fingerprint,
-    normalization_is_legacy_equivalent,
 )
 from services.location import location_from_verified_description
 
@@ -117,74 +112,6 @@ def _merge_candidate(target: dict[str, dict], candidate: dict) -> dict:
     if not current.get("snippet") and candidate.get("snippet"):
         current["snippet"] = candidate["snippet"]
     return current
-
-
-def _select_candidate_budget(high_priority: list[dict], older_unresolved: list[dict], budget: int, run_number: int) -> tuple[list[dict], int]:
-    """Balance source coverage while protecting priority work and the older queue."""
-    if budget <= 0:
-        return [], 0
-    reserve = max(1, budget // 4) if budget >= 4 else (1 if run_number % 4 == 0 else 0)
-    reserve = min(len(older_unresolved), reserve)
-
-    def fair_prefix(items: list[dict], limit: int, *, already: set[str] | None = None) -> list[dict]:
-        if limit <= 0:
-            return []
-        selected_urls = set(already or ())
-        buckets: dict[str, list[dict]] = {}
-        for item in items:
-            url = item["canonical_url"]
-            if url in selected_urls:
-                continue
-            source_ids = item.get("source_ids") or ["_unscoped"]
-            if isinstance(source_ids, str):
-                source_ids = [source_ids]
-            for source_id in source_ids:
-                buckets.setdefault(str(source_id), []).append(item)
-        source_order = sorted(buckets)
-        if not source_order:
-            return []
-        offset = run_number % len(source_order)
-        source_order = source_order[offset:] + source_order[:offset]
-        result: list[dict] = []
-        while len(result) < limit:
-            made_progress = False
-            for source_id in source_order:
-                candidate = next((item for item in buckets[source_id] if item["canonical_url"] not in selected_urls), None)
-                if candidate is None:
-                    continue
-                selected_urls.add(candidate["canonical_url"])
-                result.append(candidate)
-                made_progress = True
-                if len(result) >= limit:
-                    break
-            if not made_progress:
-                break
-        return result
-
-    chosen = fair_prefix(high_priority, max(0, budget - reserve))
-    chosen.extend(fair_prefix(older_unresolved, reserve, already={item["canonical_url"] for item in chosen}))
-    if len(chosen) < budget:
-        selected = {item["canonical_url"] for item in chosen}
-        remainder = [item for item in high_priority + older_unresolved if item["canonical_url"] not in selected]
-        chosen.extend(remainder[:budget - len(chosen)])
-    return chosen, reserve
-
-
-def _partition_candidate_queue(queue_items: list[dict], current_canonicals: set[str], run_timestamp: str) -> tuple[list[dict], list[dict], list[dict]]:
-    """Split fresh leads, recently hinted rediscoveries, and the unresolved historical queue."""
-    unseen, recent_rediscovered, older_unresolved = [], [], []
-    for item in queue_items:
-        if item["canonical_url"] in current_canonicals and item.get("first_seen_at") == run_timestamp:
-            unseen.append(item)
-        elif item["canonical_url"] in current_canonicals and item.get("recent_hint"):
-            recent_rediscovered.append(item)
-        else:
-            older_unresolved.append(item)
-    rank = lambda item: (-float(item.get("priority_score", 0) or 0), not bool(item.get("recent_hint")), int(item.get("rank", 10**6)))
-    unseen.sort(key=rank)
-    recent_rediscovered.sort(key=rank)
-    older_unresolved.sort(key=lambda item: (item.get("first_seen_at", ""), int(item.get("attempts", 0))))
-    return unseen, recent_rediscovered, older_unresolved
 
 
 def _clean_page_text(raw: str) -> str:
@@ -429,8 +356,7 @@ def _persist_job(details: dict, candidate: dict, observed_at: datetime) -> tuple
             job_id = existing["id"]
             prev_fp = existing["content_fingerprint"]
             if existing["normalization_version"] == "fact-text-v1":
-                legacy_fp = legacy_content_fingerprint(details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"])
-                content_changed = prev_fp != legacy_fp
+                content_changed = prev_fp != content_fingerprint(details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"])
             else:
                 content_changed = prev_fp != fp
             old_posted = date.fromisoformat(existing["posted_at"]) if existing["posted_at"] else None
@@ -552,24 +478,6 @@ async def _listing_links(source: dict, client: TinyFishClient, semaphore: asynci
         return [], "failed", error, 1
 
 
-def _tinyagent_runs_today(preferences: dict) -> int:
-    from zoneinfo import ZoneInfo
-
-    zone = ZoneInfo(preferences.get("timezone") or settings.timezone)
-    with connect() as conn:
-        rows = conn.execute("SELECT started_at,summary_json FROM sync_runs WHERE status IN ('success','partial','failed','interrupted','running') ORDER BY started_at DESC LIMIT 50").fetchall()
-    today = now_utc().astimezone(zone).date()
-    runs = 0
-    for row in rows:
-        try:
-            if datetime.fromisoformat(row["started_at"]).astimezone(zone).date() == today:
-                summary = json_load(row["summary_json"], {})
-                runs += int(summary.get("tinyagent_attempts", summary.get("provider_usage", {}).get("tinyagent_runs", 0)) or 0)
-        except (TypeError, ValueError):
-            continue
-    return runs
-
-
 def _load_cv() -> str | None:
     with connect() as conn:
         row = conn.execute("SELECT sanitized_text,consented FROM cv_profile WHERE id=1").fetchone()
@@ -588,52 +496,6 @@ def _pending_jobs(limit: int = 100) -> list[dict]:
     with connect() as conn:
         rows = conn.execute("SELECT * FROM jobs ORDER BY first_seen_at DESC LIMIT ?", (limit,)).fetchall()
     return [dict(row) for row in rows]
-
-
-def _cache_created_after_verification(cache_created_at: str, last_verified_at: str) -> bool:
-    try:
-        created = datetime.fromisoformat(cache_created_at)
-        verified = datetime.fromisoformat(last_verified_at)
-        if created.tzinfo is None:
-            created = created.replace(tzinfo=timezone.utc)
-        if verified.tzinfo is None:
-            verified = verified.replace(tzinfo=timezone.utc)
-        return created >= verified
-    except (TypeError, ValueError):
-        return False
-
-
-def _promote_compatible_legacy_evaluation(conn, job_id: str, job: dict, preferences: dict, cv_text: str | None, new_fp: str):
-    """Re-key v1 results only when saved links and current normalized inputs prove compatibility."""
-    if not normalization_is_legacy_equivalent(job, preferences, cv_text):
-        return None
-    old_fp = legacy_evaluation_fingerprint(job, preferences, cv_text)
-    cached = conn.execute("SELECT * FROM evaluations WHERE fingerprint=?", (old_fp,)).fetchone()
-    if not cached or cached["model"] != settings.jev_model or cached["rubric_version"] != "job-fit-v1" or cached["prompt_version"] != "jev-fit-v1":
-        return None
-    if cached["cv_fingerprint"] != legacy_cv_cache_fingerprint(cv_text):
-        return None
-    linked = conn.execute(
-        "SELECT j.* FROM job_evaluations je JOIN jobs j ON j.id=je.job_id WHERE je.fingerprint=?",
-        (old_fp,),
-    ).fetchall()
-    if not linked:
-        return None
-    for row in linked:
-        linked_job = dict(row)
-        if not normalization_is_legacy_equivalent(linked_job, preferences, cv_text):
-            return None
-        if evaluation_fingerprint(linked_job, preferences, cv_text) != new_fp:
-            return None
-        if not _cache_created_after_verification(cached["created_at"], linked_job["last_verified_at"]):
-            return None
-    conn.execute(
-        "INSERT OR IGNORE INTO evaluations(fingerprint,result_json,model,rubric_version,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)",
-        (new_fp, cached["result_json"], cached["model"], cached["rubric_version"], cached["prompt_version"], cached["input_tokens"], cached["output_tokens"], cached["created_at"], cv_cache_fingerprint(cv_text)),
-    )
-    for row in linked:
-        conn.execute("INSERT OR REPLACE INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (row["id"], new_fp, now_iso()))
-    return cached
 
 
 async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: str | None, summary: dict, *, include_explanations: bool = True) -> None:
@@ -1023,84 +885,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             summary["search_requests"] += query_count
             summary["search_latency_ms"] += sum(item.get("latency_ms", 0) for item in diagnostics.get("queries", []))
 
-        # Bounded opt-in fallback is limited to the two known public interactive sources.
-        # A zero-job result alone never triggers a browser run.
-        tinyagent_remaining_today = max(0, settings.tinyagent_daily_run_limit - _tinyagent_runs_today(preferences))
-        tinyagent_runs_this_sync = 0
-        if False and trigger_type == "manual" and preferences.get("interactive_fallback_enabled") and tinyagent_remaining_today:
-            for entry in source_task_results:
-                source = entry["source"]
-                listing_error = (entry.get("listing_error") or "").casefold()
-                interaction_expected = bool(source.get("interaction_required"))
-                extraction_gap = listing_error.startswith("interaction_required:")
-                if not is_eligible_source(source) or not (interaction_expected or extraction_gap):
-                    continue
-                if source.get("access_restricted"):
-                    continue
-                if source.get("failure_category") == "provider_capability_unavailable" and not force_recheck:
-                    continue
-                if tinyagent_runs_this_sync >= tinyagent_remaining_today or (settings.live_validation_mode and remaining("tinyagent_runs") <= 0):
-                    break
-                tinyagent_runs_this_sync += 1
-                summary["tinyagent_runs"] = tinyagent_runs_this_sync
-                summary["tinyagent_attempts"] = tinyagent_runs_this_sync
-                detail_metrics[source["id"]]["tinyagent_attempts"] += 1
-                # Persist the reservation marker before the external call so a
-                # process crash cannot reset the per-day interaction allowance.
-                with connect() as conn:
-                    conn.execute("UPDATE sync_runs SET summary_json=? WHERE id=?", (json.dumps(summary, ensure_ascii=False), run_id))
-                started_agent = now_utc()
-                try:
-                    agent_result = await TinyAgentClient().discover(source, preferences)
-                    summary["tinyagent_steps"] = summary.get("tinyagent_steps", 0) + int(agent_result.get("num_of_steps") or 0)
-                    summary["tinyagent_latency_ms"] = summary.get("tinyagent_latency_ms", 0) + round((now_utc() - started_agent).total_seconds() * 1000)
-                    detail_metrics[source["id"]]["tinyagent_steps"] += int(agent_result.get("num_of_steps") or 0)
-                    detail_metrics[source["id"]]["tinyagent_latency_ms"] += round((now_utc() - started_agent).total_seconds() * 1000)
-                    if agent_result.get("status") == "blocked":
-                        entry["listing_status"] = "failed"
-                        entry["listing_error"] = "access_denied: interactive source explicitly reported a restriction"
-                        entry["errors"].append("TinyAgent stopped at access restriction; no workaround attempted")
-                        with connect() as conn:
-                            conn.execute("UPDATE sources SET access_restricted=1,retry_eligible=0,failure_category='access_restriction',interaction_required=0 WHERE id=?", (source["id"],))
-                        continue
-                    for index, posting in enumerate(agent_result.get("postings", [])):
-                        try:
-                            canonical = canonicalize_url(posting["url"])
-                            candidate = {
-                                "canonical_url": canonical, "original_url": posting["url"],
-                                "title": posting.get("title"), "snippet": posting.get("location") or "Public interactive listing",
-                                "source_ids": [source["id"]], "query_classes": ["tinyagent_interactive"],
-                                "query_classes_by_source": {source["id"]: ["tinyagent_interactive"]},
-                                "query_terms": {}, "recent_hint": False,
-                                "priority_score": 0.0, "rank": index,
-                                "interactive_job": posting,
-                            }
-                            candidate["priority_score"] = sum(
-                                1 for term in re.findall(r"[\w+#]+", (" ".join(preferences.get("roles", [])) + " " + (preferences.get("desired_work") or "")).casefold())
-                                if len(term) > 2 and term in (posting.get("title", "") + " " + (posting.get("company") or "")).casefold()
-                            )
-                            _merge_candidate(global_candidates, candidate)
-                            entry["candidates"].append(candidate)
-                        except (KeyError, ValueError):
-                            continue
-                    entry["listing_status"] = "partial"
-                    entry["listing_error"] = agent_result.get("coverage_note") or "bounded interactive coverage"
-                    entry["interaction_required"] = True
-                    if agent_result.get("status") in {"partial", "empty"}:
-                        entry["errors"].append("TinyAgent covered only a bounded public listing subset")
-                    with connect() as conn:
-                        conn.execute("UPDATE sources SET acquisition_method='tinyagent_public',interaction_required=1,coverage_complete=0,failure_category=NULL,access_restricted=0,retry_eligible=1 WHERE id=?", (source["id"],))
-                except Exception as exc:
-                    summary["tinyagent_failures"] = summary.get("tinyagent_failures", 0) + 1
-                    entry["listing_status"] = "partial"
-                    entry["listing_error"] = f"TinyAgent: {type(exc).__name__}"
-                    entry["interaction_required"] = True
-                    entry["errors"].append(f"TinyAgent fallback failed: {type(exc).__name__}: {str(exc)[:160]}")
-                    if "403" in str(exc):
-                        entry["provider_capability_failure"] = True
-                        with connect() as conn:
-                            conn.execute("UPDATE sources SET failure_category='provider_capability_unavailable',retry_eligible=0,interaction_required=1 WHERE id=?", (source["id"],))
-
         # The live refinement sample added no verified employer-matched vacancy.
         # Keep the cheaper cached plan expansion and deterministic baseline only.
         summary["refinement_skipped"] = "Disabled after zero verified yield in live validation"
@@ -1192,7 +976,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                 item["recent_hint"] = bool(item.get("recent_hint") or row["recent_hint"])
             queue_items.append(item)
 
-        new_current, recent_rediscovered, old_backlog = _partition_candidate_queue(queue_items, current_canonicals, timestamp)
+        queue_items.sort(key=lambda item: (item["canonical_url"] not in current_canonicals, -float(item.get("priority_score", 0) or 0), not bool(item.get("recent_hint")), item.get("first_seen_at", ""), int(item.get("attempts", 0))))
 
         known_recent, known_other = [], []
         for canonical, item in existing_due.items():
@@ -1202,21 +986,16 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             target.append(item)
         known_recent.sort(key=lambda item: item.get("verified_posted_at") or "", reverse=True)
 
-        priority = new_current + known_recent + recent_rediscovered + known_other
-        work = priority + old_backlog
+        priority = known_recent + known_other
+        work = queue_items + list(existing_due.values())
         selected: dict[str, dict] = {}
         for item in work:
             selected.setdefault(item["canonical_url"], item)
         budget = max(0, min(80, settings.detail_fetch_budget))
         if settings.live_validation_mode:
             budget = min(budget, remaining("tinyfetch_urls"))
-        old_unique = [selected[item["canonical_url"]] for item in old_backlog if item["canonical_url"] in selected]
-        with connect() as conn:
-            run_number = int(conn.execute("SELECT COUNT(*) FROM sync_runs").fetchone()[0])
-        chosen, backlog_quota = _select_candidate_budget(priority, old_unique, budget, run_number)
-        reserved_old = old_unique[:backlog_quota]
-        summary["candidate_queue_backlog"] = len(old_backlog)
-        summary["older_candidate_fetch_reserve"] = len(reserved_old)
+        chosen = list(selected.values())[:budget]
+        summary["candidate_queue_backlog"] = max(0, len(queue_items) - len(chosen))
         summary["detail_fetch_urls"] = len(chosen)
         deferred = max(0, len(selected) - len(chosen))
         summary["candidates_deferred"] = deferred

@@ -30,41 +30,6 @@ def legacy_cv_cache_fingerprint(cv_text: str | None) -> str | None:
     return sha256_json(legacy_normalize_text(cv_text)) if cv_text else None
 
 
-def _legacy_preferences(preferences: dict) -> dict:
-    return {
-        "roles": sorted(legacy_normalize_text(x) for x in preferences.get("roles", [])),
-        "desired_work": legacy_normalize_text(preferences.get("desired_work")),
-        "location": sorted(legacy_normalize_text(x) for x in preferences.get("location", [])),
-        "seniority": sorted(legacy_normalize_text(x) for x in preferences.get("seniority", [])),
-        "employment_type": sorted(legacy_normalize_text(x) for x in preferences.get("employment_type", [])),
-    }
-
-
-def legacy_evaluation_fingerprint(job: dict, preferences: dict, cv_text: str | None) -> str:
-    return sha256_json({
-        "title": legacy_normalize_text(job["title"]),
-        "company": legacy_normalize_text(job["company"]),
-        "location": legacy_normalize_text(job.get("location")),
-        "employment_type": legacy_normalize_text(job.get("employment_type")),
-        "description": legacy_normalize_text(job["description"]),
-        "preferences": _legacy_preferences(preferences),
-        "cv_fingerprint": legacy_cv_cache_fingerprint(cv_text),
-        "model": settings.jev_model,
-        "rubric_version": "job-fit-v1",
-        "prompt_version": "jev-fit-v1",
-        "policy_version": "recommendation-policy-v1",
-    })
-
-
-def normalization_is_legacy_equivalent(job: dict, preferences: dict, cv_text: str | None) -> bool:
-    facts = [job.get(key) for key in ("title", "company", "location", "employment_type", "description")]
-    facts += list(preferences.get("roles", [])) + [preferences.get("desired_work")]
-    facts += list(preferences.get("location", [])) + list(preferences.get("seniority", [])) + list(preferences.get("employment_type", []))
-    if cv_text:
-        facts.append(cv_text)
-    return all(legacy_normalize_text(value) == normalize_text(value) for value in facts)
-
-
 def invalidate_cv_cache(conn, previous_cv_text: str | None) -> None:
     fingerprint = cv_cache_fingerprint(previous_cv_text)
     legacy_fingerprint = legacy_cv_cache_fingerprint(previous_cv_text)
