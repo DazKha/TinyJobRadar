@@ -115,4 +115,4 @@
 - [x] State that recall was not measured because there is no manually verified reference inventory.
 - [x] Run the regression suite requested by the user, compile backend/evaluation Python, build the frontend, and inspect the rendered benchmark-facing views.
 - [x] Check the final diff for SmartRecruiters/Bosch vacancies or direct API calls in benchmark evidence; keep the preserved adapter outside the benchmark path.
-- [ ] Commit the reviewed result on `codex/pure-tinyfish-acquisition` and push that branch to `origin`.
+- [x] Commit the reviewed result on `codex/pure-tinyfish-acquisition` and push that branch to `origin`.
