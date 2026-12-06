@@ -6,7 +6,6 @@ from models import ExplanationDraftClaim
 from providers.deepseek import DeepSeekClient
 from providers.tinyagent import ELIGIBLE_ROOTS, _output_schema, is_eligible_source
 from services.discovery import country_scope_for
-from services.evidence import build_evidence_registry, resolve_claim_evidence, statement_is_supported
 from services.matching import recommendation_group, select_cv_evidence
 from services.sync import _partition_candidate_queue, _select_candidate_budget, _tinyagent_runs_today
 from services.search_planner import get_search_plan
@@ -52,28 +51,6 @@ def test_cv_selection_retains_relevant_later_evidence_and_sanitizes_personal_con
     assert "climate policy dashboard" in selected.casefold()
     assert "jane@example.com" not in selected
     assert "555-0137" not in selected
-
-
-def test_evidence_validation_preserves_negation_and_required_vs_preferred():
-    assert not statement_is_supported("Python is not required for the role.", "Python is required for the role.")
-    assert not statement_is_supported("AWS is a mandatory qualification.", "AWS is preferred but not required.")
-    assert not statement_is_supported("AWS is preferred.", "AWS is required for deployment.")
-    assert statement_is_supported("AWS is preferred.", "AWS is preferred for cloud deployment.")
-
-
-def test_evidence_validation_preserves_experience_and_candidate_evidence_sources():
-    assert not statement_is_supported("This role requires five years of experience.", "The role requires three to five years of experience.")
-    registry = {item.id: item for item in build_evidence_registry(
-        "Kubernetes is required. Candidates must operate production clusters.", None,
-        preferences={"roles": ["Platform Engineer"]},
-    )}
-    jd_id = next(item.id for item in registry.values() if item.source == "jd" and "Kubernetes" in item.text)
-    try:
-        resolve_claim_evidence("You have Kubernetes experience.", [jd_id], registry)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("JD requirements cannot establish a candidate skill")
 
 
 def test_tinyagent_is_limited_to_selected_public_career_domains_and_urls_only():

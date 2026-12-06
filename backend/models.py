@@ -77,12 +77,12 @@ class SearchPlan(BaseModel):
 
 class ExplanationDraftClaim(BaseModel):
     text: str = Field(min_length=3, max_length=600)
-    evidence_ids: list[str] = Field(min_length=1, max_length=8)
+    evidence_ids: list[str] = Field(min_length=1, max_length=12)
 
 
 class ExplanationDraft(BaseModel):
     summary: ExplanationDraftClaim
-    strengths: list[ExplanationDraftClaim] = Field(max_length=6)
+    strengths: list[ExplanationDraftClaim] = Field(max_length=8)
     gaps: list[ExplanationDraftClaim] = Field(max_length=4)
     recommendation: ExplanationDraftClaim
 
@@ -95,12 +95,12 @@ class ResolvedEvidence(BaseModel):
 
 class GroundedClaim(BaseModel):
     text: str = Field(min_length=3, max_length=600)
-    evidence: list[ResolvedEvidence] = Field(min_length=1, max_length=8)
+    evidence: list[ResolvedEvidence] = Field(min_length=1, max_length=12)
 
 
 class JobExplanation(BaseModel):
     summary: GroundedClaim
-    strengths: list[GroundedClaim] = Field(max_length=6)
+    strengths: list[GroundedClaim] = Field(max_length=8)
     gaps: list[GroundedClaim] = Field(max_length=4)
     recommendation: GroundedClaim
     fallback: bool = False

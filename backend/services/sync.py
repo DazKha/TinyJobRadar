@@ -39,10 +39,8 @@ from services.matching import (
     select_cv_evidence,
     legacy_cv_cache_fingerprint,
     legacy_evaluation_fingerprint,
-    legacy_explanation_fingerprint,
     normalization_is_legacy_equivalent,
 )
-from services.evidence import build_evidence_registry, resolve_claim_evidence, upgrade_legacy_explanation
 from services.location import location_from_verified_description
 
 SYNC_LOCK = asyncio.Lock()
@@ -572,100 +570,6 @@ def _tinyagent_runs_today(preferences: dict) -> int:
     return runs
 
 
-def _promote_compatible_explanation_cache(
-    conn: sqlite3.Connection,
-    job_id: str,
-    job: dict,
-    evaluation: dict,
-    preferences: dict,
-    cv_text: str | None,
-    new_fingerprint: str,
-    evaluation_fp: str,
-) -> tuple[bool, int]:
-    """Re-key an older explanation only after validating every displayed claim."""
-    from pydantic import ValidationError
-    from models import GroundedClaim, JobExplanation, ResolvedEvidence
-
-    linked = conn.execute(
-        "SELECT e.* FROM job_explanations je JOIN explanations e ON e.fingerprint=je.fingerprint WHERE je.job_id=?",
-        (job_id,),
-    ).fetchone()
-    if (not linked or linked["fingerprint"] == new_fingerprint
-            or linked["evaluation_fingerprint"] != evaluation_fp
-            or linked["prompt_version"] != EXPLANATION_PROMPT_VERSION):
-        return False, 0
-    try:
-        previous = JobExplanation.model_validate(json_load(linked["result_json"], {}))
-        registry = {
-            item.id: item for item in build_evidence_registry(
-                job.get("description") or "", select_cv_evidence(cv_text, job, preferences),
-                title=job.get("title"), metadata=job, preferences=preferences, evaluation=evaluation,
-            )
-        }
-
-        def revalidate(claim) -> GroundedClaim:
-            evidence = resolve_claim_evidence(
-                claim.text, [item.id for item in claim.evidence], registry,
-            )
-            return GroundedClaim(
-                text=claim.text,
-                evidence=[ResolvedEvidence(**item.citation_dict()) for item in evidence],
-            )
-
-        summary = revalidate(previous.summary)
-        recommendation = revalidate(previous.recommendation)
-        rejected = 0
-
-        def optional(items):
-            nonlocal rejected
-            output = []
-            for claim in items:
-                try:
-                    output.append(revalidate(claim))
-                except (ValueError, ValidationError):
-                    rejected += 1
-            return output
-
-        strengths = optional(previous.strengths)
-        gaps = optional(previous.gaps)
-        if not cv_text and not any(
-            evidence.id == "profile:no-consented-cv"
-            for claim in gaps for evidence in claim.evidence
-        ):
-            text = "Qualification evidence is unknown because no consented CV was supplied."
-            evidence_ids = ["profile:no-consented-cv"]
-            if "jev:qualification_evidence_status" in registry:
-                evidence_ids.append("jev:qualification_evidence_status")
-            evidence = resolve_claim_evidence(text, evidence_ids, registry)
-            gaps.append(GroundedClaim(
-                text=text,
-                evidence=[ResolvedEvidence(**item.citation_dict()) for item in evidence],
-            ))
-        compatible = previous.model_copy(update={
-            "summary": summary, "strengths": strengths[:6], "gaps": gaps[:4],
-            "recommendation": recommendation,
-        })
-    except (ValueError, ValidationError, TypeError, KeyError):
-        return False, 0
-
-    conn.execute(
-        "INSERT OR IGNORE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)",
-        (new_fingerprint, evaluation_fp, compatible.model_dump_json(), linked["model"], EXPLANATION_PROMPT_VERSION,
-         linked["input_tokens"], linked["output_tokens"], linked["created_at"], linked["cv_fingerprint"]),
-    )
-    conn.execute(
-        "INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)",
-        (job_id, new_fingerprint, now_iso()),
-    )
-    retry = conn.execute("SELECT attempts,next_attempt_at,last_error,updated_at FROM explanation_retry_state WHERE fingerprint=?", (linked["fingerprint"],)).fetchone()
-    if retry:
-        conn.execute(
-            "INSERT OR IGNORE INTO explanation_retry_state(fingerprint,attempts,next_attempt_at,last_error,updated_at) VALUES(?,?,?,?,?)",
-            (new_fingerprint, retry["attempts"], retry["next_attempt_at"], retry["last_error"], retry["updated_at"]),
-        )
-    return True, rejected
-
-
 def _load_cv() -> str | None:
     with connect() as conn:
         row = conn.execute("SELECT sanitized_text,consented FROM cv_profile WHERE id=1").fetchone()
@@ -729,54 +633,6 @@ def _promote_compatible_legacy_evaluation(conn, job_id: str, job: dict, preferen
     )
     for row in linked:
         conn.execute("INSERT OR REPLACE INTO job_evaluations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (row["id"], new_fp, now_iso()))
-    return cached
-
-
-def _promote_compatible_legacy_explanation(conn, job_id: str, job: dict, evaluation: dict, preferences: dict, cv_text: str | None, new_fp: str, new_eval_fp: str):
-    if not normalization_is_legacy_equivalent(job, preferences, cv_text):
-        return None
-    old_eval_fp = legacy_evaluation_fingerprint(job, preferences, cv_text)
-    old_exp_fp = legacy_explanation_fingerprint(job, evaluation, cv_text, preferences)
-    cached = conn.execute("SELECT * FROM explanations WHERE fingerprint=?", (old_exp_fp,)).fetchone()
-    if not cached or cached["model"] != settings.deepseek_model or cached["prompt_version"] != "deepseek-explanation-v2":
-        return None
-    if cached["evaluation_fingerprint"] != old_eval_fp or cached["cv_fingerprint"] != legacy_cv_cache_fingerprint(cv_text):
-        return None
-    legacy_value = json_load(cached["result_json"], {})
-    upgraded = upgrade_legacy_explanation(
-        legacy_value,
-        build_evidence_registry(job.get("description") or "", cv_text, title=job.get("title"), metadata=job, preferences=preferences, evaluation=evaluation),
-    )
-    if not upgraded:
-        return None
-    linked = conn.execute(
-        "SELECT j.* FROM job_explanations je JOIN jobs j ON j.id=je.job_id WHERE je.fingerprint=?",
-        (old_exp_fp,),
-    ).fetchall()
-    if not linked:
-        return None
-    for row in linked:
-        linked_job = dict(row)
-        if not normalization_is_legacy_equivalent(linked_job, preferences, cv_text):
-            return None
-        if evaluation_fingerprint(linked_job, preferences, cv_text) != new_eval_fp:
-            return None
-        if explanation_fingerprint(linked_job, evaluation, cv_text, preferences) != new_fp:
-            return None
-        if not _cache_created_after_verification(cached["created_at"], linked_job["last_verified_at"]):
-            return None
-        linked_upgrade = upgrade_legacy_explanation(
-            legacy_value,
-            build_evidence_registry(linked_job.get("description") or "", cv_text, title=linked_job.get("title"), metadata=linked_job, preferences=preferences, evaluation=evaluation),
-        )
-        if not linked_upgrade or linked_upgrade.model_dump() != upgraded.model_dump():
-            return None
-    conn.execute(
-        "INSERT OR IGNORE INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,?)",
-        (new_fp, new_eval_fp, upgraded.model_dump_json(), cached["model"], EXPLANATION_PROMPT_VERSION, cached["input_tokens"], cached["output_tokens"], cached["created_at"], cv_cache_fingerprint(cv_text)),
-    )
-    for row in linked:
-        conn.execute("INSERT OR REPLACE INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (row["id"], new_fp, now_iso()))
     return cached
 
 

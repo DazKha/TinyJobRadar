@@ -143,6 +143,7 @@ a { color: inherit; }
 .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 15px 0 13px; }
 .score-grid div { padding: 9px 10px; border: 1px solid #edf0ee; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; }
 .score-grid span { color: #838d95; font-size: 9px; }.score-grid strong { font-size: 12px; color: #3f6f56; }
+.ai-analysis-label { display: block; margin-top: 12px; color: #56636d; font-size: 11px; font-weight: 600; }
 .fit-summary { margin: 12px 0; color: #505a63; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .fallback-label { display: block; margin: -5px 0 8px; color: #9a793f; font-size: 9px; }
 .claim-evidence { margin: 5px 0 8px; color: #8c959c; font-size: 9px; line-height: 1.5; }

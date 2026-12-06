@@ -31,6 +31,15 @@ def test_on_demand_explanation_reuses_cached_jev_and_then_explanation(isolated_d
     evidence = next(item for item in build_evidence_registry(job['description'], None) if item.source == 'jd')
     claim = GroundedClaim(text='The role builds Python AI applications.', evidence=[ResolvedEvidence(**evidence.citation_dict())])
     explanation = JobExplanation(summary=claim, strengths=[claim], gaps=[], recommendation=claim)
+    # An old explanation may still be linked to the same job and valid Jev
+    # evaluation. A new prompt must generate rather than promote that result.
+    old_explanation_fp = 'old-prompt-fingerprint'
+    with connect() as conn:
+        conn.execute('INSERT INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,NULL)',
+                     (old_explanation_fp, fp, explanation.model_dump_json(), settings.deepseek_model,
+                      'deepseek-explanation-v4-career-analysis', stamp.isoformat()))
+        conn.execute('INSERT INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)',
+                     (job_id, old_explanation_fp, stamp.isoformat()))
     counts = {'jev': 0, 'deepseek': 0}
 
     class NoJev:
@@ -55,3 +64,11 @@ def test_on_demand_explanation_reuses_cached_jev_and_then_explanation(isolated_d
     assert counts == {'jev': 0, 'deepseek': 1}
     assert first['jev_cache_hits'] == 1 and first['deepseek_explanations'] == 1
     assert second['jev_cache_hits'] == 1 and second['deepseek_cache_hits'] == 1
+    with connect() as conn:
+        linked = conn.execute('SELECT fingerprint FROM job_explanations WHERE job_id=?', (job_id,)).fetchone()
+        evaluation = conn.execute('SELECT fingerprint FROM job_evaluations WHERE job_id=?', (job_id,)).fetchone()
+        stored = conn.execute('SELECT prompt_version FROM explanations WHERE fingerprint=?', (linked['fingerprint'],)).fetchone()
+    from services.matching import EXPLANATION_PROMPT_VERSION
+    assert linked['fingerprint'] != old_explanation_fp
+    assert stored['prompt_version'] == EXPLANATION_PROMPT_VERSION
+    assert evaluation['fingerprint'] == fp
