@@ -18,6 +18,7 @@ from db import connect, init_db, json_load
 from models import CVTextUpdate, JobExplanation, JobStatusUpdate, Preferences, SourceInput, SourceUpdate
 from scheduler import daily_scheduler_loop
 from services.identity import relative_freshness, validate_public_url
+from services.location import location_from_verified_description
 from services.matching import evaluation_fingerprint, explanation_fingerprint, invalidate_cv_cache, sanitize_cv
 from services.sync import CURRENT_PROGRESS, SYNC_LOCK, discover_now, explain_saved_job, load_preferences, now_iso, now_utc, refresh
 
@@ -222,6 +223,9 @@ def _job_payload(row, latest_start: str | None, include_description: bool = Fals
     job["sources"] = [dict(source) for source in source_rows]
     job["discovery_state"] = "new_since_last_refresh" if latest_start and job["first_seen_at"] >= latest_start else "existing"
     job["freshness"] = relative_freshness(job.get("posted_at"), now_utc(), settings.max_posting_age_days)
+    # Display recovered header metadata without changing stored facts or cache fingerprints.
+    if not job.get("location"):
+        job["location"] = location_from_verified_description(job.get("description"))
     if not include_description:
         job.pop("description", None)
     return job

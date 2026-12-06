@@ -15,7 +15,7 @@ CAPS = {
     "tinyfetch_urls": 321,
     "jev_evaluations": 102,
     "deepseek_planning": 7,
-    "deepseek_explanations": 111,
+    "deepseek_explanations": 117,
     "tinyagent_runs": 3,
 }
 BASELINE_USAGE = {
@@ -31,7 +31,7 @@ APPROVED_ADDITIONAL = {
     "tinyfetch_urls": 170,
     "jev_evaluations": 60,
     "deepseek_planning": 0,
-    "deepseek_explanations": 30,
+    "deepseek_explanations": 36,
     "tinyagent_runs": 1,
 }
 BASELINE_DEEPSEEK_INPUT_TOKENS = 98_869

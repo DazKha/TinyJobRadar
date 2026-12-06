@@ -43,6 +43,7 @@ from services.matching import (
     normalization_is_legacy_equivalent,
 )
 from services.evidence import build_evidence_registry, resolve_claim_evidence, upgrade_legacy_explanation
+from services.location import location_from_verified_description
 
 SYNC_LOCK = asyncio.Lock()
 CURRENT_PROGRESS = {"run_id": None, "stage": "idle", "message": "Ready", "updated_at": None}
@@ -337,8 +338,7 @@ def _extract_job(page: dict, candidate: dict, sources: list[dict], observed_at: 
                     location = ", ".join(str(part) for part in parts)
                     break
     if not location:
-        maybe = re.search(r"(?i)\b(Ho Chi Minh City|HCMC|Hồ Chí Minh City|Hồ Chí Minh|Hanoi|Da Nang)(?:,\s*Vietnam)?\b", text[:6000])
-        location = maybe.group(0).strip() if maybe else None
+        location = location_from_verified_description(description)
     employment = "Internship" if re.search(r"\bintern(?:ship)?\b", title, flags=re.I) else _extract_labeled(text, r"employment type|job type|work type|employment")
     if not employment and structured.get("employmentType"):
         raw_employment = structured["employmentType"]
@@ -590,7 +590,9 @@ def _promote_compatible_explanation_cache(
         "SELECT e.* FROM job_explanations je JOIN explanations e ON e.fingerprint=je.fingerprint WHERE je.job_id=?",
         (job_id,),
     ).fetchone()
-    if not linked or linked["fingerprint"] == new_fingerprint or linked["evaluation_fingerprint"] != evaluation_fp:
+    if (not linked or linked["fingerprint"] == new_fingerprint
+            or linked["evaluation_fingerprint"] != evaluation_fp
+            or linked["prompt_version"] != EXPLANATION_PROMPT_VERSION):
         return False, 0
     try:
         previous = JobExplanation.model_validate(json_load(linked["result_json"], {}))
@@ -640,7 +642,7 @@ def _promote_compatible_explanation_cache(
                 evidence=[ResolvedEvidence(**item.citation_dict()) for item in evidence],
             ))
         compatible = previous.model_copy(update={
-            "summary": summary, "strengths": strengths[:3], "gaps": gaps[:3],
+            "summary": summary, "strengths": strengths[:6], "gaps": gaps[:4],
             "recommendation": recommendation,
         })
     except (ValueError, ValidationError, TypeError, KeyError):
@@ -867,13 +869,6 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
             if evaluation.get("recommendation_group") not in {"priority", "worth_exploring", "adjacent"}:
                 continue
             exp_fp = explanation_fingerprint(job, evaluation, cv_text, preferences)
-            promoted, rejected_claims = _promote_compatible_explanation_cache(
-                conn, jid, job, evaluation, preferences, cv_text, exp_fp, eval_fp,
-            )
-            if rejected_claims:
-                summary["deepseek_optional_claims_rejected"] = summary.get("deepseek_optional_claims_rejected", 0) + rejected_claims
-            if promoted:
-                summary["deepseek_compatible_cache_promotions"] = summary.get("deepseek_compatible_cache_promotions", 0) + 1
             cached = conn.execute("SELECT result_json FROM explanations WHERE fingerprint=?", (exp_fp,)).fetchone()
             cached_result = json_load(cached["result_json"], {}) if cached else {}
             if cached and not cached_result.get("fallback"):
@@ -910,7 +905,7 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
             try:
                 summary["deepseek_explanation_attempts"] = summary.get("deepseek_explanation_attempts", 0) + 1
                 explanation, usage = await deepseek.explain(job, preferences, evaluation, cv_text)
-                rejected_optional = int((getattr(deepseek, "last_explanation_diagnostic", {}) or {}).get("dropped_optional_claim_count", 0) or 0)
+                rejected_optional = int((usage.get("explanation_diagnostics") or {}).get("dropped_optional_claim_count", 0) or 0)
                 if rejected_optional:
                     summary["deepseek_optional_claims_rejected"] = summary.get("deepseek_optional_claims_rejected", 0) + rejected_optional
                 with connect() as conn:

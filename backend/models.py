@@ -76,14 +76,14 @@ class SearchPlan(BaseModel):
 
 
 class ExplanationDraftClaim(BaseModel):
-    text: str = Field(min_length=3, max_length=260)
+    text: str = Field(min_length=3, max_length=600)
     evidence_ids: list[str] = Field(min_length=1, max_length=8)
 
 
 class ExplanationDraft(BaseModel):
     summary: ExplanationDraftClaim
-    strengths: list[ExplanationDraftClaim] = Field(max_length=3)
-    gaps: list[ExplanationDraftClaim] = Field(max_length=3)
+    strengths: list[ExplanationDraftClaim] = Field(max_length=6)
+    gaps: list[ExplanationDraftClaim] = Field(max_length=4)
     recommendation: ExplanationDraftClaim
 
 
@@ -94,14 +94,14 @@ class ResolvedEvidence(BaseModel):
 
 
 class GroundedClaim(BaseModel):
-    text: str = Field(min_length=3, max_length=260)
+    text: str = Field(min_length=3, max_length=600)
     evidence: list[ResolvedEvidence] = Field(min_length=1, max_length=8)
 
 
 class JobExplanation(BaseModel):
     summary: GroundedClaim
-    strengths: list[GroundedClaim] = Field(max_length=3)
-    gaps: list[GroundedClaim] = Field(max_length=3)
+    strengths: list[GroundedClaim] = Field(max_length=6)
+    gaps: list[GroundedClaim] = Field(max_length=4)
     recommendation: GroundedClaim
     fallback: bool = False
     provider: Literal["deepseek", "deterministic_fallback"] = "deepseek"

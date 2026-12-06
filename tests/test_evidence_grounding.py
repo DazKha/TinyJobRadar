@@ -16,7 +16,7 @@ from services.evidence import (
     statement_is_supported,
     upgrade_legacy_explanation,
 )
-from services.matching import JEV_PROMPT_VERSION, RUBRIC_VERSION, evaluation_fingerprint, explanation_fingerprint, legacy_evaluation_fingerprint, legacy_explanation_fingerprint
+from services.matching import EXPLANATION_PROMPT_VERSION, JEV_PROMPT_VERSION, RUBRIC_VERSION, evaluation_fingerprint, explanation_fingerprint, legacy_evaluation_fingerprint, legacy_explanation_fingerprint
 from services.sync import _evaluate_and_explain, _persist_job, _promote_compatible_explanation_cache
 
 
@@ -77,6 +77,116 @@ def test_multiple_passages_can_jointly_support_a_claim():
         registry,
     )
     assert len(resolved) == 2
+
+
+def test_candidate_comparison_requires_both_jd_and_cv_evidence():
+    jd = segment_source("jd", "Develop LLM agent tools for internal engineering teams.")[0]
+    cv = segment_source("cv", "Developed LLM agent projects using Python.")[0]
+    registry = {part.id: part for part in (jd, cv)}
+    claim = "Your LLM agent projects provide a foundation for developing LLM agent tools."
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(claim, [jd.id], registry)
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(claim, [cv.id], registry)
+    assert {part.source for part in resolve_claim_evidence(claim, [jd.id, cv.id], registry)} == {"jd", "cv"}
+
+
+def test_senior_professional_requirement_and_junior_preference_remain_distinct():
+    jd = segment_source("jd", "Requires five years of professional software engineering experience.")[0]
+    registry = {part.id: part for part in build_evidence_registry(
+        jd.text, "Developed personal RAG applications and academic NLP research.",
+        preferences={"seniority": ["Intern", "Junior"]},
+    )}
+    claim = "The role requires five years of professional software engineering experience, while your seniority preference is Junior."
+    resolved = resolve_claim_evidence(claim, [jd.id, "preferences:seniority"], registry)
+    assert {part.source for part in resolved} == {"jd", "preferences"}
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence("The role requires two years of professional software engineering experience.", [jd.id], registry)
+
+
+def test_no_cv_cannot_infer_qualifications_from_job_requirements():
+    jd = segment_source("jd", "Requires Python, FastAPI and PostgreSQL experience.")[0]
+    registry = {part.id: part for part in build_evidence_registry(jd.text, None)}
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence("Your Python experience aligns with the Python requirement.", [jd.id], registry)
+    unknown = "Qualification evidence is unknown because no consented CV was supplied."
+    assert resolve_claim_evidence(unknown, ["profile:no-consented-cv"], registry)
+
+
+def test_jev_cannot_substitute_for_sources_in_cv_or_jd_comparisons():
+    jd = segment_source("jd", "Use SQL for dataset preparation and validation.")[0]
+    cv = segment_source("cv", "Technical skills include Python and SQL.")[0]
+    registry = {part.id: part for part in build_evidence_registry(
+        jd.text, cv.text, evaluation={"qualification_evidence_status": "confirmed"},
+    )}
+    gap = "The role names SQL for dataset preparation and validation, while your CV lists SQL as a skill."
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(gap, ["jev:qualification_evidence_status"], registry)
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(gap, [cv.id], registry)
+    assert {part.source for part in resolve_claim_evidence(gap, [jd.id, cv.id], registry)} == {"jd", "cv"}
+    recommendation = "In your cover letter, highlight SQL experience for the JD's dataset preparation work."
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(recommendation, [cv.id], registry)
+
+
+def test_cv_employer_reference_needs_cv_evidence_not_current_employer():
+    jd = segment_source("jd", "Build Python automation for internal tools.")[0]
+    cv = segment_source("cv", "At Bosch, built Python automation for internal tools.")[0]
+    registry = {part.id: part for part in build_evidence_registry(jd.text, cv.text, metadata={"company": "GeoComply"})}
+    claim = "Your Python automation at Bosch aligns with internal tools work."
+    assert {part.source for part in resolve_claim_evidence(claim, [jd.id, cv.id], registry)} == {"jd", "cv"}
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence(claim, [jd.id], registry)
+
+
+def test_internship_metadata_augmentation_preserves_model_citations():
+    job, prefs = _job_and_preferences()
+    registry = {part.id: part for part in build_evidence_registry(
+        job["description"], None, title=job["title"], metadata=job, preferences=prefs,
+    )}
+    jd = next(part for part in registry.values() if part.source == "jd" and "LLM applications" in part.text)
+    claim = ExplanationDraftClaim(text="The internship builds LLM applications.", evidence_ids=[jd.id])
+    resolved = DeepSeekClient._resolve_claim(claim, registry)
+    assert {part.id for part in resolved.evidence} == {jd.id, "job:employment_type"}
+    registry["job:employment_type"] = type(jd)("job:employment_type", "job", "Full-time")
+    with pytest.raises(ProviderError, match="not supported"):
+        DeepSeekClient._resolve_claim(claim, registry)
+
+
+def test_internship_can_compare_career_preference_without_inventing_employment_preference():
+    description = "The infrastructure team builds cloud infrastructure, platform automation and developer tools."
+    prefs = {"desired_work": "Build AI agents and LLM features"}
+    registry = {part.id: part for part in build_evidence_registry(
+        description, None, metadata={"employment_type": "Internship"}, preferences=prefs,
+    )}
+    jd = next(part for part in registry.values() if part.source == "jd")
+    claim = ExplanationDraftClaim(
+        text="The internship centers on cloud infrastructure and platform automation, which only partly matches the candidate's preference for building AI agents and LLM features.",
+        evidence_ids=[jd.id, "preferences:desired_work"],
+    )
+    resolved = DeepSeekClient._resolve_claim(claim, registry)
+    assert {part.id for part in resolved.evidence} == {jd.id, "preferences:desired_work", "job:employment_type"}
+
+
+def test_comparison_cannot_attribute_job_technologies_to_unrelated_cv_evidence():
+    jd = segment_source("jd", "Build Python and FastAPI applications, and write testing documentation.")[0]
+    cv = segment_source("cv", "Developed Python agent API tools and technical documentation.")[0]
+    registry = {part.id: part for part in (jd, cv)}
+    for text in (
+        "Python and FastAPI work aligns with your FastAPI agent API experience.",
+        "The testing and documentation requirement aligns with your technical documentation skills.",
+    ):
+        with pytest.raises(ValueError, match="not supported"):
+            resolve_claim_evidence(text, [jd.id, cv.id], registry)
+
+
+def test_skills_list_does_not_establish_deployment_experience():
+    jd = segment_source("jd", "Backend development and deployment with Docker is a nice-to-have.")[0]
+    cv = segment_source("cv", "Backend and Deployment: FastAPI, Docker, SQLite.")[0]
+    registry = {part.id: part for part in (jd, cv)}
+    with pytest.raises(ValueError, match="not supported"):
+        resolve_claim_evidence("Your FastAPI and Docker deployment experience aligns with the backend deployment work.", [jd.id, cv.id], registry)
 
 
 def test_preferences_and_jev_results_use_explicit_source_scoped_evidence_ids():
@@ -174,9 +284,8 @@ def test_excess_valid_model_evidence_ids_are_bounded_but_fake_ids_are_never_igno
 
     passages = {f"jd:{index}": EvidenceSegment(f"jd:{index}", "jd", f"Python requirement evidence passage {index}.") for index in range(10)}
     claim = {"text": "Python requirements are part of the role.", "evidence_ids": list(passages)}
-    DeepSeekClient._bound_evidence_id_lists({"summary": claim}, passages)
-    assert len(claim["evidence_ids"]) == 5
-    assert set(claim["evidence_ids"]) <= set(passages)
+    with pytest.raises(ProviderError, match="more than eight"):
+        DeepSeekClient._bound_evidence_id_lists({"summary": claim}, passages)
 
     claim["evidence_ids"].append("jd:invented")
     with pytest.raises(ProviderError, match="nonexistent evidence ID"):
@@ -190,7 +299,7 @@ def test_resolver_adds_exact_job_metadata_for_location_and_employment_claims():
     )}
     draft = ExplanationDraftClaim(
         text="The role is an internship in Ho Chi Minh City.",
-        evidence_ids=[next(item.id for item in registry.values() if item.source == "jd")],
+        evidence_ids=["job:location", "job:employment_type"],
     )
     resolved = DeepSeekClient._resolve_claim(draft, registry)
     assert {item.id for item in resolved.evidence} >= {"job:location", "job:employment_type"}
@@ -203,7 +312,7 @@ def test_resolver_adds_only_exact_no_cv_profile_evidence_for_cv_limitation():
     )}
     draft = ExplanationDraftClaim(
         text="Without a consented CV, the candidate's qualifications cannot be confirmed.",
-        evidence_ids=[next(item.id for item in registry.values() if item.source == "jd")],
+        evidence_ids=["profile:no-consented-cv"],
     )
     resolved = DeepSeekClient._resolve_claim(draft, registry)
     assert any(item.id == "profile:no-consented-cv" for item in resolved.evidence)
@@ -265,7 +374,7 @@ def test_resolver_removes_redundant_metadata_and_adds_exact_jev_score_ids():
     role_preference = DeepSeekClient._resolve_claim(
         ExplanationDraftClaim(
             text="The candidate's stated role preferences include Backend Engineer.",
-            evidence_ids=["preferences:roles", "job:title"],
+            evidence_ids=["preferences:roles"],
         ),
         registry,
     )
@@ -274,7 +383,7 @@ def test_resolver_removes_redundant_metadata_and_adds_exact_jev_score_ids():
     score_claim = DeepSeekClient._resolve_claim(
         ExplanationDraftClaim(
             text="Jev rates overall fit at 52; qualification alignment is 50 and remains unverified without a consented CV.",
-            evidence_ids=["jev:overall_fit", "profile:no-consented-cv", "jev:qualification_evidence_status"],
+            evidence_ids=["jev:overall_fit", "jev:qualification_alignment", "profile:no-consented-cv", "jev:qualification_evidence_status"],
         ),
         registry,
     )
@@ -566,6 +675,12 @@ def test_explanation_policy_upgrade_promotes_only_claims_valid_under_new_evidenc
         conn.execute("INSERT INTO explanations(fingerprint,evaluation_fingerprint,result_json,model,prompt_version,input_tokens,output_tokens,created_at,cv_fingerprint) VALUES(?,?,?,?,?,?,?,?,NULL)", (old_exp_fp, evaluation_fp, previous.model_dump_json(), settings.deepseek_model, "deepseek-explanation-evidence-id-v3-typed-claims", 400, 80, stamp))
         conn.execute("INSERT INTO job_explanations(job_id,fingerprint,updated_at) VALUES(?,?,?)", (job_id, old_exp_fp, stamp))
 
+        promoted, rejected = _promote_compatible_explanation_cache(
+            conn, job_id, stored_job, evaluation, prefs, None, new_exp_fp, evaluation_fp,
+        )
+        assert (promoted, rejected) == (False, 0)
+        assert conn.execute("SELECT fingerprint FROM job_explanations WHERE job_id=?", (job_id,)).fetchone()[0] == old_exp_fp
+        conn.execute("UPDATE explanations SET prompt_version=? WHERE fingerprint=?", (EXPLANATION_PROMPT_VERSION, old_exp_fp))
         promoted, rejected = _promote_compatible_explanation_cache(
             conn, job_id, stored_job, evaluation, prefs, None, new_exp_fp, evaluation_fp,
         )

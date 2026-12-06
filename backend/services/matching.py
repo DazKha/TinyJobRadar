@@ -9,7 +9,7 @@ JEV_PROMPT_VERSION = "jev-fit-v2-career-qualification-evidence"
 EVALUATION_FINGERPRINT_VERSION = "evaluation-v3-cv-selection-v1"
 RECOMMENDATION_POLICY_VERSION = "recommendation-policy-v4-bench-calibrated-career-first"
 CV_SELECTION_VERSION = "cv-evidence-selection-v1"
-EXPLANATION_PROMPT_VERSION = "deepseek-explanation-evidence-id-v3-typed-claims"
+EXPLANATION_PROMPT_VERSION = "deepseek-explanation-v4-career-analysis"
 EXPLANATION_FINGERPRINT_VERSION = "explanation-v7-career-duty-claims"
 PLANNER_PROMPT_VERSION = "search-plan-v1"
 

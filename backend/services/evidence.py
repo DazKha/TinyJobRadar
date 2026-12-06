@@ -275,11 +275,61 @@ def claim_sources_are_sufficient(
         folded,
     ))
     candidate_claim = bool(re.search(
-        r"\b(?:you (?:have|possess|know|use|built|developed|used|worked|are proficient|are experienced|are qualified)|your (?:skills?|experience|background|projects?) (?:includes?|shows?|demonstrates?|proves?)?|you(?:'ve| have) worked|candidate has|candidate is experienced)\b",
+        r"\b(?:you (?:have|possess|know|use|built|developed|used|worked|are proficient|are experienced|are qualified)|your (?:[\w+#-]+\s+){0,5}(?:skills?|experience|background|projects?|internships?|research|applications?|workflows?|instrumentation)\b|you(?:'ve| have) worked|candidate has|candidate is experienced)",
         folded,
     ))
-    if candidate_claim and "cv" not in sources:
+    # A statement that explicitly says evidence is unavailable does not assert
+    # the candidate possesses the named experience.
+    candidate_unknown = "profile:no-consented-cv" in ids and bool(re.search(
+        r"\b(?:unknown|unverified|not (?:established|documented|confirmed|provided|verified)|cannot be (?:established|confirmed|verified))\b",
+        folded,
+    )) and not bool(re.search(r"\b(?:you (?:have|built|developed|used|know)|your (?:[\w+#-]+\s+){0,5}(?:projects?|experience|skills?)\s+(?:demonstrates?|shows?|includes?|provides?|aligns?))\b", folded))
+    if candidate_claim and not candidate_unknown and "cv" not in sources:
         return False
+    # Explicit references to the CV describe personal evidence, even when the
+    # model writes "your CV lists ..." instead of "you have ...". Jev status
+    # is never evidence that the CV contains (or lacks) a particular skill.
+    cv_fact = bool(re.search(r"\b(?:your|the|candidate(?:'s)?)\s+(?:cv|resume)\b", folded))
+    cv_unavailable = "profile:no-consented-cv" in ids and bool(re.search(
+        r"\b(?:no|without|unavailable|not (?:supplied|provided))\b", folded,
+    ))
+    if cv_fact and not cv_unavailable and "cv" not in sources:
+        return False
+    if cv_fact and re.search(r"\b(?:role|job|employer|position)\b", folded) and not ({"jd", "job"} & sources):
+        return False
+    # An explicit comparison to the job description requires an actual JD
+    # citation even when CV text or a Jev assessment overlaps lexically.
+    if re.search(r"\b(?:jd(?:'s)?|job description(?:'s)?)\b", folded) and "jd" not in sources:
+        return False
+    if re.search(r"\b(?:cover letter|application)\b", folded) and re.search(
+        r"\b(?:highlight|emphasi[sz]e|showcase|center|feature)\b", folded,
+    ) and not ({"cv", "profile"} & sources):
+        return False
+    candidate_comparison = candidate_claim and bool(re.search(
+        r"\b(?:align(?:s|ed)?|match(?:es|ed)?|relevant|transferable|foundation|prepares?|applies|applicable)\b",
+        folded,
+    ))
+    if candidate_comparison and not ({"jd", "job"} & sources):
+        return False
+    # Specific technologies and activities attributed to the candidate must be
+    # present in cited CV evidence, not merely in the job posting. Limit this to
+    # candidate-side clauses so a transferable comparison can name different JD
+    # concepts without asserting the candidate possesses them.
+    candidate_part = re.split(r"\byour\b", folded, maxsplit=1)
+    if len(candidate_part) == 2 and "cv" in sources:
+        candidate_text = candidate_part[1]
+        cv_text = " ".join(item.text.casefold() for item in evidence if item.source == "cv")
+        for term in ("fastapi", "docker", "python", "sql", "github", "git", "automation", "testing", "observability"):
+            pattern = rf"(?<![\w]){re.escape(term)}(?![\w])"
+            if re.search(pattern, candidate_text) and not re.search(pattern, cv_text):
+                return False
+        if re.search(r"\b(?:align(?:s|ed)?|match(?:es|ed)?|relevant|maps?)\b", folded) and re.search(r"\btesting\b", candidate_part[0]) and not re.search(r"\b(?:test(?:s|ed|ing)?|pytest)\b", cv_text):
+            return False
+        # A skills inventory documents familiarity, not having deployed a system.
+        if re.search(r"\bdeployment experience\b", candidate_text) and not re.search(
+            r"\b(?:deploy(?:ed|ing)|deployment experience)\b", cv_text,
+        ):
+            return False
     if is_preference_comparison:
         if "preferences" not in sources or not ({"jd", "job", "cv", "jev"} & sources):
             return False
@@ -300,7 +350,12 @@ def claim_sources_are_sufficient(
 
     if _mentions_employer_fact(statement):
         employer = registry.get("job:company") if registry else next((item for item in evidence if item.id == "job:company"), None)
-        if not employer or employer.id not in ids or not _structured_evidence_supports(statement, employer):
+        job_employer_supported = bool(employer and employer.id in ids and _structured_evidence_supports(statement, employer))
+        mentioned = re.search(r"\bat\s+(?!least\b)([A-Z][A-Za-z0-9&.'-]*(?:\s+[A-Z][A-Za-z0-9&.'-]*){0,5})", statement)
+        cv_employer_supported = bool(mentioned and any(
+            item.source == "cv" and _value_appears(item.text, mentioned.group(1)) for item in evidence
+        ))
+        if not job_employer_supported and not cv_employer_supported:
             return False
 
     # A preference passage can establish what the user wants, but cannot establish
@@ -362,7 +417,7 @@ def claim_sources_are_sufficient(
             return False
     employment_preference_claim = (
         ("employment type" in folded or "employment preference" in folded)
-        or ("internship" in folded and any(term in folded for term in ("preferred", "preference for", "matches your")))
+        or bool(re.search(r"\b(?:preferred|preference for|prefers?)\s+(?:an?\s+)?internship\b|\binternship\s+(?:employment\s+)?preference\b", folded))
     )
     if is_preference_comparison and employment_preference_claim and "preferences:employment_type" not in ids:
         return False
@@ -488,7 +543,7 @@ def build_evidence_registry(
         if isinstance(value, str) and value.strip():
             registry.append(EvidenceSegment(f"job:{key}", "job", value.strip()))
     if cv_text:
-        registry.extend(segment_source("cv", cv_text, max_segments=24, max_characters=3000))
+        registry.extend(segment_source("cv", cv_text, max_segments=48, max_characters=6000))
     else:
         profile_text = "No consented CV evidence was supplied for this evaluation."
         registry.append(EvidenceSegment("profile:no-consented-cv", "profile", profile_text))
