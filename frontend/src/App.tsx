@@ -231,7 +231,7 @@ function App() {
 }
 
 function PageHeading({ title, subtitle, actions }: { title: string; subtitle: string; actions?: React.ReactNode }) {
-  return <div className="page-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{actions}</div>
+  return <div className="page-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{actions && <div className="page-heading-actions">{actions}</div>}</div>
 }
 
 function RadarScreen({ jobs, tab, setTab, sort, setSort, sources, preferences, summary, syncing, onOpen, onToggleSave, onGoSettings, onGoWatchlist, onDiscover }: {
