@@ -1,0 +1,52 @@
+{
+  "dataset": "101 current benchmark detail candidates (31 earlier listing details + 70 follow-up details); exact canonical URL cache matching only",
+  "new_jev_calls": 0,
+  "current_benchmark_substantive_jds": 89,
+  "current_benchmark_exact_cached_jev_matches": 0,
+  "current_benchmark_recommendation_agreement": null,
+  "current_benchmark_relevant_job_rejection_rate": null,
+  "current_benchmark_irrelevant_recommendation_rate": null,
+  "current_benchmark_qualification_uncertainty_rate": null,
+  "reason_not_estimable": "No valid cached Jev evaluation matched any of the 101 current detail URLs. The user prohibited new Jev calls for this benchmark.",
+  "historical_reference_cache_matches": [
+    {
+      "url": "https://www.vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+      "title": "AI Developer — CÔNG TY CỔ PHẦN SUNTEK",
+      "jev_decision": "strong",
+      "overall_fit": 80,
+      "qualification_evidence_status": "unknown",
+      "judge_b_score": 91,
+      "judge_b_label": "Consider",
+      "directional_agreement": true,
+      "cv_fingerprint": null,
+      "note": "Archived reference only; last observed 2026-12-04 UTC, not recovered or rechecked in this acquisition."
+    },
+    {
+      "url": "https://www.vietnamworks.com/ai-developer-full-stack-ai-agent-applications-1795674985249999531-2135279-jv",
+      "title": "AI Developer (Full-Stack | AI/Agent Applications) — VIETNAM Investments Group",
+      "jev_decision": "strong",
+      "overall_fit": 74,
+      "qualification_evidence_status": "unknown",
+      "judge_b_score": 78,
+      "judge_b_label": "Consider",
+      "directional_agreement": true,
+      "cv_fingerprint": null,
+      "note": "Archived reference only; last observed 2026-12-04 UTC, not recovered or rechecked in this acquisition."
+    }
+  ],
+  "historical_reference_comparison": {
+    "exact_matches": 2,
+    "directional_agreements": 2,
+    "agreement_rate": 1.0,
+    "qualification_unknown": 2,
+    "negative_examples": 0,
+    "false_positive_rate": null,
+    "relevant_job_rejection_rate": null
+  },
+  "validation_limits": [
+    "The two cache matches are archived references, not current live-discovered jobs.",
+    "Both cached evaluations have cv_fingerprint=null and are not personalized validation against Cande’s CV.",
+    "Both examples are positive/worth-exploring cases; there are no negative cases for rejection or false-positive rates.",
+    "Judge labels are model-based references, not objective hiring ground truth."
+  ]
+}

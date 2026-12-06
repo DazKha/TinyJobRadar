@@ -5,8 +5,41 @@ import re
 from urllib.parse import urlsplit
 
 from providers.tinyfish import TinyFishClient
-from providers.smartrecruiters import country_scope_for
 from services.identity import canonicalize_url, validate_public_url
+
+COUNTRY_ALIASES = {
+    "VN": ("vn", "vietnam", "viet nam", "hanoi", "ha noi", "ho chi minh", "hcmc", "saigon", "da nang", "danang", "can tho"),
+    "US": ("us", "usa", "united states", "new york", "san francisco", "california", "seattle", "austin", "boston"),
+    "GB": ("gb", "uk", "united kingdom", "great britain", "london", "manchester", "edinburgh"),
+    "SG": ("sg", "singapore"),
+    "CA": ("ca", "canada", "toronto", "vancouver", "montreal"),
+    "AU": ("au", "australia", "sydney", "melbourne", "brisbane"),
+}
+
+
+def country_scope_for(source: dict, preferences: dict) -> str | None:
+    """Use an explicit source country or one unambiguous country in preferences."""
+    configured = str(source.get("country_scope") or "").strip().upper()
+    if re.fullmatch(r"[A-Z]{2}", configured):
+        return configured
+    locations = [str(value).strip().casefold() for value in preferences.get("location", []) if str(value).strip()]
+    if not locations:
+        return None
+    matches: set[str] = set()
+    for location in locations:
+        normalized = re.sub(r"[^a-z0-9]+", " ", location).strip()
+        found = {
+            code for code, aliases in COUNTRY_ALIASES.items()
+            if any(
+                (alias_normalized := re.sub(r"[^a-z0-9]+", " ", alias).strip())
+                and (normalized == alias_normalized or f" {alias_normalized} " in f" {normalized} ")
+                for alias in aliases
+            )
+        }
+        if len(found) != 1:
+            return None
+        matches.update(found)
+    return next(iter(matches)) if len(matches) == 1 else None
 
 
 def _recent_search_hint(title: str, snippet: str) -> bool:
@@ -23,18 +56,13 @@ def _recent_search_hint(title: str, snippet: str) -> bool:
     return False
 
 
-def _domain_query(source: dict, terms: list[str], preferences: dict, location_aliases: list[str], seniority_aliases: list[str]) -> tuple[str, list[str]]:
-    domain = TinyFishClient.domain_for(source["url"])
-    locations = location_aliases or preferences.get("location", [])
-    seniority = seniority_aliases or preferences.get("seniority", [])
-    location = " OR ".join(dict.fromkeys(value.strip() for value in locations[:3] if value.strip()))
-    seniority_text = " OR ".join(dict.fromkeys(value.strip() for value in seniority[:3] if value.strip()))
-    company = source["name"] if source["source_type"] == "company" else ""
-    company = " ".join(token for token in company.split() if token.casefold() not in {"career", "careers", "jobs", "job", "company", "board"})
-    role_terms = " OR ".join(f'"{term}"' for term in terms[:8])
-    parts = [role_terms, location, seniority_text]
-    parts.append(f'"{company}" jobs careers {domain}' if company else domain)
-    return " ".join(part for part in parts if part), [domain]
+def _simple_query_terms(preferences: dict) -> list[str]:
+    roles = [str(value).strip() for value in preferences.get("roles", []) if str(value).strip()]
+    if roles:
+        return list(dict.fromkeys(roles))[:6]
+    desired_work = preferences.get("desired_work") or ""
+    pieces = [value.strip(" .:-") for value in re.split(r"[,;\n]|\band\b", desired_work, flags=re.I)]
+    return list(dict.fromkeys(value for value in pieces if len(value) >= 3))[:3] or ["software engineer"]
 
 
 def _company_source_markers(source: dict) -> list[str]:
@@ -49,32 +77,20 @@ def _matches_company_source(source: dict, title: str, snippet: str, url: str) ->
     return not markers or all(marker in f"{title} {snippet} {url}".casefold() for marker in markers)
 
 
-def build_queries(source: dict, preferences: dict, plan, *, plan_source: str = "deepseek_generated") -> list[tuple[str, list[str] | None, str, list[str]]]:
-    """Keep one deterministic baseline query and add one separately measurable plan expansion."""
-    roles = [value.strip() for value in preferences.get("roles", []) if value.strip()]
-    work = preferences.get("desired_work") or ""
-    work_terms = [
-        value.strip(" .:-") for value in re.split(r"[,;\n]|\band\b", work, flags=re.I)
-        if len(value.strip(" .:-")) >= 3
-    ][:5]
-    deterministic = list(dict.fromkeys(roles[:5] + work_terms[:3])) or ["open roles"]
-    baseline, domains = _domain_query(source, deterministic, preferences, preferences.get("location", []), preferences.get("seniority", []))
-    output = [(baseline, domains, "deterministic", deterministic)]
-
-    planned = [keyword.strip() for group in getattr(plan, "role_groups", []) for keyword in getattr(group, "keywords", []) if keyword and keyword.strip()]
-    deterministic_norm = {" ".join(term.casefold().split()) for term in deterministic}
-    complement = list(dict.fromkeys(term for term in planned if " ".join(term.casefold().split()) not in deterministic_norm))
-    # Planner output expands terms and optional locale aliases, but Python keeps the watched domain fixed.
-    plan_locations = [value for value in getattr(plan, "location_aliases", []) if value]
-    plan_seniority = [value for value in getattr(plan, "seniority_aliases", []) if value]
-    if complement:
-        query, plan_domains = _domain_query(source, complement[:8], preferences, plan_locations, plan_seniority)
-        query_class = "deterministic_expansion" if plan_source == "deterministic_fallback" else "planner_complement"
-        output.append((query, plan_domains, query_class, complement[:8]))
-    return output[:2]
+def build_queries(source: dict, preferences: dict, *, unrestricted: bool = False) -> list[tuple[str, list[str] | None, str, list[str]]]:
+    """Build short role/location searches, restricted to the watched source domain."""
+    domain = None if unrestricted else TinyFishClient.domain_for(source["url"])
+    locations = [str(value).strip() for value in preferences.get("location", []) if str(value).strip()][:2] or ["Vietnam"]
+    queries = []
+    for role in _simple_query_terms(preferences):
+        for location in locations:
+            queries.append((f"{role} {location}", None if unrestricted else [domain], "simple_unrestricted" if unrestricted else "simple_domain", [role]))
+            if len(queries) >= 6:
+                return queries
+    return queries
 
 
-async def discover(source: dict, preferences: dict, plan, client: TinyFishClient, semaphore: asyncio.Semaphore, *, plan_source: str = "deepseek_generated") -> tuple[list[dict], list[str], int, dict]:
+async def discover(source: dict, preferences: dict, client: TinyFishClient, semaphore: asyncio.Semaphore, *, unrestricted: bool = False) -> tuple[list[dict], list[str], int, dict]:
     candidates: dict[str, dict] = {}
     errors: list[str] = []
     query_count = 0
@@ -82,13 +98,13 @@ async def discover(source: dict, preferences: dict, plan, client: TinyFishClient
     rejected_results = 0
     duplicate_results = 0
     query_metrics: list[dict] = []
-    for query, domains, query_class, terms in build_queries(source, preferences, plan, plan_source=plan_source):
+    for query, domains, query_class, terms in build_queries(source, preferences, unrestricted=unrestricted):
         metric = {"class": query_class, "terms": terms, "results": 0, "valid_urls": 0, "unique_urls": 0, "duplicates": 0, "rejected": 0, "latency_ms": 0}
         before = asyncio.get_running_loop().time()
         try:
             query_count += 1
             async with semaphore:
-                response = await client.search(query, include_domains=domains, location=country_scope_for(source, preferences))
+                response = await client.search(query, include_domains=domains, location=None if unrestricted else country_scope_for(source, preferences))
             metric["latency_ms"] = round((asyncio.get_running_loop().time() - before) * 1000)
             results = response.get("results", [])
             metric["results"] = len(results)
@@ -105,13 +121,13 @@ async def discover(source: dict, preferences: dict, plan, client: TinyFishClient
                     continue
                 host = (urlsplit(canonical).hostname or "").lower()
                 source_host = TinyFishClient.domain_for(source["url"])
-                if not (host == source_host or host.endswith("." + source_host)):
+                if not unrestricted and not (host == source_host or host.endswith("." + source_host)):
                     rejected_results += 1
                     metric["rejected"] += 1
                     continue
                 title = (result.get("title") or "").strip()
                 snippet = (result.get("snippet") or "").strip()
-                if not _matches_company_source(source, title, snippet, raw_url):
+                if not unrestricted and not _matches_company_source(source, title, snippet, raw_url):
                     rejected_results += 1
                     metric["rejected"] += 1
                     continue
@@ -138,10 +154,12 @@ async def discover(source: dict, preferences: dict, plan, client: TinyFishClient
                 else:
                     duplicate_results += 1
                     metric["duplicates"] += 1
-                item["source_ids"].add(source["id"])
+                if not unrestricted:
+                    item["source_ids"].add(source["id"])
                 item["query_classes"].add(query_class)
                 item["query_terms"].setdefault(query_class, terms)
-                item["query_classes_by_source"].setdefault(source["id"], set()).add(query_class)
+                if not unrestricted:
+                    item["query_classes_by_source"].setdefault(source["id"], set()).add(query_class)
                 item["recent_hint"] = item.get("recent_hint", False) or _recent_search_hint(title, snippet)
         except Exception as exc:
             metric["latency_ms"] = round((asyncio.get_running_loop().time() - before) * 1000)
@@ -156,8 +174,6 @@ async def discover(source: dict, preferences: dict, plan, client: TinyFishClient
         "rejection_ratio": rejected_results / result_count if result_count else 0.0,
         "queries": query_metrics,
         "deterministic_valid_urls": sum(item["unique_urls"] for item in query_metrics if item["class"] == "deterministic"),
-        "planner_valid_urls": sum(item["unique_urls"] for item in query_metrics if item["class"] == "planner_complement"),
-        "planner_only_leads": sum(1 for item in candidates.values() if item["query_classes"] == {"planner_complement"}),
     }
     output = []
     for value in candidates.values():
@@ -171,30 +187,13 @@ async def discover(source: dict, preferences: dict, plan, client: TinyFishClient
     return output, errors, query_count, diagnostics
 
 
-def build_refinement_query(source: dict, preferences: dict, keyword: str, plan) -> tuple[str, list[str]]:
-    """Build exactly one source-scoped refinement query from a validated keyword."""
-    domain = TinyFishClient.domain_for(source["url"])
-    location = " OR ".join(plan.location_aliases[:2])
-    seniority = " OR ".join(plan.seniority_aliases[:2])
-    company = source["name"] if source["source_type"] == "company" else ""
-    company = " ".join(token for token in company.split() if token.casefold() not in {"career", "careers", "jobs", "job", "company", "board"})
-    parts = [f'"{keyword}"', location]
-    if seniority:
-        parts.append(seniority)
-    if company:
-        parts.append(f'"{company}" jobs careers {domain}')
-    else:
-        parts.append(domain)
-    return " ".join(parts), [domain]
-
-
 def _looks_like_posting(title: str, url: str, snippet: str) -> bool:
     combined = f"{title} {url} {snippet}".lower()
     if any(token in combined for token in ("privacy", "terms of use", "cookie policy", "login", "sign in", "contact us")):
         return False
     if not _individual_job_url(url, title):
         return False
-    if any(token in url.lower() for token in ("/jobs/", "/job/", "/careers/", "/career/", "greenhouse.io", "lever.co", "workdayjobs", "ashbyhq.com", "smartrecruiters.com")):
+    if any(token in url.lower() for token in ("/jobs/", "/job/", "/careers/", "/career/", "greenhouse.io", "lever.co", "workdayjobs", "ashbyhq.com")):
         return True
     return bool(title and re.search(r"\b(engineer|developer|analyst|designer|manager|intern|specialist|scientist|consultant|coordinator)\b", title, re.I))
 
@@ -207,8 +206,6 @@ def _individual_job_url(url: str, title: str = "") -> bool:
     generic_titles = {"careers", "jobs", "job search", "all jobs", "open positions", "search jobs", "job opportunities"}
     if title.strip().casefold() in generic_titles or not segments:
         return False
-    if host.endswith("smartrecruiters.com"):
-        return len(segments) >= 2 and bool(re.match(r"\d{6,}", segments[1]))
     if host.endswith("linkedin.com"):
         return len(segments) >= 3 and segments[:2] == ["jobs", "view"]
     if host.endswith("vietnamworks.com") and len(segments) == 1:

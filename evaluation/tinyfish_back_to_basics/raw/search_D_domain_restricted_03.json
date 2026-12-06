@@ -1,0 +1,90 @@
+{
+  "captured_at": "2026-12-06T06:53:49.605940+00:00",
+  "strategy": "D_domain_restricted",
+  "request": {
+    "query": "Backend Developer Ho Chi Minh",
+    "language": "en",
+    "include_domains": [
+      "vietnamworks.com"
+    ]
+  },
+  "latency_ms": 3344,
+  "response": {
+    "query": "Backend Developer Ho Chi Minh",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "vietnamworks.com",
+        "snippet": "# Back-end Developer (Java, SQL, Spring, English,chinese) $ 500-1,500 /tháng --- Hết hạn trong 7 ngày 1710 lượt xem Hồ Chí Minh Nghỉ T7-CN ## Mô tả công việc 1. Xử lý gỡ lỗi và lập trình tính năng của",
+        "title": "Tuyển Back-end Developer (Java, SQL, Spring, English,chinese) tại Công Ty TNHH Clever Creations Tech T12/2026",
+        "url": "https://vietnamworks.com/back-end-developer-java-sql-spring-english-chinese-1791273443144157080-2115859-jv"
+      },
+      {
+        "position": 2,
+        "site_name": "vietnamworks.com",
+        "snippet": "employer. Job Locations 52 Nguyễn Văn Linh, Hải Châu District, Da Nang, Vietnam Quang Trung Software City, Công viên phần mềm Quang Trung, Tân Chánh Hiệp, District 12, Ho Chi Minh City, Vietnam",
+        "title": "Backend Developer (Java/ Golang/ Nodejs)",
+        "url": "https://vietnamworks.com/backend-developer-java-golang-nodejs-1-1336085-jd"
+      },
+      {
+        "position": 3,
+        "site_name": "vietnamworks.com",
+        "snippet": "or NodeJS. - Good at frontend technologies like Angular.js, React.js or Vue.js. - Constantly challenge yourself, upgrade yourself every day. Job Locations Ho Chi Minh City, Vietnam Hà Nội, Vietnam",
+        "title": "Recruiting Backend Developer (Python, Golang, PHP, NodeJS) at FPT Telecom",
+        "url": "https://vietnamworks.com/backend-developer-python-golang-php-nodejs-1500878-jd"
+      },
+      {
+        "position": 4,
+        "site_name": "vietnamworks.com",
+        "snippet": "Mềm Máy Tính Computer Science, C#, .Net, Backend, SQL Phần Mềm CNTT/Dịch vụ Phần mềm Tiếng Anh 5 Không hiển thị Địa điểm làm việc VISTA Building, 19 Tan Cang St., Ward 25, Binh Thanh Dist., HCM City.",
+        "title": "Tuyển Senior Backend Developer (C#/. NET - Good English - Up to 70Mil) tại Itechwx Company Limited T8/2025",
+        "url": "https://vietnamworks.com/senior-backend-developer-c-sharp-net-good-english-up-to-70mil-1936206-jv"
+      },
+      {
+        "position": 5,
+        "site_name": "vietnamworks.com",
+        "snippet": "# Senior Backend Engineer (Java) Thương lượng --- Hết hạn trong 25 ngày 129 lượt xem Hồ Chí Minh ## Mô tả công việc - Đảm nhiệm xây dựng, phát triển và triển khai các hệ thống phần mềm cho công ty với",
+        "title": "Tuyển Senior Backend Engineer (Java) tại CÔNG TY CỔ PHẦN VINSMART FUTURE T11/2026",
+        "url": "https://vietnamworks.com/senior-backend-engineer-java-2129969-jv"
+      },
+      {
+        "position": 6,
+        "site_name": "vietnamworks.com",
+        "snippet": "environment Mô Tả Công Việc We are looking for a Backend Developer responsible for managing back-end services and the interchange of data between the server and the users. Your primary focus will be",
+        "title": "Tuyển dụng Backend Developer tại Navigos Group",
+        "url": "https://vietnamworks.com/backend-developer-47-1-1-1-1604178-jv"
+      },
+      {
+        "position": 7,
+        "site_name": "www.vietnamworks.com",
+        "snippet": "Back-end Developer (Java, SQL, Spring, English,chinese) Ty TNHH Clever Creations Tech $ 500-1,500 /tháng. Hồ Chí Minh cấp",
+        "title": "Tuyển dụng 56 việc làm back end lương cao, phúc lợi tốt ...",
+        "url": "https://www.vietnamworks.com/back-end-kv"
+      },
+      {
+        "date": "Nov 13, 2026",
+        "position": 8,
+        "site_name": "www.vietnamworks.com",
+        "snippet": "Công Ty Cổ Phần Chứng Khoán KIS Việt Nam tuyển dụng vị trí Java Backend Developer Hồ Chí Minh, mức lương Thương lượng, môi trường chuyên ...",
+        "title": "Tuyển Java Backend Developer tại Công Ty Cổ Phần ...",
+        "url": "https://www.vietnamworks.com/java-backend-developer-1794564592333810262-2131238-jv"
+      },
+      {
+        "position": 9,
+        "site_name": "www.vietnamworks.com",
+        "snippet": "Hơn 56 việc làm back end developer mới cập nhật từ các công ty hàng đầu, phúc lợi tốt, đi làm ngay. Tìm việc lương cao nhanh chóng, hiệu quả, ...",
+        "title": "Tuyển dụng 56 việc làm back end developer lương cao ...",
+        "url": "https://www.vietnamworks.com/back-end-developer-kv"
+      },
+      {
+        "position": 10,
+        "site_name": "vietnamworks.com",
+        "snippet": "● Good leadership and effective communication in both verbal and nonverbal are preferred\n\nJob Locations 5th Floor, H3 Building, 384 Hoang Dieu Street, Ward 6, District 4, Ho Chi Minh City View",
+        "title": "Senior Backend Engineer (Golang/nodejs)",
+        "url": "https://vietnamworks.com/senior-backend-engineer-golang-nodejs-1414256-jd"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

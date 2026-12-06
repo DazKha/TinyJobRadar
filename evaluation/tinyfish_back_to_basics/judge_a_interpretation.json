@@ -1,0 +1,63 @@
+{
+  "artifact": "judge_a_interpretation",
+  "source_file": "judge_a_extraction.json",
+  "reviewed_candidates": 31,
+  "raw_judge_counts": {
+    "candidates_reviewed": 31,
+    "unique_canonical_urls": 31,
+    "extraction_valid": 7,
+    "rejected": 24,
+    "individual_vacancies": 31,
+    "substantive_jds": 31,
+    "availability_active": 3,
+    "availability_expired": 0,
+    "availability_unknown": 28,
+    "explicit_posting_dates": 1,
+    "unknown_posting_dates": 30,
+    "wrong_country": 23,
+    "bosch_or_smartrecruiters_seen": 0
+  },
+  "extraction_valid_semantics": "In Judge A this means a genuine, substantive AI-engineering vacancy in Vietnam (target-scope eligibility). It does not mean the page fields were extracted incorrectly when false.",
+  "extraction_correctness": {
+    "individual_vacancy": {
+      "correct": 31,
+      "reviewed": 31
+    },
+    "substantive_jd": {
+      "correct": 31,
+      "reviewed": 31
+    },
+    "title_reliability": {
+      "high": 29,
+      "medium": 2
+    },
+    "employer_reliability": {
+      "high": 31
+    },
+    "location_reliability": {
+      "high": 23,
+      "medium": 8
+    },
+    "posting_date_reliability": {
+      "unknown": 30,
+      "high": 1
+    },
+    "title_employer_location_note": "All 31 pages were judged individual vacancies with substantive JDs; employer reliability is high for all. Two titles and eight location fields have medium rather than high confidence; inspect the per-record evidence in judge_a_extraction.json."
+  },
+  "target_scope": {
+    "target_scope_valid": 7,
+    "reviewed": 31,
+    "rejections": 24,
+    "wrong_country": 23,
+    "other_out_of_scope": 1,
+    "other_out_of_scope_note": "Senior Backend Developer is in HCMC but is not an AI-engineering vacancy; its URL and full JD were extracted correctly."
+  },
+  "freshness": {
+    "active_with_explicit_future_deadline_at_capture": 3,
+    "expired_explicitly": 0,
+    "availability_unknown": 28,
+    "explicit_posting_date": 1,
+    "posting_date_unknown": 30
+  },
+  "method_note": "This interpretation is an audit overlay. The independent Judge A file is unchanged."
+}

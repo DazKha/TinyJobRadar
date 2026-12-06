@@ -1,0 +1,1359 @@
+{
+  "judge": "Judge B — personalized relevance",
+  "reviewed_at": "2026-12-06",
+  "profile": {
+    "candidate": "Cande",
+    "summary": "Computer Science student approaching graduation with AI engineering internship experience; Python, LLM applications, AI agents, RAG, FastAPI, backend development, research, evaluation and automation.",
+    "location_preference": "HCMC or suitable remote",
+    "seniority_preference": [
+      "Intern",
+      "Fresher",
+      "Junior",
+      "Associate"
+    ]
+  },
+  "rubric": {
+    "career_alignment": 35,
+    "technical_responsibilities": 25,
+    "seniority_alignment": 20,
+    "location_alignment": 10,
+    "qualification_evidence": 10,
+    "score_range": "0–100; higher indicates stronger personalized relevance.",
+    "assessment_rule": "Score responsibilities and stated qualifications from the full fetched JD. A missing profile detail is unknown, not proof of a gap. Apply is generally 80+ when core eligibility is supported; Consider is 60–79 or a strong fit with a manageable gap; Skip is below 60 or clearly excluded; Needs Review is for unreliable JD, eligibility or location evidence.",
+    "confirmed_gaps_rule": "Only list qualification contradictions supported by the supplied profile. Keep unverified years, credentials, tools, portfolio, availability and relocation status in unknowns.",
+    "limitations": "Model-based assessment, not hiring ground truth. Scores reflect only the supplied profile and visible fetched page text."
+  },
+  "labels": [
+    {
+      "candidate_id": 1,
+      "title": "AI / LLM Engineer Jobs at SMARTM2M Indonesia,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-llm-engineer/a68f704f-e3a4-47dc-a4cc-0d1c7a902998?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 73,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 25,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 5,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds LLM/agent applications with retrieval, tool calling, fine-tuning, evaluation and production deployment, closely matching the profile.",
+        "Requires at least 3 years of hands-on LLM/agent work and on-site presence in Bandung, while the profile establishes internship experience and prefers HCMC or suitable remote work."
+      ],
+      "qualifications_matched": [
+        "Python; LLM applications, agents, RAG, evaluation and AI engineering experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Whether internship plus other work reaches the 3-year minimum; completed bachelor’s degree; production portfolio; English; willingness to relocate; named frameworks/security testing."
+      ],
+      "availability_caveat": "Full-time, on-site in Bandung; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 2,
+      "title": "Career FPT Software - FPT Software",
+      "company": null,
+      "source": "FPT Software",
+      "url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+      "fit_score": 74,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 33,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 7,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 2,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Develops AI/ML and GenAI/RAG features, prompt and retrieval pipelines, REST API integrations, evaluations and model optimization.",
+        "Requires 2 years of AI/ML work and lists Senior career level; the post is for Nha Trang, with relocation support described."
+      ],
+      "qualifications_matched": [
+        "Python; LLM/RAG application work; backend/API experience; evaluation and research."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Whether experience reaches 2 years; bachelor’s completion; PyTorch/TensorFlow/scikit-learn, SQL, Docker, Git, cloud and English evidence; willingness to relocate to Nha Trang."
+      ],
+      "availability_caveat": "Full-time; apply-before date is February 26, 2027. The page describes relocation support for candidates moving to Nha Trang."
+    },
+    {
+      "candidate_id": 3,
+      "title": "AI & Software Engineer Jobs at PT MEDISON JAYA RAYA,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-and-software-engineer/66981f33-bd39-43e8-a600-55c84992dfd7?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 78,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 11,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds chatbots, assistants, agents and RAG, then integrates them into backend systems and automates business workflows through deployment and monitoring.",
+        "The role asks for at least 2 years of relevant work and a bachelor’s degree, and is on-site in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Python and LLM application, agent, RAG, backend, API and automation experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Years of relevant experience and degree completion; specific SQL/NoSQL, security, testing, Git, Docker, CI/CD and cloud evidence; willingness to work on-site in Jakarta."
+      ],
+      "availability_caveat": "Full-time, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 4,
+      "title": "AI Application Engineer Jobs at PT Nextalent Talenta Nusantara,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-application-engineer/d2a187dc-aeb9-4986-aae2-ce5980a18214?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 43,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 20,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 16,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Most work is general application/backend development in Go, with AI/LLM integration as one requirement rather than the main responsibility.",
+        "The job description itself says at least 5 years of related Go project experience, which is far above the profile’s stated early-career stage; it is also on-site in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Backend development and AI/LLM integration are adjacent to the profile."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Go, Gin/Echo/Fiber, SQL Server/MongoDB, message brokers, and the required 5 years of Go project work are not specified in the profile; degree completion and location flexibility are unknown."
+      ],
+      "availability_caveat": "Full-time, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 5,
+      "title": "AI Developer Jobs at Celerates,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-developer/0c7d4265-efe0-4762-9450-f7ccea235dce?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 72,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 31,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 22,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 11,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Requires backend development with NestJS/FastAPI plus LLM, RAG, agent, LangChain/LangGraph and n8n workflow automation, a close skills-domain match.",
+        "The posting requires 2 years of professional software/backend experience and is an on-site contract in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Python/FastAPI and backend development; LLM, RAG, agents and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Two years of professional experience; NestJS/TypeScript, n8n, LangChain/LangGraph, application security and Git specifics; degree completion; willingness to work in Jakarta."
+      ],
+      "availability_caveat": "Contract, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 6,
+      "title": "Tuyển AI Engineer Executive tại Công ty TNHH Reputyze Asia ở Quận Phú Nhuận | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-executive/dcb33474-a67c-4a3a-bf53-8e5db5146213?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 89,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 25,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 11,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Directly builds LLM assistants, RAG and multi-agent workflows, document/OCR extraction, evaluations, APIs and production client solutions.",
+        "HCMC location is a strong match, but the posting expects 1–2 years of professional AI work and production/client delivery, neither established by the profile summary."
+      ],
+      "qualifications_matched": [
+        "Python; LLM/RAG/agent systems; backend/API work; evaluation and research."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Whether internship counts toward 1–2 professional years; shipped production/client work; PyTorch/Hugging Face, OCR, CV, LoRA/quantization and specific frameworks; completed degree."
+      ],
+      "availability_caveat": "Full-time, on-site in HCMC; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 7,
+      "title": "Tuyển AI ENGINEER – GEN AI tại Viettel Cyber Security ở Quận Nam Từ Liêm | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-gen-ai/d53845ee-66df-4d37-a7d3-c839fc60e4c2?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 58,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 29,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 20,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Applies AI to security monitoring and incident response, including AI product research and integration with SOC operations.",
+        "Requires 3 years of AI/ML work, deployed agentic-AI project experience, leadership ability and on-site Hanoi work, well beyond the profile’s stated intern/near-graduate level and location preference."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/agent application work, research and evaluation are relevant."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Whether experience reaches 3 years; cybersecurity/SOC, leadership, time-series/tabular data, TOEIC and production-project evidence; bachelor’s completion; Hanoi relocation willingness."
+      ],
+      "availability_caveat": "Full-time, on-site in Hanoi; weekday hours are listed as 8:30–18:00 or 9:00–18:30."
+    },
+    {
+      "candidate_id": 8,
+      "title": "AI Engineer Intern Jobs at Qonex Indonesia Solusi,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/a7e6fb55-65af-464b-8c29-6f2327c90ee6?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 82,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 32,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 22,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Intern work includes AI/ML/LLM research, API integration, prompt work, testing/evaluation, deployment and cross-team product integration.",
+        "Intern-level seniority and final-year CS eligibility fit; the role is office-based in Jakarta, away from the preferred HCMC/remote location."
+      ],
+      "qualifications_matched": [
+        "CS student nearing graduation; Python, AI/LLM work, API/backend integration, research and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Age 20–25, three-month commitment, personal laptop and Jakarta on-site availability; exact ML/CV and documentation experience."
+      ],
+      "availability_caveat": "Internship requires at least 3 months, company working hours and work from the Jakarta office; a personal laptop is required."
+    },
+    {
+      "candidate_id": 9,
+      "title": "Tuyển AI Engineer Intern tại Edtronaut ở Quận Ba | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/de456d8d-dbed-403e-befc-d9a53be5592a?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 95,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 18,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Apply",
+      "reasons": [
+        "Builds prototypes and production-facing AI features for job simulations, chatbots and content intelligence, with training/inference, API integration, validation, reliability and AI research.",
+        "HCMC internship and final-year CS eligibility align well; the role also expects substantial technical ownership and 4–5 days weekly for 3–6 months."
+      ],
+      "qualifications_matched": [
+        "CS student nearing graduation; Python, LLM applications, agents, automation, backend/API work, research and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Specific LangChain/LlamaIndex/AutoGPT or workflow-tool experience; 4–5 day weekly and 3–6 month availability; degree timing and prior mentoring/architecture scope."
+      ],
+      "availability_caveat": "On-site internship; requires 4–5 days per week for 3–6 months. The hiring process includes a 3-day take-home case and an in-person final interview."
+    },
+    {
+      "candidate_id": 10,
+      "title": "AI Engineer Jobs at Aivelon Pte Ltd,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/0bb7fe93-0df2-4ad9-90dc-127482614838?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 81,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 34,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 22,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 17,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds LLM retrieval, prompt and agent components, prepares data, evaluates AI features, and writes tested Python with senior engineers.",
+        "The junior scope and less-than-one-year experience band fit, but the role is hybrid in Singapore rather than HCMC or remote."
+      ],
+      "qualifications_matched": [
+        "Python; LLM/RAG/agent work; evaluation; CS background and internship experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Bachelor’s completion; ML fundamentals and a project walkthrough; SQL/Git/Docker/AWS specifics; willingness and eligibility to work hybrid in Singapore."
+      ],
+      "availability_caveat": "Full-time, hybrid in Singapore; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 11,
+      "title": "AI Engineer Jobs at PT BAKTI NEGERI INVESTAMA,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/242b7880-e3e2-4be4-b609-5d40e4bdfedc?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 50,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 20,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 14,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 11,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Focuses on conventional ML/deep learning, data engineering, computer vision and NLP for business initiatives, with no stated LLM application, agent or RAG responsibilities.",
+        "The 1–3 year full-time role is hybrid in Depok, outside the preferred location."
+      ],
+      "qualifications_matched": [
+        "Python/AI engineering and research experience are broadly relevant."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Hands-on conventional ML/CV/NLP, data engineering, Redis, and 1–3 years’ experience; degree status and willingness to work in Depok."
+      ],
+      "availability_caveat": "Full-time, hybrid in Depok; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 12,
+      "title": "AI Engineer Jobs at Pt Dua Empat Tujuh,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/4b4b671d-50bf-41d3-81a3-f523a7a8494c?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 80,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 30,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 22,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Develops and deploys AI/ML and GenAI, maintains data and MLOps pipelines, automates CI/CD, and monitors model reliability.",
+        "Fresh graduates are explicitly welcome, but the role is on-site in Jakarta and emphasizes infrastructure/MLOps in addition to LLM work."
+      ],
+      "qualifications_matched": [
+        "CS background; Python, LLM/RAG concepts, backend/API skills and AI engineering experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Bachelor’s completion; specific SQL, ETL/Spark/Kafka/Airflow, Docker/Kubernetes, MLOps, cloud and deployment experience; Jakarta on-site availability."
+      ],
+      "availability_caveat": "Contract, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 13,
+      "title": "AI Engineer Jobs at PT Neural Technologies Indonesia (Official),  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/6349e41d-6486-4fa0-8daf-a78e8d6755b4?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 69,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 34,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Designs and integrates AI/ML/LLM solutions end to end, including RAG, deployment, monitoring, architecture and technical review.",
+        "The 2–5 year requirement, 3–5 year listing band and technical-guidance duties make seniority a substantial gap; the role is on-site in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/RAG application work, backend/API integration, testing and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Required 2–5 years and degree completion; system architecture, cloud/CI/CD, monitoring and technical-guidance track record; Jakarta on-site availability."
+      ],
+      "availability_caveat": "Contract, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 14,
+      "title": "AI Engineer Jobs at PT. Harfia Construction Machinery,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/68835c1b-bac0-4a6e-befc-9144dd846658?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 72,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 34,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 23,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 7,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds LLM chatbots, RAG, agents and business-process automation, then deploys APIs and monitors cost, quality and model drift.",
+        "The post requires 2–5 years, a real-user LLM application in production and cloud deployment; location is on-site in Balaraja."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/RAG/agent applications, backend APIs, evaluation and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Years of experience and production-user evidence; PyTorch/TensorFlow, SQL, Docker/cloud deployment and business-data work; bachelor’s completion; willingness to work in Balaraja."
+      ],
+      "availability_caveat": "Full-time, on-site in Balaraja, Tangerang; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 15,
+      "title": "AI Engineer Jobs at DESIGN KREASI GLOBAL,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/7883e9d5-6e74-4842-99a4-d24be494c8dd?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 61,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 26,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 18,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Automates internal workflows and builds AI assistants, dashboards and knowledge systems by integrating models and business APIs.",
+        "This is relevant to automation and backend integration, but the description does not specify RAG/agent or model evaluation work; it is on-site in Surabaya."
+      ],
+      "qualifications_matched": [
+        "AI API integration, backend/API work, automation and business-process problem solving."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "At least 2 years’ experience; Python/JavaScript specifics, n8n/Make/Zapier and production integration evidence; degree completion and Surabaya availability."
+      ],
+      "availability_caveat": "Full-time, on-site in Surabaya; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 16,
+      "title": "AI Engineer Jobs at PT Eka Nusantara Gemilang,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/967f773a-07d5-4936-9bb6-79bfb23ca1f8?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 66,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 32,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 22,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 4,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Develops GenAI/LLM applications, API/backend services, prompt and RAG features, testing, deployment and monitoring.",
+        "The listing asks for 3–5 years, while the requirements state at least 4 years; it is an on-site contract in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Python, LLM applications, RAG, backend APIs, testing/evaluation and deployment-oriented work."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "At least 4 years of relevant work; FastAPI/Flask/Django, cloud, Docker, CI/CD and degree completion; willingness to work in Jakarta."
+      ],
+      "availability_caveat": "Contract, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 17,
+      "title": "AI Engineer Jobs at PT Dunia Pertama Wisata (Dunia Tour & Travel),  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/ac90d6e0-0e23-4faf-ac27-cdbfd10f986e?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 72,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 31,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 23,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Maps business processes to automation, then builds LLM chatbots/assistants, RAG knowledge bases and API integrations with CRM, websites and databases.",
+        "The role asks for at least 1 year of AI project experience and an AI portfolio, and is on-site in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/RAG, prompt engineering, API integration, SQL/Git-oriented backend work and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "At least 1 year of AI project experience; vector database and portfolio/GitHub evidence; degree completion and Jakarta on-site availability."
+      ],
+      "availability_caveat": "Full-time, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 18,
+      "title": "AI Engineer Jobs at PT. ENDLESSAFE SINERGI SAFETINDO,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/ea3b980b-b2b2-48cd-949f-41f1c5147ba9?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 63,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 27,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 19,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Automates internal document search, extraction, report drafting and workflows, then integrates, evaluates, monitors and improves the solutions with human review.",
+        "The responsibilities align with applied AI automation and evaluation, but the listing gives no technical stack or explicit LLM/RAG implementation details; it is hybrid near Tangerang."
+      ],
+      "qualifications_matched": [
+        "AI workflow automation, API/backend integration, testing/evaluation and user-oriented delivery."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "1–3 years and associate-degree requirement; specific Python/LLM/RAG, document extraction, security and deployment evidence; willingness to work hybrid in Bintaro/Tangerang."
+      ],
+      "availability_caveat": "Contract, hybrid, with placement in Bintaro, South Tangerang; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 19,
+      "title": "Artificial Intelligence AI - Digital Business Specialist Intern Jobs at Start Friday Asia Brand & Business Strategy Consulting,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/artificial-intelligence-ai-digital-business-specialist-intern/0a105169-3199-4355-ad0a-728ea7c1a5f5?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 30,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 2,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Responsibilities are digital marketing: AI-assisted content ideas, captions, content calendars, campaign support and performance reporting, not AI engineering.",
+        "The work is on-site in Surabaya and asks for digital-marketing experience."
+      ],
+      "qualifications_matched": [
+        "Interest in AI tools is adjacent, but no engineering responsibility matches the profile’s core direction."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Digital-marketing, social-media, content strategy and Google Ads experience; bachelor’s completion; Surabaya on-site availability."
+      ],
+      "availability_caveat": "On-site internship in Surabaya; no internship duration or schedule is stated."
+    },
+    {
+      "candidate_id": 20,
+      "title": "Artificial Intelligence (AI) Engineer Jobs at PT E-Tirta Medical Centre,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/artificial-intelligence-ai-engineer/82053018-9722-4bab-9ed4-28e085ed60de?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 69,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 34,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds production LLM/VLM and RAG/agent workflows, does model fine-tuning and medical-image CV, and creates scalable async backend APIs.",
+        "The 2–4+ year hands-on requirement, production record and immediate-join request are a stretch for the stated profile; the role is on-site in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/RAG/agent workflows, backend/API work, automation and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "2–4+ years and production delivery; computer vision/medical imaging, fine-tuning, CI/CD and degree evidence; immediate availability and Jakarta on-site willingness."
+      ],
+      "availability_caveat": "Full-time, on-site in Central Jakarta; the page says candidates should be able to join immediately."
+    },
+    {
+      "candidate_id": 21,
+      "title": "Artificial Intelligence AI - Visual Design Internship Jobs at Start Friday Asia Brand & Business Strategy Consulting,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/artificial-intelligence-ai-visual-design-internship/e311a20b-155e-4b24-9caf-cd20cfcabdf7?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 22,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 0,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 0,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 2,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Work centers on brand graphics and visual design using Adobe and other design tools; it contains no AI engineering responsibilities.",
+        "The internship is on-site in Surabaya and requires a design-tool skill set not represented in the supplied profile."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Graphic/brand design portfolio and proficiency in Illustrator, Photoshop, typography and related tools; Surabaya on-site availability."
+      ],
+      "availability_caveat": "On-site internship in Surabaya; no duration or schedule is stated."
+    },
+    {
+      "candidate_id": 22,
+      "title": "Engineer AI Jobs at PT Casa Decorindo,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/engineer-ai/2e0d578a-b6f0-4dc7-bd2f-8c2fa1961df6?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 56,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 28,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 21,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Leads production ML/Deep Learning/LLM and computer-vision architecture, MLOps, scaling, API integration, mentoring and technical research.",
+        "The description explicitly requires 5–10 years of production AI/ML work and senior mentorship responsibilities, far beyond the stated early-career stage."
+      ],
+      "qualifications_matched": [
+        "Python and LLM application experience are relevant to one part of the role."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "5–10 years and large-scale production releases; deep PyTorch/TensorFlow, MLOps, cloud, Kubernetes and system-architecture evidence; degree completion and Jakarta on-site availability."
+      ],
+      "availability_caveat": "Full-time, on-site in East Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 23,
+      "title": "Fullstack AI Developer Jobs at PT. FERSWIT Indonesia Sehat,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/fullstack-ai-developer/5f6b0479-6791-4fdf-8bc8-c8a8cba39d62?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 41,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 12,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 13,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "The description mainly asks for full-stack web application, UI/UX, REST API and database development; AI work is not concretely described in the responsibilities.",
+        "It is on-site in Tulungagung, and the profile is centered on AI engineering rather than general full-stack product development."
+      ],
+      "qualifications_matched": [
+        "Backend/API development and software engineering are adjacent strengths."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "1–3 years of software development, extensive listed frontend/backend stack, degree completion and ability to work on-site in Tulungagung."
+      ],
+      "availability_caveat": "Full-time, on-site in Tulungagung; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 24,
+      "title": "GEN AI Developer Jobs at PT Solusi Inovasi Selaras,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/gen-ai-developer/66a4a9f5-c923-4d69-8704-c21a67cefeb3?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 77,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds scalable NestJS/FastAPI backends, n8n automation and multi-step LLM/RAG/agent workflows with tool orchestration and memory.",
+        "The technical responsibilities are a strong match, but the post requires 2 years and specifically names NestJS, n8n, LangChain/LangGraph; it is on-site in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Python/FastAPI, backend development, LLM/RAG/agent work and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "2 years of professional experience; NestJS/TypeScript, n8n, LangChain/LangGraph, Git and security specifics; degree completion and Jakarta on-site availability."
+      ],
+      "availability_caveat": "Full-time, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 25,
+      "title": "Junior AI Developer Jobs at RAIZEN DIGITAL MARKETING,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/junior-ai-developer/e3f467a3-5123-4f7d-9d40-06f1b7edf317?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 51,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 13,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 13,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 19,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Builds internal ERP features and systems using AI-assisted coding and prompts, but much of the work is general web development and office IT support rather than AI engineering.",
+        "The junior level aligns, but the role is on-site in Medan and emphasizes Laravel/React/TypeScript, server deployment and device support."
+      ],
+      "qualifications_matched": [
+        "AI tools, structured prompting, backend development and testing are partially relevant."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Laravel, React/TypeScript, MySQL, Linux deployment and IT support; portfolio evidence; Medan on-site availability and age eligibility (20–29)."
+      ],
+      "availability_caveat": "Full-time, on-site in Medan; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 26,
+      "title": "Tuyển ML/AI Engineer tại Viettel Cyber Security ở Quận Nam Từ Liêm | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ml-ai-engineer/69cdc652-a013-46e1-a789-c2f9e14b5f97?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 51,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 24,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 17,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Designs real-time statistical/ML systems and analyzes security telemetry to detect cyberattacks and support data-driven decisions.",
+        "The post requires 3+ years in software/AI/security products and is on-site in Hanoi; its core focus is conventional ML/security analytics rather than LLM applications."
+      ],
+      "qualifications_matched": [
+        "Python, AI/ML research and model evaluation are relevant."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "3+ years, cybersecurity product work, conventional ML/statistics, data visualization, English TOEIC threshold, degree completion and Hanoi on-site availability."
+      ],
+      "availability_caveat": "Full-time, on-site in Hanoi, Monday to Friday; the page lists flexible start-time windows."
+    },
+    {
+      "candidate_id": 27,
+      "title": "Tuyển Senior AI Engineer tại Panasonic Việt Nam ở Quận Ba Đình | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/senior-ai-engineer/aa241d18-2487-4dc7-9070-8c4435e52fe8?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 39,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 18,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 13,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Researches and deploys computer-vision, image-processing, speech/NLP and embedded-AI solutions for products.",
+        "Requires at least 2 years in image processing/CV and is a 3–5 year senior listing; Hanoi location and CV specialization differ from the profile’s LLM/backend focus."
+      ],
+      "qualifications_matched": [
+        "Python and general AI engineering experience are relevant at a broad level."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "2+ years of image-processing/CV projects, OpenCV, model deployment on embedded hardware, and degree completion; Hanoi on-site availability."
+      ],
+      "availability_caveat": "Full-time, on-site in Hanoi, Monday to Friday; flexible hours with core time 9:00–16:00."
+    },
+    {
+      "candidate_id": 28,
+      "title": "Senior AI Engineer Jobs at Indonesia Global Solusindo,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/senior-ai-engineer/e030f124-7d60-49f1-abce-004c13794de4?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 70,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds GenAI, RAG and multi-agent systems, optimizes retrieval/prompts/latency, evaluates models, integrates APIs and works directly with clients on solution design.",
+        "The work is strongly aligned, but it is a 3–5 year, client-facing senior role with on-site work in Jakarta."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/RAG/agent applications, API integration, evaluation, optimization and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "3–5 years; production/enterprise delivery, client consulting, multi-agent orchestration and named frameworks; degree completion and Jakarta on-site availability."
+      ],
+      "availability_caveat": "Contract, on-site in Jakarta; no start date or schedule flexibility stated."
+    },
+    {
+      "candidate_id": 29,
+      "title": "Sr. AI Engineer Jobs at Summit Institute for Development,  | Glints",
+      "company": null,
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/sr-ai-engineer/ac60a5ca-3111-44af-b455-4823f358066f?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "fit_score": 48,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 23,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 17,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 2,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Leads end-to-end OCR, predictive modeling and computer-vision pipelines, optimizes edge-device inference and coordinates operational data integrations.",
+        "The role explicitly requires 5 years of relevant ownership and a senior technical lead; captured page text does not provide a precise work city."
+      ],
+      "qualifications_matched": [
+        "AI research, model development/evaluation and deployment interests are broadly relevant."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "5 years and end-to-end project ownership; OCR/CV, predictive modeling, edge optimization, SQL/Git/Docker/Linux and degree completion; exact location and onsite feasibility."
+      ],
+      "availability_caveat": "Full-time, on-site; captured page text does not state the work city, start date or schedule."
+    },
+    {
+      "candidate_id": 30,
+      "title": "Chi tiết",
+      "company": null,
+      "source": "TMA Solutions",
+      "url": "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+      "fit_score": 79,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds LLM apps, RAG, agents and workflow automation; evaluates models, manages production APIs, monitoring, logging, cost and privacy.",
+        "HCMC location and technical scope fit well, but the post requires 5+ years, including 2 years in GenAI, plus a product shipped to production."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/RAG/agent work, workflow automation, backend APIs, research and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "5+ years overall and 2+ with LLM/GenAI; shipped production AI product; specified frameworks, vector databases, cloud, Docker and degree completion."
+      ],
+      "availability_caveat": "The page lists two openings and an application deadline of December 31, 2026; no start date or schedule is stated."
+    },
+    {
+      "candidate_id": 31,
+      "title": "Chi tiết",
+      "company": null,
+      "source": "TMA Solutions",
+      "url": "https://tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+      "fit_score": 47,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 12,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 16,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "reasons": [
+        "Designs and maintains senior backend services, REST APIs and microservices, while leading technical planning, architecture, code review and mentorship.",
+        "The posting requires 4+ years and technical leadership; it does not describe AI product work, despite the profile’s AI engineering focus. HCMC is a location match."
+      ],
+      "qualifications_matched": [
+        "Python/FastAPI and backend/API development; HCMC location."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "4+ years; senior architecture, planning and mentoring experience; Java/Node.js frameworks, SQL, cloud/CI/CD and degree evidence."
+      ],
+      "availability_caveat": "The page lists one opening and an application deadline of December 31, 2026; no start date or schedule is stated."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "judge": "Judge A — archive reference extraction",
+  "reviewed_at": "2026-12-06T05:50:01Z",
+  "scope": "Offline assessment of only the two records in archive_reference_candidates.json. These were prior TinyFish captures last observed on 2026-12-04 and were not re-fetched for this review; “Hết hạn trong 21 ngày” is recorded only as the archived state at capture, not as a current availability check. No acquisition input or provider calls were used. This is a model-based reference assessment, not objective hiring truth.",
+  "counts": {
+    "candidates_reviewed": 2,
+    "unique_canonical_urls": 2,
+    "extraction_valid": 2,
+    "rejected": 0,
+    "individual_vacancies": 2,
+    "substantive_jds": 2,
+    "explicit_posting_dates": 0,
+    "current_availability_unknown": 2,
+    "listed_with_21_days_remaining_at_capture": 2
+  },
+  "labels": [
+    {
+      "canonical_url": "https://www.vietnamworks.com/ai-developer-full-stack-ai-agent-applications-1795674985249999531-2135279-jv",
+      "extraction_valid": true,
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Developer (Full-Stack | AI/Agent Applications)",
+      "employer": "VIETNAM Investments Group (role at portfolio company Vietnam Food / VNF)",
+      "location": "Ho Chi Minh City, Vietnam; job text gives 2A Phan Kế Bính, Đa Kao, District 1",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date is evidenced. The archive record has posting_date=null; its verification record has posted_at=null, page_metadata_published_date=null, and date_evidence=[].",
+      "availability": "unknown",
+      "availability_at_capture": "listed_as_expiring_in_21_days",
+      "availability_evidence": "Archived JD text at last observation 2026-12-04T17:05:16.660951+00:00 said “Hết hạn trong 21 ngày” (“expires in 21 days”). The archive explicitly says no refetch occurred; current availability is unknown and this is not a 2026-12-06 live check.",
+      "field_reliability": {
+        "title": "high",
+        "employer": "medium",
+        "location": "high",
+        "posting_date": "unknown"
+      },
+      "reject_reason": null,
+      "evidence_summary": "The archived verification record marks the detail verified and confirms title, VIETNAM Investments Group, Hồ Chí Minh, and a 6,052-character JD. The JD names the AI Developer role and describes backend, frontend and AI/Agent work, full-time at the Ho Chi Minh City office. It says VIG is hiring for its portfolio company Vietnam Food (VNF), so the listed employer versus working company is explicitly qualified. The job section gives a District 1 work address; the footer separately lists VIG’s District 3 office address."
+    },
+    {
+      "canonical_url": "https://www.vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+      "extraction_valid": true,
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Developer",
+      "employer": "CÔNG TY CỔ PHẦN SUNTEK",
+      "location": "Ho Chi Minh City, Vietnam",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date is evidenced. The archive record has posting_date=null; its verification record has posted_at=null, page_metadata_published_date=null, and date_evidence=[].",
+      "availability": "unknown",
+      "availability_at_capture": "listed_as_expiring_in_21_days",
+      "availability_evidence": "Archived JD text at last observation 2026-12-04T17:05:16.679088+00:00 said “Hết hạn trong 21 ngày” (“expires in 21 days”). The archive explicitly says no refetch occurred; current availability is unknown and this is not a 2026-12-06 live check.",
+      "field_reliability": {
+        "title": "high",
+        "employer": "high",
+        "location": "high",
+        "posting_date": "unknown"
+      },
+      "reject_reason": null,
+      "evidence_summary": "The archived verification record marks the detail verified and confirms title, CÔNG TY CỔ PHẦN SUNTEK, Hồ Chí Minh, and a 4,388-character JD. The JD describes an individual AI Developer vacancy on the web-games team, with AI/LLM features, NPCs, assistants, APIs, model evaluation, and production integration. The text explicitly says Hồ Chí Minh, Việt Nam as the work location."
+    }
+  ]
+}

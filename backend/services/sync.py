@@ -14,7 +14,6 @@ from db import connect, json_load
 from providers.deepseek import DeepSeekClient, deterministic_explanation
 from providers.jev import JevClient
 from providers.tinyfish import ProviderError, TinyFishClient
-from providers.smartrecruiters import SourceAccessError, company_identifier, discover_postings, fetch_posting_detail
 from providers.tinyagent import TinyAgentClient, is_eligible_source
 from validation_budget import remaining, usage as budget_usage
 from services.discovery import _individual_job_url, _looks_like_posting, discover
@@ -44,11 +43,10 @@ from services.matching import (
     normalization_is_legacy_equivalent,
 )
 from services.evidence import build_evidence_registry, resolve_claim_evidence, upgrade_legacy_explanation
-from services.search_planner import get_search_plan
 
 SYNC_LOCK = asyncio.Lock()
 CURRENT_PROGRESS = {"run_id": None, "stage": "idle", "message": "Ready", "updated_at": None}
-JOB_LINK = re.compile(r"(?i)(/jobs?/|/careers?/|/tuyen-dung/(?:chi-tiet|viec-lam)/|greenhouse\.io/|lever\.co/|workdayjobs|ashbyhq\.com/|smartrecruiters\.com/)")
+JOB_LINK = re.compile(r"(?i)(/jobs?/|/careers?/|/tuyen-dung/(?:chi-tiet|viec-lam)/|greenhouse\.io/|lever\.co/|workdayjobs|ashbyhq\.com/)")
 GENERIC_TITLES = {"careers", "jobs", "job", "job details", "chi tiết", "chi tiet", "job search", "open positions", "all jobs", "search jobs", "job opportunities"}
 
 
@@ -87,13 +85,6 @@ def _find_job(conn: sqlite3.Connection, url: str):
     return row
 
 
-def _find_job_by_external_id(conn: sqlite3.Connection, namespace: str, external_id: str):
-    return conn.execute(
-        "SELECT * FROM jobs WHERE external_namespace=? AND external_id=?",
-        (namespace, external_id),
-    ).fetchone()
-
-
 def _source_names(source_ids: list[str]) -> tuple[list[dict], str | None]:
     if not source_ids:
         return [], None
@@ -120,8 +111,6 @@ def _merge_candidate(target: dict[str, dict], candidate: dict) -> dict:
     current["recent_hint"] = bool(current.get("recent_hint") or candidate.get("recent_hint"))
     current["rank"] = min(int(current.get("rank", 10**6)), int(candidate.get("rank", 10**6)))
     current["priority_score"] = max(float(current.get("priority_score", 0) or 0), float(candidate.get("priority_score", 0) or 0))
-    if candidate.get("smartrecruiters"):
-        current["smartrecruiters"] = candidate["smartrecruiters"]
     if candidate.get("interactive_job"):
         current["interactive_job"] = candidate["interactive_job"]
     if not current.get("title") and candidate.get("title"):
@@ -371,11 +360,37 @@ def _extract_job(page: dict, candidate: dict, sources: list[dict], observed_at: 
                 break
             except ValueError:
                 pass
+    lifecycle_status = "unknown"
+    if re.search(r"(?i)\b(job (?:is )?(?:closed|expired)|no longer accepting applications|position has been filled)\b|đã hết hạn (?:ứng tuyển|nộp hồ sơ)", text):
+        lifecycle_status = "closed"
+    else:
+        deadline = structured.get("validThrough")
+        if not deadline:
+            labeled = re.search(r"(?i)(?:apply before|application deadline|hạn nộp hồ sơ|hạn ứng tuyển)\s*[:：-]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4}|[A-Za-z]+ \d{1,2},? \d{4})", text)
+            deadline = labeled.group(1) if labeled else None
+        if deadline:
+            try:
+                deadline_text = str(deadline).strip()
+                if "T" in deadline_text:
+                    deadline_text = deadline_text.split("T", 1)[0]
+                deadline_date = None
+                for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%B %d, %Y", "%b %d, %Y", "%B %d %Y", "%b %d %Y"):
+                    try:
+                        deadline_date = datetime.strptime(deadline_text, fmt).date()
+                        break
+                    except ValueError:
+                        continue
+                if deadline_date is None:
+                    raise ValueError("Unrecognized application deadline")
+                lifecycle_status = "active" if deadline_date >= observed_at.date() else "closed"
+            except ValueError:
+                pass
     return {
         "title": title[:240], "company": company[:240], "location": location,
         "employment_type": employment, "description": description,
         **posted, "job_url": job_url, "apply_url": apply_url,
         "external_namespace": external_namespace, "external_id": external_id,
+        "lifecycle_status": lifecycle_status,
     }
 
 
@@ -385,64 +400,6 @@ def _associate_source(conn, job_id: str, source_id: str, timestamp: str) -> None
         "ON CONFLICT(job_id,source_id) DO UPDATE SET last_found_at=excluded.last_found_at",
         (job_id, source_id, timestamp, timestamp),
     )
-
-
-def _reuse_fresh_structured_identity(candidate: dict, observed_at: datetime) -> str | None:
-    """Attach a fresh structured posting by employer-scoped ID without refetching its JD."""
-    identity = candidate.get("smartrecruiters") or {}
-    company, external_id = identity.get("company"), identity.get("id")
-    if not company or not external_id:
-        return None
-    namespace = f"smartrecruiters.com:{company.casefold()}"
-    timestamp = observed_at.isoformat()
-    with connect() as conn:
-        conn.execute("BEGIN IMMEDIATE")
-        known = _find_job_by_external_id(conn, namespace, external_id)
-        if not known:
-            return None
-        try:
-            verified_age = observed_at - datetime.fromisoformat(known["last_verified_at"])
-        except (TypeError, ValueError):
-            return None
-        if verified_age >= timedelta(days=settings.active_revalidation_days):
-            return None
-        release_raw = identity.get("releasedDate")
-        if not known["posted_at"] or not release_raw:
-            return None
-        try:
-            listed_release = datetime.fromisoformat(release_raw.replace("Z", "+00:00"))
-            saved_release = datetime.fromisoformat((known["posted_at_raw"] or "").replace("Z", "+00:00"))
-            if listed_release.tzinfo is None:
-                listed_release = listed_release.replace(tzinfo=timezone.utc)
-            if saved_release.tzinfo is None:
-                saved_release = saved_release.replace(tzinfo=timezone.utc)
-            if listed_release.astimezone(timezone.utc) != saved_release.astimezone(timezone.utc):
-                return None
-        except (TypeError, ValueError):
-            return None
-        if " ".join(str(candidate.get("title") or "").casefold().split()) != " ".join(str(known["title"]).casefold().split()):
-            return None
-        candidate_location = identity.get("location") or ""
-        if candidate_location and known["location"]:
-            def normalize_location(value: str) -> str:
-                normalized = str(value).casefold().replace("hcmc", "ho chi minh").replace("ho chi minh city", "ho chi minh")
-                normalized = re.sub(r"\bviet\s+nam\b", "vietnam", normalized)
-                return " ".join(token for token in re.sub(r"[^a-z0-9]+", " ", normalized).split() if token != "vietnam")
-            if normalize_location(candidate_location) != normalize_location(known["location"]):
-                return None
-        candidate_employment = identity.get("employment_type") or ""
-        if re.search(r"\bintern\b", str(candidate.get("title") or ""), re.I):
-            candidate_employment = "Internship"
-        if candidate_employment and known["employment_type"] and str(candidate_employment).casefold() != str(known["employment_type"]).casefold():
-            return None
-        candidate_url = candidate["canonical_url"]
-        if candidate_url != known["job_url"]:
-            conn.execute("INSERT OR IGNORE INTO job_aliases(url,job_id,created_at) VALUES(?,?,?)", (candidate_url, known["id"], timestamp))
-        conn.execute("UPDATE jobs SET last_seen_at=? WHERE id=?", (timestamp, known["id"]))
-        for source_id in candidate.get("source_ids", []):
-            _associate_source(conn, known["id"], source_id, timestamp)
-        conn.execute("UPDATE candidates SET status='resolved',last_error=NULL,next_attempt_at=NULL,last_seen_at=? WHERE canonical_url=?", (timestamp, candidate_url))
-        return known["id"]
 
 
 def _persist_job(details: dict, candidate: dict, observed_at: datetime) -> tuple[str, str, bool]:
@@ -502,8 +459,8 @@ def _persist_job(details: dict, candidate: dict, observed_at: datetime) -> tuple
             posted_at_observed_at = details.get("posted_at_observed_at") if new_posted else existing["posted_at_observed_at"]
             date_evidence_json = json.dumps(details.get("date_evidence") or [], ensure_ascii=False)
             conn.execute(
-                "UPDATE jobs SET title=?,company=?,location=?,employment_type=?,description=?,posted_at=?,posted_at_raw=?,posted_at_source=?,posted_at_confidence=?,posted_at_observed_at=?,date_evidence_json=?,page_metadata_published_date=COALESCE(?,page_metadata_published_date),page_metadata_published_date_raw=COALESCE(?,page_metadata_published_date_raw),page_metadata_date_relation=COALESCE(?,page_metadata_date_relation),normalization_version='fact-text-v2',identity_version='vacancy-identity-v2',apply_url=COALESCE(?,apply_url),external_namespace=COALESCE(?,external_namespace),external_id=COALESCE(?,external_id),content_fingerprint=?,last_seen_at=?,last_verified_at=?,content_changed_at=?,publication_conflict=?,lifecycle_status='active' WHERE id=?",
-                (details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"], posted_at, posted_at_raw, posted_at_source, posted_at_confidence, posted_at_observed_at, date_evidence_json, details.get("page_metadata_published_date"), details.get("page_metadata_published_date_raw"), details.get("page_metadata_date_relation"), details.get("apply_url"), details.get("external_namespace"), details.get("external_id"), fp, timestamp, timestamp, timestamp if content_changed else existing["content_changed_at"], int(publication_conflict), job_id),
+                "UPDATE jobs SET title=?,company=?,location=?,employment_type=?,description=?,posted_at=?,posted_at_raw=?,posted_at_source=?,posted_at_confidence=?,posted_at_observed_at=?,date_evidence_json=?,page_metadata_published_date=COALESCE(?,page_metadata_published_date),page_metadata_published_date_raw=COALESCE(?,page_metadata_published_date_raw),page_metadata_date_relation=COALESCE(?,page_metadata_date_relation),normalization_version='fact-text-v2',identity_version='vacancy-identity-v2',apply_url=COALESCE(?,apply_url),external_namespace=COALESCE(?,external_namespace),external_id=COALESCE(?,external_id),content_fingerprint=?,last_seen_at=?,last_verified_at=?,content_changed_at=?,publication_conflict=?,lifecycle_status=? WHERE id=?",
+                (details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"], posted_at, posted_at_raw, posted_at_source, posted_at_confidence, posted_at_observed_at, date_evidence_json, details.get("page_metadata_published_date"), details.get("page_metadata_published_date_raw"), details.get("page_metadata_date_relation"), details.get("apply_url"), details.get("external_namespace"), details.get("external_id"), fp, timestamp, timestamp, timestamp if content_changed else existing["content_changed_at"], int(publication_conflict), details.get("lifecycle_status", "unknown"), job_id),
             )
             if new_posted and new_posted != old_posted:
                 conn.execute("INSERT INTO job_publication_history(job_id,posted_at,posted_at_raw,evidence_source,confidence,observed_at,event_type) VALUES(?,?,?,?,?,?,?)", (job_id, new_posted.isoformat(), details.get("posted_at_raw"), details.get("posted_at_source"), details.get("posted_at_confidence") or "low", timestamp, "repost" if repost else "initial"))
@@ -516,7 +473,7 @@ def _persist_job(details: dict, candidate: dict, observed_at: datetime) -> tuple
                 date_value = None
             conn.execute(
                 "INSERT INTO jobs(id,title,company,location,employment_type,description,posted_at,posted_at_raw,posted_at_source,posted_at_confidence,posted_at_observed_at,date_evidence_json,page_metadata_published_date,page_metadata_published_date_raw,page_metadata_date_relation,normalization_version,identity_version,job_url,apply_url,external_namespace,external_id,content_fingerprint,first_seen_at,last_seen_at,last_verified_at,content_changed_at,publication_conflict,lifecycle_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (job_id, details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"], date_value.isoformat() if date_value else None, details.get("posted_at_raw") if date_value else None, details.get("posted_at_source") if date_value else None, details.get("posted_at_confidence") if date_value else None, details.get("posted_at_observed_at") if date_value else None, json.dumps(details.get("date_evidence") or [], ensure_ascii=False), details.get("page_metadata_published_date"), details.get("page_metadata_published_date_raw"), details.get("page_metadata_date_relation"), "fact-text-v2", "vacancy-identity-v2", details["job_url"], details.get("apply_url"), details.get("external_namespace"), details.get("external_id"), fp, timestamp, timestamp, timestamp, None, int(bool(details.get("publication_conflict") or (details.get("posted_at") and not date_value))), "active"),
+                (job_id, details["title"], details["company"], details.get("location"), details.get("employment_type"), details["description"], date_value.isoformat() if date_value else None, details.get("posted_at_raw") if date_value else None, details.get("posted_at_source") if date_value else None, details.get("posted_at_confidence") if date_value else None, details.get("posted_at_observed_at") if date_value else None, json.dumps(details.get("date_evidence") or [], ensure_ascii=False), details.get("page_metadata_published_date"), details.get("page_metadata_published_date_raw"), details.get("page_metadata_date_relation"), "fact-text-v2", "vacancy-identity-v2", details["job_url"], details.get("apply_url"), details.get("external_namespace"), details.get("external_id"), fp, timestamp, timestamp, timestamp, None, int(bool(details.get("publication_conflict") or (details.get("posted_at") and not date_value))), details.get("lifecycle_status", "unknown")),
             )
             is_new = True
             if date_value:
@@ -537,7 +494,7 @@ def _persist_candidate(candidate: dict, timestamp: str) -> None:
         ids = set(json_load(row["source_ids_json"], [])) if row else set()
         ids.update(candidate.get("source_ids", []))
         metadata = json_load(row["discovery_metadata_json"], {}) if row else {}
-        metadata.update({key: candidate[key] for key in ("smartrecruiters", "interactive_job", "query_classes_by_source", "query_terms", "strategy_labels_by_source") if candidate.get(key) is not None})
+        metadata.update({key: candidate[key] for key in ("interactive_job", "query_classes_by_source", "query_terms", "strategy_labels_by_source") if candidate.get(key) is not None})
         conn.execute(
             "INSERT INTO candidates(canonical_url,original_url,title,snippet,source_ids_json,status,attempts,last_error,first_seen_at,last_seen_at,recent_hint,priority_score,discovery_metadata_json) VALUES(?,?,?,?,?,'queued',0,NULL,?,?,?,?,?) "
             "ON CONFLICT(canonical_url) DO UPDATE SET title=COALESCE(excluded.title,candidates.title),snippet=COALESCE(excluded.snippet,candidates.snippet),source_ids_json=excluded.source_ids_json,last_seen_at=excluded.last_seen_at,recent_hint=MAX(candidates.recent_hint,excluded.recent_hint),priority_score=MAX(candidates.priority_score,excluded.priority_score),discovery_metadata_json=excluded.discovery_metadata_json,status=CASE WHEN candidates.status IN ('failed','needs_review','possibly_unavailable') AND candidates.attempts<3 AND COALESCE(candidates.next_attempt_at,'')<=excluded.last_seen_at THEN 'queued' ELSE candidates.status END",
@@ -994,6 +951,119 @@ async def _evaluate_and_explain(job_ids: set[str], preferences: dict, cv_text: s
     await asyncio.gather(*(explain_one(fp, item) for fp, item in explain_items))
 
 
+async def explain_saved_job(job_id: str) -> dict:
+    """Generate an explanation only after a user explicitly requests one."""
+    if SYNC_LOCK.locked():
+        raise RuntimeError("A refresh is already running")
+    async with SYNC_LOCK:
+        with connect() as conn:
+            exists = conn.execute("SELECT 1 FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if not exists:
+            raise LookupError("Job not found")
+        summary = {
+            "jev_cache_hits": 0, "jev_evaluations": 0, "jev_input_tokens": 0, "jev_output_tokens": 0,
+            "deepseek_cache_hits": 0, "deepseek_explanations": 0, "deepseek_explanation_attempts": 0,
+            "deepseek_input_tokens": 0, "deepseek_output_tokens": 0,
+            "evaluation_failures": 0, "explanation_failures": 0,
+            "evaluation_deferred": 0, "explanation_deferred": 0,
+            "explanation_skipped_pending_evaluation": 0, "deepseek_retry_deferred": 0,
+            "errors": [], "_jev_call_fingerprints": [], "_deepseek_call_fingerprints": [],
+        }
+        preferences = load_preferences()
+        await _evaluate_and_explain({job_id}, preferences, _load_cv(), summary, include_explanations=True)
+        return summary
+
+
+async def discover_now() -> dict:
+    """Run simple unrestricted search through the existing verification and cache path."""
+    if SYNC_LOCK.locked():
+        raise RuntimeError("A refresh is already running")
+    async with SYNC_LOCK:
+        started = now_utc()
+        run_id = str(uuid.uuid4())
+        CURRENT_PROGRESS.update({"run_id": run_id, "stage": "searching", "message": "Discovering public jobs", "updated_at": started.isoformat()})
+        with connect() as conn:
+            conn.execute("INSERT INTO sync_runs(id,status,started_at,summary_json,trigger_type) VALUES(?,?,?,?,?)", (run_id, "running", started.isoformat(), "{}", "discover"))
+        summary = {
+            "_usage_before": budget_usage(), "run_id": run_id, "status": "running", "started_at": started.isoformat(),
+            "sources_checked": 0, "new_discoveries": 0, "recently_posted": 0, "newly_discovered_older": 0,
+            "already_known_jobs": 0, "search_requests": 0, "detail_fetch_urls": 0, "detail_fetch_failures": 0,
+            "jev_cache_hits": 0, "jev_evaluations": 0, "jev_input_tokens": 0, "jev_output_tokens": 0,
+            "deepseek_cache_hits": 0, "deepseek_explanations": 0, "deepseek_input_tokens": 0, "deepseek_output_tokens": 0,
+            "evaluation_failures": 0, "evaluation_deferred": 0, "explanation_deferred": 0, "errors": [],
+            "_jev_call_fingerprints": [], "_deepseek_call_fingerprints": [],
+        }
+        try:
+            preferences = load_preferences()
+            source = {"id": "discover", "name": "Discover", "url": "https://example.com/jobs", "source_type": "job_board"}
+            client = TinyFishClient()
+            leads, errors, count, diagnostics = await discover(source, preferences, client, asyncio.Semaphore(3), unrestricted=True)
+            summary["search_requests"] = count
+            summary["search_results"] = diagnostics["search_result_count"]
+            summary["valid_posting_urls"] = len(leads)
+            summary["errors"].extend(errors)
+            pending = []
+            for lead in leads:
+                with connect() as conn:
+                    known = _find_job(conn, lead["canonical_url"])
+                if known and known["last_verified_at"]:
+                    last_verified = datetime.fromisoformat(known["last_verified_at"])
+                    if started - last_verified < timedelta(days=settings.active_revalidation_days):
+                        summary["already_known_jobs"] += 1
+                        continue
+                pending.append(lead)
+            acquired: set[str] = set()
+            limit = max(0, min(settings.detail_fetch_budget, 20))
+            CURRENT_PROGRESS.update({"run_id": run_id, "stage": "verifying", "message": "Verifying discovered job pages", "updated_at": now_iso()})
+            for offset in range(0, min(len(pending), limit), 10):
+                batch = pending[offset:offset + 10]
+                summary["detail_fetch_urls"] += len(batch)
+                response = await client.fetch([lead["original_url"] for lead in batch], live=True, format="html")
+                pages = {}
+                for page in response.get("results", []):
+                    try:
+                        pages[canonicalize_url(page.get("url", ""))] = page
+                    except ValueError:
+                        pass
+                for lead in batch:
+                    page = pages.get(lead["canonical_url"])
+                    if not page:
+                        summary["detail_fetch_failures"] += 1
+                        failure = next((error.get("error") for error in response.get("errors", []) if error.get("url") in {lead["original_url"], lead["canonical_url"]}), None)
+                        if str(failure).casefold() in {"vacancy_not_found", "http_404", "not_found", "404"}:
+                            with connect() as conn:
+                                known = _find_job(conn, lead["canonical_url"])
+                                if known and known["lifecycle_status"] != "closed":
+                                    conn.execute("UPDATE jobs SET lifecycle_status='possibly_unavailable' WHERE id=?", (known["id"],))
+                        continue
+                    try:
+                        observed = now_utc()
+                        details = _extract_job(page, lead, [], observed)
+                        job_id, _, is_new = _persist_job(details, lead, observed)
+                        acquired.add(job_id)
+                        if is_new:
+                            summary["new_discoveries"] += 1
+                            freshness = relative_freshness(details.get("posted_at"), observed, settings.max_posting_age_days)
+                            if freshness == "recently_posted":
+                                summary["recently_posted"] += 1
+                            elif freshness == "older_posting":
+                                summary["newly_discovered_older"] += 1
+                        else:
+                            summary["already_known_jobs"] += 1
+                    except (ValueError, TypeError) as exc:
+                        summary["detail_fetch_failures"] += 1
+                        summary["errors"].append(f"{lead['canonical_url']}: {str(exc)[:120]}")
+            CURRENT_PROGRESS.update({"run_id": run_id, "stage": "evaluating", "message": "Evaluating verified jobs", "updated_at": now_iso()})
+            await _evaluate_and_explain(acquired, preferences, _load_cv(), summary, include_explanations=False)
+            summary["status"] = "partial" if summary["errors"] or summary["detail_fetch_failures"] else "success"
+            summary["message"] = f"Discovered {summary['new_discoveries']} new verified jobs."
+        except Exception as exc:
+            summary["status"] = "failed"
+            summary["message"] = "Discovery could not finish."
+            summary["errors"].append(f"{type(exc).__name__}: {str(exc)[:200]}")
+        return _finish(run_id, summary)
+
+
 async def refresh(trigger_type: str = "manual", source_id: str | None = None, *, force_recheck: bool = False, evaluation_only: bool = False) -> dict:
     if SYNC_LOCK.locked():
         raise RuntimeError("A refresh is already running")
@@ -1033,7 +1103,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             CURRENT_PROGRESS.update({"run_id": run_id, "stage": "evaluating", "message": "Refreshing fit against saved jobs", "updated_at": now_iso()})
             jobs = _pending_jobs(limit=500)
             cv_text = _load_cv()
-            await _evaluate_and_explain({row["id"] for row in jobs}, preferences, cv_text, summary)
+            await _evaluate_and_explain({row["id"] for row in jobs}, preferences, cv_text, summary, include_explanations=False)
             summary["status"] = "partial" if summary["evaluation_failures"] or summary["explanation_failures"] else "success"
             summary["message"] = "Saved job fit refreshed without rediscovering or refetching job details."
             return _finish(run_id, summary)
@@ -1045,18 +1115,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             summary["message"] = "Add and enable a source to start your radar."
             return _finish(run_id, summary)
 
-        needs_search_plan = any(not company_identifier(source['url']) for source in sources)
-        if needs_search_plan:
-            plan, plan_hit, plan_error, plan_usage = await get_search_plan(preferences)
-            plan_source = "deterministic_fallback" if plan_error else "cached_deepseek" if plan_hit else "deepseek_generated"
-        else:
-            plan, plan_hit, plan_error, plan_usage = None, True, None, {}
-            plan_source = "not_used"
-        summary["search_plan_cache_hit"] = plan_hit
-        summary["deepseek_input_tokens"] += int(plan_usage.get("prompt_tokens", 0) or 0)
-        summary["deepseek_output_tokens"] += int(plan_usage.get("completion_tokens", 0) or 0)
-        if plan_error:
-            summary["errors"].append(plan_error)
         client = TinyFishClient()
         search_sem = asyncio.Semaphore(max(1, min(settings.sync_concurrency, 5)))
         listing_sem = asyncio.Semaphore(3)
@@ -1065,8 +1123,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
         listing_budget = min(10, len(sources))
         listing_used = 0
         listing_states: dict[str, tuple[str, str | None]] = {}
-        structured_metrics: dict[str, dict] = {}
-        detail_metrics = {source["id"]: {"attempted": 0, "verified": 0, "dated": 0, "date_conflicts": 0, "fetch_failures": 0, "latency_ms": 0, "listing_fetch_urls": 0, "tinyfetch_attempts": 0, "direct_api_requests": 0, "tinyagent_attempts": 0, "tinyagent_steps": 0, "tinyagent_latency_ms": 0, "recommendations": 0, "planner_only_verified": 0, "planner_only_relevant": 0, "verified_by_query": {}} for source in sources}
+        detail_metrics = {source["id"]: {"attempted": 0, "verified": 0, "dated": 0, "date_conflicts": 0, "fetch_failures": 0, "latency_ms": 0, "listing_fetch_urls": 0, "tinyagent_attempts": 0, "tinyagent_steps": 0, "tinyagent_latency_ms": 0, "recommendations": 0, "verified_by_query": {}} for source in sources}
         detail_failures: dict[str, list[str]] = {}
         # Refresh source listing snapshots before search, within a small per-run fetch budget.
         for source in sources:
@@ -1075,9 +1132,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             if not force_recheck and source.get('health') == 'blocked' and any(code in previous_error for code in terminal_codes):
                 code = next(code for code in terminal_codes if code in previous_error)
                 listing_states[source['id']] = ('failed', code)
-                continue
-            if company_identifier(source['url']):
-                listing_states[source['id']] = ('success', None)
                 continue
             if listing_used < listing_budget:
                 before = now_utc()
@@ -1101,19 +1155,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                     'duplicate_result_count': 0, 'rejection_ratio': 0.0, 'queries': [],
                     'terminal_source_error': code,
                 }
-            if company_identifier(source['url']):
-                candidates, metrics = await discover_postings(source, preferences, client, settings.max_posting_age_days)
-                structured_metrics[source['id']] = metrics
-                return candidates, [], 0, {
-                    'search_result_count': metrics['inventory_reported'],
-                    'valid_posting_urls': metrics['metadata_candidates'], 'rejected_results': 0,
-                    'duplicate_result_count': 0, 'rejection_ratio': 0.0, 'queries': [],
-                    'structured_inventory_reported': metrics['inventory_reported'],
-                    'structured_records_retrieved': metrics['records_retrieved'],
-                    'structured_metadata_candidates': metrics['metadata_candidates'],
-                    'structured_pages': metrics['pages'],
-                }
-            return await discover(source, preferences, plan, client, search_sem, plan_source=plan_source)
+            return await discover(source, preferences, client, search_sem)
 
         search_results = await asyncio.gather(*(search_source(source) for source in sources), return_exceptions=True)
         for source, result in zip(sources, search_results):
@@ -1126,14 +1168,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                 source_task_results.append({"source": source, "candidates": [], "errors": [f"{result.__class__.__name__}: {str(result)[:200]}"], "query_count": 0, "listing_status": listing_status, "listing_error": listing_error, "diagnostics": {"search_result_count": 0, "valid_posting_urls": 0, "rejected_results": 0, "duplicate_result_count": 0, "rejection_ratio": 0.0, "queries": []}})
                 continue
             candidates, errors, query_count, diagnostics = result
-            if source['id'] in structured_metrics:
-                pages_fetched = structured_metrics[source['id']]['pages']
-                summary['listing_fetch_urls'] += pages_fetched
-                detail_metrics[source['id']]['listing_fetch_urls'] += pages_fetched
-                method = structured_metrics[source['id']].get('acquisition_method')
-                if method:
-                    with connect() as conn:
-                        conn.execute("UPDATE sources SET acquisition_method=?,failure_category=NULL,access_restricted=0,retry_eligible=1,coverage_complete=0 WHERE id=?", (method, source['id']))
             source_task_results.append({"source": source, "candidates": candidates, "errors": errors, "query_count": query_count, "listing_status": listing_status, "listing_error": listing_error, "diagnostics": diagnostics})
             summary["search_requests"] += query_count
             summary["search_latency_ms"] += sum(item.get("latency_ms", 0) for item in diagnostics.get("queries", []))
@@ -1142,7 +1176,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
         # A zero-job result alone never triggers a browser run.
         tinyagent_remaining_today = max(0, settings.tinyagent_daily_run_limit - _tinyagent_runs_today(preferences))
         tinyagent_runs_this_sync = 0
-        if preferences.get("interactive_fallback_enabled") and tinyagent_remaining_today:
+        if trigger_type == "manual" and preferences.get("interactive_fallback_enabled") and tinyagent_remaining_today:
             for entry in source_task_results:
                 source = entry["source"]
                 listing_error = (entry.get("listing_error") or "").casefold()
@@ -1220,32 +1254,9 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
         # Keep the cheaper cached plan expansion and deterministic baseline only.
         summary["refinement_skipped"] = "Disabled after zero verified yield in live validation"
 
-        structured_known_urls: set[str] = set()
-        counted_known_job_ids: set[str] = set()
         for entry in source_task_results:
-            source = entry['source']
-            if source['id'] not in structured_metrics:
-                continue
             for candidate in entry['candidates']:
-                job_id = _reuse_fresh_structured_identity(candidate, now_utc())
-                if not job_id:
-                    continue
-                structured_known_urls.add(candidate['canonical_url'])
-                metric = structured_metrics[source['id']]
-                metric['known_posting_ids'] = metric.get('known_posting_ids', 0) + 1
-                metric['known_details_avoided'] = metric.get('known_details_avoided', 0) + 1
-                detail_metrics[source['id']]['known_ids_avoided'] = detail_metrics[source['id']].get('known_ids_avoided', 0) + 1
-                if job_id not in counted_known_job_ids:
-                    counted_known_job_ids.add(job_id)
-                    summary['already_known_jobs'] += 1
-                    summary['detail_fetches_avoided'] += 1
-                else:
-                    summary['candidate_duplicates'] += 1
-                    metric['duplicate_known_ids'] = metric.get('duplicate_known_ids', 0) + 1
-        for entry in source_task_results:
-            for candidate in entry["candidates"]:
-                if candidate['canonical_url'] not in structured_known_urls:
-                    _merge_candidate(global_candidates, candidate)
+                _merge_candidate(global_candidates, candidate)
 
         CURRENT_PROGRESS.update({"run_id": run_id, "stage": "verifying", "message": "Verifying posting pages", "updated_at": now_iso()})
 
@@ -1269,8 +1280,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             provider_capability_failure = bool(entry.get("provider_capability_failure")) or (source.get("failure_category") == "provider_capability_unavailable" and not force_recheck)
             failure_category = "access_restriction" if terminal_access else "provider_capability_unavailable" if provider_capability_failure else "interaction_required" if interaction_required else "transient" if status in {"partial", "failed"} else None
             last_success = now_iso() if status == "success" else source.get("last_successful_check")
-            structured_scope = structured_metrics.get(source["id"], {}).get("country_scope")
-            checked_scope = structured_scope or source.get("country_scope") or (", ".join(preferences.get("location", [])) if preferences.get("location") else "No location restriction")
+            checked_scope = source.get("country_scope") or (", ".join(preferences.get("location", [])) if preferences.get("location") else "No location restriction")
             with connect() as conn:
                 conn.execute("UPDATE sources SET health=?,last_check=?,last_successful_check=?,last_error=?,failure_category=?,interaction_required=?,access_restricted=?,retry_eligible=?,coverage_complete=?,last_checked_scope=?,updated_at=? WHERE id=?", (status, now_iso(), last_success, error_text, failure_category, int(interaction_required), int(terminal_access), int(not terminal_access and not provider_capability_failure), int(status == "success"), checked_scope, now_iso(), source["id"]))
             summary["sources_checked"] += 1
@@ -1287,8 +1297,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                 "search_latency_ms": sum(query.get("latency_ms", 0) for query in entry["diagnostics"].get("queries", [])),
                 "search_diagnostics": entry["diagnostics"], "error": error_text,
             })
-            if source['id'] in structured_metrics:
-                summary['source_results'][-1]['structured_acquisition'] = structured_metrics[source['id']]
             summary["errors"].extend(f"{source['name']}: {error}" for error in errors)
 
         timestamp = now_iso()
@@ -1321,7 +1329,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             item = dict(row)
             item["source_ids"] = json_load(item.get("source_ids_json"), [])
             discovery_metadata = json_load(item.get("discovery_metadata_json"), {})
-            item.update({key: discovery_metadata[key] for key in ("smartrecruiters", "interactive_job", "query_classes_by_source", "query_terms") if key in discovery_metadata})
+            item.update({key: discovery_metadata[key] for key in ("interactive_job", "query_classes_by_source", "query_terms") if key in discovery_metadata})
             item["priority_score"] = float(item.get("priority_score") or 0)
             if not active_source_ids.intersection(item.get("source_ids", [])):
                 continue
@@ -1374,45 +1382,11 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             batch_started = asyncio.get_running_loop().time()
             pages = {}
             errors = {}
-            structured_details = {}
-            ordinary_items = []
-            for item in batch:
-                if item.get('smartrecruiters'):
-                    try:
-                        details, acquisition = await fetch_posting_detail(item, client)
-                        for sid in item.get('source_ids', []):
-                            if sid in detail_metrics:
-                                detail_metrics[sid]['tinyfetch_attempts'] += int(acquisition.get('tinyfetch_attempts', 0))
-                                detail_metrics[sid]['direct_api_requests'] += int(acquisition.get('direct_api_requests', 0))
-                        key = item['canonical_url']
-                        structured_details[key] = details
-                        pages[key] = {
-                            'url': item['original_url'], 'final_url': item['original_url'],
-                            'title': details['title'], 'text': details['description'],
-                            'latency_ms': acquisition['latency_ms'], 'format': acquisition['transport'],
-                            'links': [details['apply_url']] if details.get('apply_url') else [],
-                            '_structured_acquisition': acquisition,
-                        }
-                    except Exception as exc:
-                        for sid in item.get('source_ids', []):
-                            if sid in detail_metrics:
-                                if item['smartrecruiters'].get('acquisition_method') == 'smartrecruiters_public_api':
-                                    detail_metrics[sid]['direct_api_requests'] += 1
-                                else:
-                                    detail_metrics[sid]['tinyfetch_attempts'] += 1
-                                    if isinstance(exc, SourceAccessError):
-                                        detail_metrics[sid]['direct_api_requests'] += 1
-                        errors[item['canonical_url']] = getattr(exc, 'code', None) or f'smartrecruiters_detail:{type(exc).__name__}'
-                else:
-                    ordinary_items.append(item)
             try:
-                if ordinary_items:
-                    async with fetch_sem:
-                        fetched = await client.fetch([item["original_url"] for item in ordinary_items], live=True, format="html")
-                else:
-                    fetched = {"results": [], "errors": []}
+                async with fetch_sem:
+                    fetched = await client.fetch([item["original_url"] for item in batch], live=True, format="html")
             except Exception as exc:
-                fetched = {"results": [], "errors": [{"url": item["original_url"], "error": exc.__class__.__name__} for item in ordinary_items]}
+                fetched = {"results": [], "errors": [{"url": item["original_url"], "error": exc.__class__.__name__} for item in batch]}
             batch_elapsed_ms = round((asyncio.get_running_loop().time() - batch_started) * 1000)
             for page in fetched.get("results", []):
                 try:
@@ -1443,13 +1417,13 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                         delay = min(24, 2 ** attempts)
                         unavailable = str(code).casefold() in {"vacancy_not_found", "http_404", "not_found", "404"}
                         candidate_status = "possibly_unavailable" if unavailable else "failed"
-                        if unavailable and item.get("smartrecruiters"):
-                            metadata = item["smartrecruiters"]
-                            with connect() as conn:
-                                conn.execute("UPDATE jobs SET lifecycle_status='possibly_unavailable' WHERE external_namespace=? AND external_id=? AND lifecycle_status!='closed'", (f"smartrecruiters.com:{str(metadata.get('company') or '').casefold()}", metadata.get("id")))
                         with connect() as conn:
                             retry_after = now_utc() + (timedelta(days=3) if unavailable else timedelta(hours=delay))
                             conn.execute("UPDATE candidates SET status=?,attempts=?,last_error=?,next_attempt_at=? WHERE canonical_url=?", (candidate_status, attempts, code, retry_after.isoformat(), key))
+                            if unavailable:
+                                known = _find_job(conn, key)
+                                if known and known["lifecycle_status"] != "closed":
+                                    conn.execute("UPDATE jobs SET lifecycle_status='possibly_unavailable' WHERE id=?", (known["id"],))
                         summary["errors"].append(f"TinyFetch {code}: {key}")
                         summary["detail_observations"].append({
                             "requested_url": item["original_url"], "url": item["original_url"], "source_ids": source_ids,
@@ -1461,7 +1435,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                         continue
                     sources_for_job, _ = _source_names(item.get("source_ids", []))
                     observed = now_utc()
-                    details = structured_details.get(key) or _extract_job(page, item, sources_for_job, observed)
+                    details = _extract_job(page, item, sources_for_job, observed)
                     visible = inspect_html(page.get("text") or "")["visible_text"]
                     summary["detail_observations"].append({
                         "requested_url": item["original_url"], "url": details["job_url"], "source_ids": source_ids,
@@ -1481,7 +1455,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                         "publication_conflict": details.get("publication_conflict", False),
                         "date_evidence": details.get("date_evidence", []),
                         "external_id": details.get("external_id"),
-                        "acquisition": page.get("_structured_acquisition"),
                         "verified": True,
                     })
                     job_id, classification, is_new = _persist_job(details, item, observed)
@@ -1502,8 +1475,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                         for query_class in classes:
                             counts = detail_metrics[sid]["verified_by_query"]
                             counts[query_class] = counts.get(query_class, 0) + 1
-                        if set(classes) == {"planner_complement"}:
-                            detail_metrics[sid]["planner_only_verified"] += 1
                     if details.get("posted_at") and not details.get("publication_conflict"):
                         summary["date_verified_jobs"] += 1
                     if details.get("publication_conflict"):
@@ -1569,8 +1540,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             source_result["relevant_recommendations"] = 0
             source_result["verified_jobs_by_query_class"] = metrics.get("verified_by_query", {})
             source_result["recommendations_by_query_class"] = {}
-            source_result["marginal_planner_verified_jobs"] = metrics.get("planner_only_verified", 0)
-            source_result["marginal_planner_relevant_jobs"] = 0
             source_result["identity_reconciliations"] = metrics.get("identity_reconciliations", 0)
             source_result["reposted_jobs"] = metrics.get("reposted", 0)
             source_result["updated_jobs"] = metrics.get("updated", 0)
@@ -1580,16 +1549,9 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
             source_result["tinyagent_steps"] = metrics.get("tinyagent_steps", 0)
             source_result["tinyagent_latency_ms"] = metrics.get("tinyagent_latency_ms", 0)
             source_result["duplicate_count"] = source_result.get("duplicate_count", 0) + metrics.get("duplicate_count", 0)
-            structured = structured_metrics.get(sid, {})
-            tinyfetch_attributed = (
-                metrics.get("tinyfetch_attempts", 0) + structured.get("tinyfetch_attempts", 0)
-                if sid in structured_metrics
-                else metrics["attempted"] + metrics.get("listing_fetch_urls", 0)
-            )
             source_result["provider_usage"] = {
                 "tinysearch_requests": source_result.get("search_queries", 0),
-                "tinyfetch_urls_attributed": tinyfetch_attributed,
-                "direct_public_api_requests": metrics.get("direct_api_requests", 0) + structured.get('direct_api_pages', 0),
+                "tinyfetch_urls_attributed": metrics["attempted"] + metrics.get("listing_fetch_urls", 0),
                 "jev_evaluations_attributed": 0,
                 "deepseek_explanations_attributed": 0,
                 "tinyagent_runs": metrics.get("tinyagent_attempts", 0),
@@ -1618,7 +1580,7 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
         CURRENT_PROGRESS.update({"run_id": run_id, "stage": "evaluating", "message": "Evaluating job fit", "updated_at": now_iso()})
         pending_ids = {row["id"] for row in _pending_jobs(limit=100)} | acquired_job_ids
         cv_text = _load_cv()
-        await _evaluate_and_explain(pending_ids, preferences, cv_text, summary)
+        await _evaluate_and_explain(pending_ids, preferences, cv_text, summary, include_explanations=False)
         with connect() as conn:
             for row in conn.execute("SELECT DISTINCT j.id,e.fingerprint,e.result_json,jx.fingerprint AS explanation_fingerprint FROM jobs j JOIN job_evaluations je ON je.job_id=j.id JOIN evaluations e ON e.fingerprint=je.fingerprint LEFT JOIN job_explanations jx ON jx.job_id=j.id WHERE j.id IN (%s)" % (",".join("?" for _ in acquired_job_ids) or "NULL"), list(acquired_job_ids)).fetchall() if acquired_job_ids else []:
                 result = json_load(row["result_json"], {})
@@ -1638,8 +1600,6 @@ async def _refresh_locked(trigger_type: str, source_id: str | None, *, force_rec
                         for query_class in classes:
                             values = source_result["recommendations_by_query_class"]
                             values[query_class] = values.get(query_class, 0) + 1
-                        if classes == {"planner_complement"}:
-                            source_result["marginal_planner_relevant_jobs"] += 1
         summary["status"] = "partial" if summary["sources_incomplete"] or summary["errors"] else "success"
         if summary["new_discoveries"] == 0 and summary["sources_incomplete"] == 0:
             summary["message"] = "No new jobs found."

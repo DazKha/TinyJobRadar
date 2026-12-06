@@ -1,0 +1,87 @@
+{
+  "captured_at": "2026-12-06T06:53:24.314553+00:00",
+  "strategy": "A_english",
+  "request": {
+    "query": "Junior LLM Engineer Vietnam",
+    "language": "en"
+  },
+  "latency_ms": 1845,
+  "response": {
+    "query": "Junior LLM Engineer Vietnam",
+    "results": [
+      {
+        "date": "Jun 25, 2026",
+        "position": 1,
+        "site_name": "www.facebook.com",
+        "snippet": "Junior/Middle LLM & Agentic Engineer Location: District 3, Ho Chi Minh City, Vietnam | Type: Full-Time JOB OBJECTIVE Play a pivotal role in ...",
+        "title": "Junior/Middle LLM and Agentic Engineer job in Ho Chi Minh City",
+        "url": "https://www.facebook.com/groups/1740918506176255/posts/4462525007348911/"
+      },
+      {
+        "position": 2,
+        "site_name": "itviec.com",
+        "snippet": "The Junior LLM Engineer is responsible for data quality operations, monitoring SOTA research, maintaining the Knowledge Store, optimizing LLM performance, and building demos/MVPs to ensure",
+        "title": "Junior AI Engineer - LLM (Python, Machine Learning) at TRUONG MINH THINH TECHNOLOGY JOINT STOCK COMPANY | ITviec",
+        "url": "https://itviec.com/it-jobs/junior-ai-engineer-llm-python-machine-learning-truong-minh-thinh-technology-joint-stock-company-3200"
+      },
+      {
+        "position": 3,
+        "site_name": "klerio.vn",
+        "snippet": "(thesis, research, Kaggle, personal projects or internships all count).\n- Solid Python and one deep-learning framework (PyTorch or TensorFlow).\n- Grasp of NLP fundamentals: tokenization, embeddings,",
+        "title": "AI/ML Engineer, NLP & On-device Models (Junior) · Klerio",
+        "url": "https://klerio.vn/en/jobs/ai-engineer"
+      },
+      {
+        "position": 4,
+        "site_name": "itviec.com",
+        "snippet": "36 Hot llm jobs for you in Viet Nam on ITviec.com. Top companies, high salary. Get your new llm job now!",
+        "title": "llm Jobs in Viet Nam",
+        "url": "https://itviec.com/it-jobs/llm"
+      },
+      {
+        "position": 5,
+        "site_name": "www.glassdoor.com",
+        "snippet": "Search Junior engineer jobs in Vietnam with company ratings & salaries. 52 open jobs for Junior engineer in Vietnam.",
+        "title": "52 junior engineer Jobs in Vietnam, October 2026",
+        "url": "https://www.glassdoor.com/Job/vietnam-junior-engineer-jobs-SRCH_IL.0,7_IN251_KO8,23.htm"
+      },
+      {
+        "position": 6,
+        "site_name": "vn.indeed.com",
+        "snippet": "Junior LLM Engineer. TRI NGHIA TECHNOLOGY TECH AND SERVICES COMPANY... Hà Nội. Thiết kế, triển khai và vận hành các ứng dụng sử dụng mô hình ngôn ngữ lớn (LLM) ...",
+        "title": "Việc làm Junior ml engineer",
+        "url": "https://vn.indeed.com/q-junior-ml-engineer-jobs.html"
+      },
+      {
+        "position": 7,
+        "site_name": "talentmatch.vn",
+        "snippet": "Data Science, Software Engineering, or related fields.\n**Experience**:\n- 2-4 years experiences in AI Agent/LLM\n**Technical skills**:\n- Basic to advance knowledge/exp in",
+        "title": "AI_LLM Engineer — Ha Noi · IT, AI & Tech-based",
+        "url": "https://talentmatch.vn/career/ai-llm-engineer-tm0116"
+      },
+      {
+        "position": 8,
+        "site_name": "vn.linkedin.com",
+        "snippet": "Bachelor's degree in Computer Science, Electronics & Telecommunications, Mathematics, or related fields. · 1–3 years of experience in Computer Vision.",
+        "title": "Junior/Middle AI Engineer (CV/LLM) tại HTSC — Hanoi",
+        "url": "https://vn.linkedin.com/jobs/view/junior-middle-ai-engineer-cv-llm-at-htsc-4409774442"
+      },
+      {
+        "position": 9,
+        "site_name": "www.careerjet.vn",
+        "snippet": "Junior AI Engineer Jobs in Vietnam. 36 jobs. Filter. Filter. Date posted ... Foundation AI Engineer (LLM). VinFast. Hanoi. VINFAST is a pioneering electric ...",
+        "title": "Junior AI Engineer Jobs in Vietnam",
+        "url": "https://www.careerjet.vn/junior-ai-engineer-jobs"
+      },
+      {
+        "position": 10,
+        "site_name": "jobs.vn.indeed.com",
+        "snippet": "**Mô tả công việc:**\n(Mức lương: Thỏa thuận)\n- ** Phát triển và Post-training mô hình**\n- Xây dựng, tinh chỉnh các mô hình LLM, Multimodal LLM và Conversational AI (Speech LLM) theo yêu cầu",
+        "title": "75+ Junior Ai Engineer Jobs, Employment in Thành Phố Hồ Chí Minh November 30, 2026| Indeed",
+        "url": "https://jobs.vn.indeed.com/q-junior-ai-engineer-l-th%C3%A0nh-ph%E1%BB%91-h%E1%BB%93-ch%C3%AD-minh-jobs.html"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

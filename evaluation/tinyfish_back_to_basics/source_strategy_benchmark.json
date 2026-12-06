@@ -1,0 +1,402 @@
+{
+  "benchmark": "TinyJobRadar back-to-basics acquisition",
+  "captured_at": "2026-12-06T06:58:12.972466+00:00",
+  "search_planning": "disabled",
+  "tinyagent_runs_in_benchmark": 0,
+  "excluded_sources": [
+    "Bosch",
+    "SmartRecruiters"
+  ],
+  "known_reference_urls_seeded": false,
+  "bounded_reference_set": {
+    "size": 2,
+    "recovered": 0,
+    "recall_claim": "none beyond these two URLs"
+  },
+  "strategy_E": {
+    "listing_pages": 10,
+    "listing_links": 801,
+    "unique_individual_urls_after_replay": 76,
+    "previous_detail_urls": 31,
+    "followup_pending_urls": 45,
+    "total_unique_verified_substantive_jds": 76,
+    "source_metrics": [
+      {
+        "source": "Glints",
+        "acquisition": "E: public HCMC AI Engineer listing + TinyFetch details",
+        "listing_links": 86,
+        "individual_urls": 28,
+        "verified_substantive_jds": 28,
+        "hcmc_target_consider_after_audit": 2,
+        "explicit_active_hcmc_target": 0,
+        "hcmc_target_availability_unknown": 2,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 28
+        },
+        "failure": "23 details were in Indonesia/Singapore and 3 in Hanoi; the two HCMC jobs have unknown availability and publication dates.",
+        "judge_b_overall_labels": {
+          "Apply": 1,
+          "Consider": 16,
+          "Skip": 11
+        },
+        "judge_b_label_scope": "Captured listing/detail sample; location and availability are assessed separately."
+      },
+      {
+        "source": "TopCV",
+        "acquisition": "E: public AI listing; 44 pending paths replayed, then TinyFetch details",
+        "listing_links": 545,
+        "individual_urls": 44,
+        "verified_substantive_jds": 44,
+        "hcmc_target_consider_after_audit": 0,
+        "explicit_active_hcmc_target": 0,
+        "hcmc_target_availability_unknown": 0,
+        "outside_preferred_location_consider": 1,
+        "explicit_active_outside_hcmc_target": 1,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 44
+        },
+        "failure": "44/44 detail pages were substantive, but none scored as a preferred-location Apply/Consider. MekongAI is an active-at-capture internship in Da Nang.",
+        "judge_b_overall_labels": {
+          "Apply": 0,
+          "Consider": 5,
+          "Skip": 39
+        },
+        "judge_b_label_scope": "Captured listing/detail sample; location and availability are assessed separately."
+      },
+      {
+        "source": "TMA Solutions",
+        "acquisition": "E: career listing + TinyFetch details; final pending page verified in follow-up",
+        "listing_links": 25,
+        "individual_urls": 3,
+        "verified_substantive_jds": 3,
+        "hcmc_target_consider_after_audit": 0,
+        "explicit_active_hcmc_ai_roles": 1,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 3
+        },
+        "failure": "AI Engineer has an explicit Dec 31, 2026 deadline, but Judge C says Skip for the 5+ ML/data and 2+ GenAI years requirement.",
+        "judge_b_overall_labels": {
+          "Apply": 0,
+          "Consider": 1,
+          "Skip": 2
+        },
+        "judge_b_label_scope": "Captured listing/detail sample; location and availability are assessed separately."
+      },
+      {
+        "source": "FPT Software",
+        "acquisition": "E: career listing + TinyFetch detail",
+        "listing_links": 25,
+        "individual_urls": 1,
+        "verified_substantive_jds": 1,
+        "hcmc_target_consider_after_audit": 0,
+        "explicit_active_outside_hcmc": 1,
+        "posting_dates": 1,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 1
+        },
+        "failure": "AI Engineer Tier 2 was in Nha Trang; page showed Nov 28, 2026 posting and Feb 26, 2027 application deadline.",
+        "judge_b_overall_labels": {
+          "Apply": 0,
+          "Consider": 1
+        },
+        "judge_b_label_scope": "Captured listing/detail sample; location and availability are assessed separately."
+      },
+      {
+        "source": "VietnamWorks AI category",
+        "acquisition": "E: public category listing",
+        "listing_links": 7,
+        "individual_urls": 0,
+        "verified_substantive_jds": 0,
+        "hcmc_target_consider_after_audit": 0,
+        "bounded_reference_recovered": 0,
+        "bounded_reference_total": 2,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 0
+        },
+        "failure": "No individual URLs from the category page; neither separately archived reference URL was recovered."
+      },
+      {
+        "source": "JobsGO",
+        "acquisition": "E listing + A–D search details",
+        "listing_links": 0,
+        "individual_urls": 0,
+        "verified_substantive_jds": 0,
+        "hcmc_target_consider_after_audit": 0,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": "included in A–D",
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": "Search detail attempts failed"
+        },
+        "failure": "Listing and detail pages were bot-blocked; one HCMC Trivela lead remains snippet-only/unverified."
+      },
+      {
+        "source": "Anduin",
+        "acquisition": "E: public careers listing",
+        "listing_links": 25,
+        "individual_urls": 0,
+        "verified_substantive_jds": 0,
+        "hcmc_target_consider_after_audit": 0,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 0
+        },
+        "failure": "Career page links but no individual target posting."
+      },
+      {
+        "source": "GeoComply",
+        "acquisition": "E: public careers listing",
+        "listing_links": 71,
+        "individual_urls": 0,
+        "verified_substantive_jds": 0,
+        "hcmc_target_consider_after_audit": 0,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 0
+        },
+        "failure": "Career page links but no individual target posting."
+      },
+      {
+        "source": "VNG Careers",
+        "acquisition": "E: public job search listing",
+        "listing_links": 5,
+        "individual_urls": 0,
+        "verified_substantive_jds": 0,
+        "hcmc_target_consider_after_audit": 0,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 0
+        },
+        "failure": "No individual target posting identified."
+      },
+      {
+        "source": "Zalo Careers",
+        "acquisition": "E: public job listing",
+        "listing_links": 12,
+        "individual_urls": 0,
+        "verified_substantive_jds": 0,
+        "hcmc_target_consider_after_audit": 0,
+        "posting_dates": 0,
+        "duplicates": 0,
+        "provider_urls": {
+          "tinysearch": 0,
+          "tinyfetch_listing": 1,
+          "tinyfetch_details": 0
+        },
+        "failure": "No individual target posting identified."
+      }
+    ]
+  },
+  "strategies_A_to_D": {
+    "tinysearch_requests": 14,
+    "raw_results": 140,
+    "valid_url_occurrences": 74,
+    "unique_urls_after_global_dedup": 72,
+    "cross_strategy_duplicates": 2,
+    "detail_sample_allocation": {
+      "A_english": 9,
+      "B_vietnamese": 1,
+      "C_broad_role_location": 6,
+      "D_domain_restricted": 9
+    },
+    "detail_urls_left_unfetched": 46,
+    "summed_search_latency_ms": 34551,
+    "per_strategy": {
+      "A_english": {
+        "queries": 3,
+        "raw_results": 30,
+        "valid_posting_url_occurrences": 9,
+        "unique_candidate_urls": 9,
+        "cross_strategy_duplicate_urls": 0,
+        "detail_attempts_in_uneven_sample": 9,
+        "tinyfetch_responses": 5,
+        "individual_vacancies": 3,
+        "substantive_jds": 3,
+        "judge_b": {
+          "Needs Review": 6,
+          "Consider": 2,
+          "Skip": 1
+        },
+        "availability": {
+          "unknown": 8,
+          "expired": 1
+        },
+        "explicit_posting_dates": 0,
+        "search_latency_ms": 6104
+      },
+      "B_vietnamese": {
+        "queries": 3,
+        "raw_results": 30,
+        "valid_posting_url_occurrences": 11,
+        "unique_candidate_urls": 11,
+        "cross_strategy_duplicate_urls": 0,
+        "detail_attempts_in_uneven_sample": 1,
+        "tinyfetch_responses": 1,
+        "individual_vacancies": 1,
+        "substantive_jds": 0,
+        "judge_b": {
+          "Needs Review": 1
+        },
+        "availability": {
+          "expired": 1
+        },
+        "explicit_posting_dates": 0,
+        "search_latency_ms": 5568
+      },
+      "C_broad_role_location": {
+        "queries": 4,
+        "raw_results": 40,
+        "valid_posting_url_occurrences": 23,
+        "unique_candidate_urls": 23,
+        "cross_strategy_duplicate_urls": 0,
+        "detail_attempts_in_uneven_sample": 6,
+        "tinyfetch_responses": 3,
+        "individual_vacancies": 3,
+        "substantive_jds": 3,
+        "judge_b": {
+          "Needs Review": 3,
+          "Consider": 1,
+          "Skip": 2
+        },
+        "availability": {
+          "unknown": 4,
+          "expired": 2
+        },
+        "explicit_posting_dates": 1,
+        "search_latency_ms": 9611
+      },
+      "D_domain_restricted": {
+        "queries": 4,
+        "raw_results": 40,
+        "valid_posting_url_occurrences": 31,
+        "unique_candidate_urls": 31,
+        "cross_strategy_duplicate_urls": 2,
+        "detail_attempts_in_uneven_sample": 9,
+        "tinyfetch_responses": 7,
+        "individual_vacancies": 7,
+        "substantive_jds": 7,
+        "judge_b": {
+          "Needs Review": 2,
+          "Skip": 3,
+          "Consider": 4
+        },
+        "availability": {
+          "unknown": 2,
+          "expired": 6,
+          "active": 1
+        },
+        "explicit_posting_dates": 0,
+        "search_latency_ms": 13268
+      }
+    }
+  },
+  "followup_fetches": {
+    "detail_urls_attempted": 70,
+    "provider_responses": 61,
+    "fetch_failures": 9,
+    "individual_vacancies": 59,
+    "substantive_jds": 58,
+    "judge_b_labels": {
+      "Apply": 0,
+      "Consider": 12,
+      "Skip": 46,
+      "Needs Review": 12
+    },
+    "availability": {
+      "active": 46,
+      "unknown": 14,
+      "expired": 10
+    },
+    "date_evidence": {
+      "explicit_posting_date": 1,
+      "no_explicit_posting_date": 69,
+      "explicit_application_deadline": 49,
+      "deadline_vs_posting_date_distinguished": true
+    },
+    "tinyfetch_batch_latencies_ms": [
+      26886,
+      29386,
+      26965,
+      98718,
+      26817,
+      28468,
+      22748
+    ]
+  },
+  "provider_usage": {
+    "followup_delta": {
+      "tinysearch": 14,
+      "tinyfetch_urls": 70
+    },
+    "combined_E_plus_A_to_D": {
+      "tinysearch_requests": 14,
+      "tinyfetch_urls": 111,
+      "tinyfetch_requests": 12,
+      "jev_calls": 0,
+      "deepseek_calls": 0,
+      "tinyagent_runs": 0,
+      "ledger_estimated_cost_usd": 0.181
+    },
+    "ledger_after_followup": {
+      "deepseek_explanations": 111,
+      "deepseek_input_tokens": 183499,
+      "deepseek_output_tokens": 32924,
+      "deepseek_planning": 7,
+      "estimated_cost_usd": 1.23822014,
+      "jev_evaluations": 102,
+      "jev_input_tokens": 161700,
+      "jev_output_tokens": 12135,
+      "reserved_costs": {},
+      "tinyagent_runs": 3,
+      "tinyfetch_urls": 321,
+      "tinysearch": 113
+    },
+    "earlier_E_tinyfetch_batch_latencies_ms": [
+      10632,
+      4482,
+      5037,
+      3089
+    ]
+  },
+  "limitations": [
+    "Search-detail sampling was uneven, particularly for Vietnamese strategy B.",
+    "Neither historical reference URL was recovered (0/2); this is bounded reference evidence, not a recall estimate.",
+    "No HCMC/remote candidate has captured evidence of current open status.",
+    "Judges are model-based reference assessments, not objective hiring ground truth."
+  ],
+  "acquisition_choice": {
+    "primary": "Public listing-page extraction followed by individual TinyFetch detail verification for explicitly watched job boards.",
+    "measured_yield": "Glints yielded two HCMC Consider opportunities after Judge C audit; both have unknown current availability. TopCV yielded five Judge B Consider jobs in the 45-page follow-up sample, none in HCMC/remote; its internship Consider is in Da Nang.",
+    "complement": "Keep one short role/location TinySearch query restricted to each watched source domain.",
+    "search_result_caveat": "Domain-restricted Strategy D returned the most valid URLs and four Judge B Consider labels, but all four sampled Consider vacancies were expired at capture. Uneven A-D detail allocation limits comparative inference."
+  }
+}

@@ -1,27 +1,22 @@
 # TinyJobRadar
 
-TinyJobRadar is a local, single-user job discovery app for checking a personal watchlist once a day. It finds posting URLs, verifies individual job pages, preserves vacancy history, and evaluates only new or materially changed inputs so refreshes do not repeatedly spend AI tokens on the same jobs.
+TinyJobRadar is a local, single-user job discovery app for checking a personal watchlist. It uses short preference-based TinySearch queries, verifies individual job pages with TinyFetch, preserves vacancy history, and reuses cached Jev evaluations.
 
 ## How it works
 
 ```mermaid
 flowchart TD
-  A[Watchlist + preferences] --> B[Cached DeepSeek Flash search plan]
-  B --> C{Source capability}
-  C -->|General web| D[TinySearch: discover posting URL leads]
-  D --> E[Global URL queue and identity check]
-  E --> F[TinyFetch: verify posting page and date evidence]
-  C -->|SmartRecruiters| G[Public postings API: filter release metadata]
-  G --> H[Public detail API: verify full JD and release date]
-  F --> I[Persist vacancy history and source observations]
-  H --> I
-  I --> J[Shared Jev evaluation cache]
-  J --> K[Jev: structured Choice + Score assessment]
-  K --> L[DeepSeek Flash: concise evidence-backed explanation]
-  L --> M[Personalized Radar]
+  A[Watchlist + preferences] --> B[TinySearch: simple role and location queries]
+  B --> C[Global URL deduplication]
+  A --> D[TinyFetch: cached listing and verified detail pages]
+  C --> D
+  D --> E[SQLite vacancy history]
+  E --> F[Cached Jev fit assessment]
+  F --> G[Personalized Radar]
+  F -. user requested .-> H[Optional DeepSeek explanation]
 ```
 
-For general websites, TinyFish is the acquisition backbone: TinySearch finds individual posting URL leads and TinyFetch verifies listing and detail pages. Deterministic role queries are the baseline; cached DeepSeek search terms are a measured complement. The general product also retains its SmartRecruiters connector, but that connector was excluded from the isolated Pure TinyFish benchmark. TinyAgent is a narrow public-source discovery path. Standard-account runs omit the beta-gated `max_steps`, use a supported duration and structured output, and reserve the documented default-step exposure. Jev makes the primary fit decision with one Choice and three Scores. A versioned product policy separates career relevance from qualification evidence and uncertainty. DeepSeek Flash creates cached search plans and concise evidence-backed explanations for Strong/Possible jobs. DeepSeek cannot override Jev. A measured conditional refinement added no verified relevant jobs and is disabled.
+TinyFish handles discovery and verification. Search uses separate role/location phrases restricted to each watched source domain; TinyFetch verifies listing and detail pages. Jev evaluates verified jobs with persistent incremental caching. DeepSeek search planning is disabled. A DeepSeek explanation can be generated from a job drawer when requested. TinyAgent remains an optional manual-refresh tool and never runs from the daily schedule.
 
 Vacancy identity is keyed by canonical posting URL and reliable employer-scoped external IDs. Evaluation identity is a separate SHA-256 fingerprint of normalized job content, preferences, consented sanitized CV, model, rubric, and prompt versions. Different vacancies with the same JD remain separate jobs but may share a cached evaluation. Reliable source publication evidence is kept separate from first-seen and last-verified timestamps; unknown dates stay unknown.
 
@@ -29,21 +24,21 @@ Explanations use versioned, stable evidence IDs for exact JD/CV passages, verifi
 
 ## Run locally
 
-Requirements: Python 3.10+, Node.js 20+, and npm.
+Requirements: Python 3.10+ (Python 3.13 is installed on this machine), Node.js 20+, and npm. The old local `.venv` uses Python 3.9; use `.venv313` here.
 
 1. Keep the existing root `.env` private. On a new checkout, copy `.env.example` to `.env` and add provider keys. The default model setting is `DEEPSEEK_MODEL=deepseek-flash`.
 2. From the repository root, create the Python environment and install dependencies:
 
    ```sh
-   python3 -m venv .venv
-   source .venv/bin/activate
+   python3.13 -m venv .venv313
+   source .venv313/bin/activate
    pip install -r backend/requirements.txt
    ```
 
 3. Start the API in one terminal:
 
    ```sh
-   source .venv/bin/activate
+   source .venv313/bin/activate
    uvicorn main:app --app-dir backend --reload --port 8000
    ```
 
@@ -55,7 +50,9 @@ Requirements: Python 3.10+, Node.js 20+, and npm.
    npm run dev
    ```
 
-5. Open `http://localhost:5173`, set preferences, and add a company career page or public job board in Watchlist. Click **Refresh** to begin discovery.
+5. Open `http://localhost:5173` and set role/location preferences. Add a company career page or a filtered public job-board listing URL in Watchlist, then click **Refresh watchlist**. Click **Discover jobs** for unrestricted role/location search. Both modes verify individual pages with TinyFetch before saving them. Saved jobs and application history remain in the local SQLite database.
+
+The radar labels jobs as **Active at check** only when a vacancy page shows a future application deadline, **Expired** when it shows a closed state or past deadline, and **Availability unknown** otherwise. **Newly posted** requires a verified publication date; **Newly discovered** means the app first saw the job in the latest run. DeepSeek explanations run only after you click **Explain fit** in a job drawer. TinyAgent is available only during manual refresh when enabled in Settings.
 
 SQLite, the live-validation ledger, and any uploaded CV are kept under the ignored `runtime/` directory. The CV PDF is extracted locally; the user reviews and edits the text before enabling consent for external evaluation. Replacing or deleting the CV removes old CV-linked evaluation and explanation cache entries as well as the private PDF. A one-time migration clears legacy cache rows that cannot be tied to a CV fingerprint.
 
@@ -81,7 +78,7 @@ The app-ledger estimate for this iteration was **$0.865**, plus a conservative *
 
 ## Earlier mixed-source records (historical; excluded from this benchmark)
 
-Prior reports and run evidence remain in the repository for historical comparison, including [the original general-web benchmark](evaluation/benchmark.md), [the earlier discovery sprint](evaluation/live_discovery_sprint.json), and [daily-use readiness report](evaluation/daily_use_readiness.md). Those mixed-source records are not inputs to the Pure TinyFish dataset or its vacancy counts. The general product's SmartRecruiters adapter remains preserved separately.
+Prior reports and run evidence remain in the repository for historical comparison, including [the original general-web benchmark](evaluation/benchmark.md), [the earlier discovery sprint](evaluation/live_discovery_sprint.json), and [daily-use readiness report](evaluation/daily_use_readiness.md). Those mixed-source records are not inputs to the current TinyFish dataset or its vacancy counts.
 
 ## Local validation and screenshots
 

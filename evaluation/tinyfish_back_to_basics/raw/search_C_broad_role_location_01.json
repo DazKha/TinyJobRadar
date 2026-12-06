@@ -1,0 +1,89 @@
+{
+  "captured_at": "2026-12-06T06:53:32.668988+00:00",
+  "strategy": "C_broad_role_location",
+  "request": {
+    "query": "AI Engineer Ho Chi Minh",
+    "language": "en"
+  },
+  "latency_ms": 2776,
+  "response": {
+    "query": "AI Engineer Ho Chi Minh",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "www.topcv.vn",
+        "snippet": "Tuyển dụng 19 việc làm AI Engineer tại Hồ Chí Minh [Update 02/12/2026] · Chuyên Viên AI Engineer (Ưu Tiên Trí Tuệ Nhân Tạo) · Giảng Viên Công Nghệ Thông Tin/ ...",
+        "title": "Tuyển dụng 19 việc làm AI Engineer tại Hồ Chí Minh [Update 02/12/2026]",
+        "url": "https://www.topcv.vn/tim-viec-lam-ai-engineer-tai-ho-chi-minh-l2cr257cb260cl283"
+      },
+      {
+        "position": 2,
+        "site_name": "vn.linkedin.com",
+        "snippet": "AI Engineer. AI Engineer. Manulife. Quận 7. Chủ động tuyển dụng. 2 tuần trước. Kỹ sư AI (AI Engineer). Kỹ sư AI (AI Engineer). BM Windows JSC. Ho Chi Minh City ...",
+        "title": "1.000 Artificial Intelligence + Việc làm vào Quận 4, Ho Chi Minh City, Vietnam",
+        "url": "https://vn.linkedin.com/jobs/artificial-intelligence-jobs-qu%E1%BA%ADn-4"
+      },
+      {
+        "position": 3,
+        "site_name": "careers.hitachi.com",
+        "snippet": "Job Summary**\nWe are seeking a highly motivated and skilled AI Engineer to join our innovative team at Hitachi Digital Services Vietnam Co. Ltd. In this role, you will be responsible for designing,",
+        "title": "AI Engineer | Ho Chi Minh City, Ho Chi Minh | Hitachi",
+        "url": "https://careers.hitachi.com/ai-engineer/job/R0144762"
+      },
+      {
+        "date": "2026-10-14T00:00:00Z",
+        "position": 4,
+        "site_name": "linkedin.com",
+        "snippet": "tool integrations, memory, and control logic that turn a raw LLM into a working agent. We're looking for a Senior AI Engineer who wants to own that harness layer end-to-end, at real production scale.",
+        "title": "Masan Group hiring Senior AI Engineer (GenAI) in Ho Chi Minh City, Vietnam | LinkedIn",
+        "url": "https://linkedin.com/jobs/view/senior-ai-engineer-genai-at-masan-group-4463814587"
+      },
+      {
+        "position": 5,
+        "site_name": "itviec.com",
+        "snippet": "115 Hot generative ai jobs for you in Viet Nam on ITviec.com. Machine Learning Engineer At office Ho Chi Minh Generative AI Product. Friendly workplace ...",
+        "title": "generative ai Jobs in Viet Nam",
+        "url": "https://itviec.com/it-jobs/generative-ai"
+      },
+      {
+        "date": "2026-09-09T00:00:00Z",
+        "position": 6,
+        "site_name": "linkedin.com",
+        "snippet": "**Location: Saigon Hi-tech Park**\n**Responsibilities**\n- Design, implement, and optimize generative AI models for various applications.\n- Stay up-to-date on the latest generative AI research and",
+        "title": "AI Engineer (Mid/Senior/Lead) at FPT Software — Ho Chi Minh City, Vietnam | LinkedIn Jobs",
+        "url": "https://linkedin.com/jobs/view/ai-engineer-mid-senior-lead-at-fpt-software-4464853318"
+      },
+      {
+        "position": 7,
+        "site_name": "jobs.vn.indeed.com",
+        "snippet": "/ AI\n\n- Location: QTSC1 Building, Quang Trung Software City, Trung My Tay Ward, (District 12), Ho Chi Minh City\n- Working Hours: Monday to Friday: 08:30 AM – 06:00 PM (with a 1.5-hour lunch break).",
+        "title": "100+ Senior Ai Engineer Jobs, Employment in Thành Phố Hồ Chí Minh November 28, 2026| Indeed",
+        "url": "https://jobs.vn.indeed.com/q-senior-ai-engineer-l-th%C3%A0nh-ph%E1%BB%91-h%E1%BB%93-ch%C3%AD-minh-jobs.html"
+      },
+      {
+        "position": 8,
+        "site_name": "www.facebook.com",
+        "snippet": "Nghiên cứu, phát triển và triển khai các ứng dụng AI sử dụng LLM, VLM và Machine Learning. • Phát triển các mô hình AI cho Computer Vision, ...",
+        "title": "Tuyển dụng AI Engineer Middle tại HCM làm LLM và Computer Vision",
+        "url": "https://www.facebook.com/groups/miaigroup/posts/2275549236549669/"
+      },
+      {
+        "position": 9,
+        "site_name": "linkedin.com",
+        "snippet": "## About\nAI Engineer with hands-on experience in developing and deploying end-to-end AI systems, including Speech-to-Text pipelines, chatbot automation, product recognition, and intelligent",
+        "title": "Viet Do Hoang",
+        "url": "https://linkedin.com/in/do-hoang-viet"
+      },
+      {
+        "date": "2026-08-21T00:00:00Z",
+        "position": 10,
+        "site_name": "linkedin.com",
+        "snippet": "in Information Technology, Computer Science, or Data Science.\n- At least 3+ years of professional experience in AI/ML, particularly in Natural Language Processing (NLP), Computer Vision (CV), and",
+        "title": "AI Engineer at Athena AI — Ho Chi Minh City, Vietnam | LinkedIn Jobs",
+        "url": "https://linkedin.com/jobs/view/ai-engineer-at-athena-ai-4464159830"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

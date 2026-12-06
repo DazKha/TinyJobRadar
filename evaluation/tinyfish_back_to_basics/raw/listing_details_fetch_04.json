@@ -1,0 +1,57 @@
+{
+  "captured_at": "2026-12-06T05:34:55.359822+00:00",
+  "input": [
+    {
+      "canonical_url": "https://tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+      "original_url": "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TMA Solutions",
+      "priority": 1,
+      "rank": 14,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    }
+  ],
+  "latency_ms": 3089,
+  "response": {
+    "results": [
+      {
+        "url": "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+        "final_url": "https://www.tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+        "title": "Chi tiết",
+        "description": "TMA tự hào là nơi làm việc tin cậy của 4,000 kỹ sư tài năng",
+        "language": "vi",
+        "text": "# TMA tự hào là nơi làm việc tin cậy của\n\n### 4,000 kỹ sư tài năng\n\n##### Senior Backend Developer\n\n* Số lượng: 1\n* Ngày hết hạn: 31/12/2026\n* 111 Nguyễn Đình Chính – Phường Cầu Kiệu –TP. Hồ Chí Minh\n* Tòa nhà TMA - Lô số 17, đường số 10, Khu Công viên phần mềm Quang Trung, Phường Trung Mỹ Tây, Thành phố Hồ Chí Minh.\n* Kinh nghiệm: Đã có kinh nghiệm\n\n**Job Description:**\n\nWe are looking for an experienced Senior Backend Developer to join our team. You will be responsible for designing, developing, and maintaining scalable and reliable backend systems across various domains such as networking, retail, e-commerce, and digital transformation.\n\n**Responsibilities:**\n\n* Design, develop, refactor, and maintain scalable, efficient, reusable, and reliable backend services and applications using Java, Node.js, or Python\n* Ensure high performance, scalability, security, reliability, and maintainability of backend systems\n* Design and develop RESTful APIs, microservices, and backend integrations with external systems and services\n* Collaborate closely with Frontend Developers, QA Engineers, DevOps Engineers, and Product Managers to deliver high-quality solutions\n* Participate in system architecture and technical design discussions and contribute to technical decision-making\n* Lead daily technical activities, coordinate with the Project Manager on technical planning, task breakdown, and estimation\n* Identify technical risks and propose appropriate solutions and improvements\n* Provide technical guidance and mentorship to junior and mid-level developers\n* Conduct code reviews and ensure coding standards, design principles, and best practices are followed\n* Troubleshoot complex technical issues and improve system performance, reliability, and scalability\n* Stay up to date with emerging backend technologies and propose improvements to development practices, architecture, and engineering processes\n\n**Required skills/Experience:**\n\n* Strong experience with Java, Node.js, or Python and relevant backend frameworks such as Spring Boot, NestJS, Express, FastAPI, or Django\n* Strong experience in developing RESTful APIs, microservices, and backend integrations\n* Experience with SQL and relational databases such as PostgreSQL, MySQL, SQL Server, or Oracle\n* Strong understanding of OOP, SOLID principles, design patterns, and software architecture\n* Experience with cloud platforms (Azure/AWS) and containerization technologies such as Docker is a plus\n* Experience with CI/CD and DevOps practices\n* Experience with Git and modern software development workflows\n* Strong problem-solving, communication, collaboration, and technical leadership skills\n* Experience with AI-assisted development tools such as GitHub Copilot, Claude, or similar tools is a plus\n\n**Years of experiences:**\n\n4+ years\n\n**Benefits/ Opportunity:**\n\n* Working in an international, dynamic and professional environment with many opportunities to develop career\n* Having opportunities of being trained oversea and working directly with oversea customer\n* A stable and rewarding position where your long-term commitment will be highly valued\n* Technical & Soft skills internal training courses\n* Many company activities (Sport and music festival, TMA Futsal league …) are held annually\n* Competitive salary and bonus\n* Total Health Care Insurance\n* Loan Fund\n* Team Building Fund",
+        "author": null,
+        "published_date": null,
+        "links": [
+          "https://www.tma.vn/",
+          "https://www.tma.vn/tuyen-dung",
+          "https://www.tma.vn/tai-sao-chon-tma",
+          "https://www.tma.vn/tin-tuc",
+          "https://www.tma.vn/hoi-dap",
+          "https://www.tma.vn/lien-he",
+          "https://www.tma.vn/tuyen-dung/ung-tuyen/senior-backend-developer-1081 ",
+          "https://www.tma-binhdinh.vn/",
+          "https://www.tmasolutions.vn",
+          "https://www.tmainnovation.vn",
+          " https://www.facebook.com/tmasolutions/",
+          "https://www.linkedin.com/in/wearetma/",
+          " https://www.tiktok.com/@tma_tech_group",
+          "https://www.youtube.com/@Tmasolutions"
+        ],
+        "iframe_links": [],
+        "latency_ms": 1004.6569900005125,
+        "format": "markdown"
+      }
+    ],
+    "errors": []
+  }
+}

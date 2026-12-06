@@ -1,0 +1,90 @@
+{
+  "captured_at": "2026-12-06T06:53:46.256875+00:00",
+  "strategy": "D_domain_restricted",
+  "request": {
+    "query": "AI Engineer Vietnam",
+    "language": "en",
+    "include_domains": [
+      "jobsgo.vn"
+    ]
+  },
+  "latency_ms": 3531,
+  "response": {
+    "query": "AI Engineer Vietnam",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "jobsgo.vn",
+        "snippet": "Kỹ thuật máy tính, Điện – Điện tử hoặc các ngành liên quan.\n- Có kiến thức về AI/Machine Learning/Deep Learning.\n- Có khả năng lập trình, ưu tiên Python.\n- Có kiến thức về xử lý dữ liệu và các thư",
+        "title": "Việc làm KỸ SƯ AI (AI ENGINEER) - Organ Việt Nam",
+        "url": "https://jobsgo.vn/viec-lam/ky-su-ai-ai-engineer-29690456342.html"
+      },
+      {
+        "position": 2,
+        "site_name": "jobsgo.vn",
+        "snippet": "Lương của AI Engineer tại Việt Nam hiện đang đứng đầu trong các nhóm ngành Công nghệ thông tin, thường cao hơn từ 20% đến 50% so với lập trình viên thông thường ...",
+        "title": "Tuyển dụng 28 việc làm Ai Engineer T12/2026",
+        "url": "https://jobsgo.vn/viec-lam-ai-engineer.html"
+      },
+      {
+        "date": "Aug 19, 2026",
+        "position": 3,
+        "site_name": "jobsgo.vn",
+        "snippet": "Công ty Reeracoen Vietnam tuyển AI Engineer (28390) tại Đồng Nai, lương 20 - 30 triệu VNĐ, kinh nghiệm 3 - 4 năm.",
+        "title": "Việc làm AI Engineer (28390) - Reeracoen Vietnam",
+        "url": "https://jobsgo.vn/viec-lam/ai-engineer-28390-28541238414.html"
+      },
+      {
+        "position": 4,
+        "site_name": "jobsgo.vn",
+        "snippet": "- **AI/ML:** PyTorch, OpenCV, LangChain, Ollama.\n- **Computer Vision:** YOLO, EfficientNet, ResNet.\n- **LLMs:** Llama 3, Phi-3, Mistral...\n- **OCR:** Tesseract, PaddleOCR.\n- **Edge AI:** NVIDIA Jetson",
+        "title": "Việc làm KỸ SƯ TRÍ TUỆ NHÂN TẠO (AI ENGINEER) - Công Ty TNHH Tư Vấn Nhân Sự Kokoro",
+        "url": "https://jobsgo.vn/viec-lam/ky-su-tri-tue-nhan-tao-ai-engineer-29444812232.html"
+      },
+      {
+        "position": 5,
+        "site_name": "jobsgo.vn",
+        "snippet": "# AI Engineer\n- Mức lương: **Thỏa thuận**\n- Địa điểm: ** Hồ Chí Minh**\n- Kinh nghiệm: **1 - 2 năm**\n- Bằng cấp: ** Cao Đẳng trở lên**\nHạn nộp hồ sơ: ** 27/12/2026 (Còn 28 ngày)**\nThời gian làm",
+        "title": "Việc làm AI Engineer - Công Ty Cổ Phần Công Nghệ Trivela",
+        "url": "https://jobsgo.vn/viec-lam/ai-engineer-29922467136.html"
+      },
+      {
+        "position": 6,
+        "site_name": "jobsgo.vn",
+        "snippet": "of AI Engineer with the job scopes and requirements below:\n- Research and develop AI / Deep Learning / Machine Learning applications for various business, product, service of Panasonic (Image",
+        "title": "Việc làm Senior AI Engineer - Panasonic Việt Nam",
+        "url": "https://jobsgo.vn/viec-lam/senior-ai-engineer-29867879556.html"
+      },
+      {
+        "position": 7,
+        "site_name": "jobsgo.vn",
+        "snippet": "# AI Engineer Từ 3 Năm\n- Mức lương: **Đến 30 triệu VNĐ**\n- Địa điểm: ** Hà Nội**\n- Kinh nghiệm: **Trên 3 năm**\n- Bằng cấp: ** Trung cấp - Nghề trở lên**\nHạn nộp hồ sơ: ** (Đã hết hạn)**\n## Chi Tiết",
+        "title": "Việc làm AI Engineer Từ 3 Năm - DIGITAL INNOVATION",
+        "url": "https://jobsgo.vn/viec-lam/ai-engineer-tu-3-nam-29203608455.html"
+      },
+      {
+        "position": 8,
+        "site_name": "jobsgo.vn",
+        "snippet": "### Mô tả công việc:\n- Participate in the development of AI, NLP, and Big Data technologies for company products such as chatbots, search engines, and data analysis systems.\n- Collect, clean, and",
+        "title": "Việc làm Junior AI Engineer - AVEPOINT VIETNAM COMPANY LTD.",
+        "url": "https://jobsgo.vn/viec-lam/junior-ai-engineer-29868286926.html"
+      },
+      {
+        "position": 9,
+        "site_name": "jobsgo.vn",
+        "snippet": "- Participate in the planning, development, and implementation of AI initiatives and projects.\n- Manage and coordinate AI development activities to ensure project quality and performance.\n-",
+        "title": "Việc làm AI Engineer - Manpower Việt Nam",
+        "url": "https://jobsgo.vn/viec-lam/ai-engineer-29172702651.html"
+      },
+      {
+        "position": 10,
+        "site_name": "jobsgo.vn",
+        "snippet": "and aligned with global engineering standards.\n- Successfully completing the program provides a pathway to full-time employment as an AI engineer at FPT Software.\n### Yêu cầu công việc:\n-",
+        "title": "Việc làm Fresher AI Engineer - FPT Software",
+        "url": "https://jobsgo.vn/viec-lam/fresher-ai-engineer-29552724545.html"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

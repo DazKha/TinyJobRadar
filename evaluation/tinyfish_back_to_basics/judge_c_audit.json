@@ -1,0 +1,230 @@
+{
+  "judge": "C",
+  "reviewed_at": "2026-12-06T05:54:08Z",
+  "scope": "Independent audit of the saved TinyFish listing pass, offline replay, and 31 saved detail responses only. No network/provider calls; prior archived source counts excluded. Fit judgments are model-based reference assessments, not hiring ground truth.",
+  "audited_source_metrics": {
+    "live_listing_pass": {
+      "configured_listing_urls": 10,
+      "successful_listing_pages": 9,
+      "listing_errors": [
+        {
+          "source": "JobsGO",
+          "error": "bot_blocked"
+        }
+      ],
+      "listing_links_across_successful_pages": 801,
+      "live_globally_unique_posting_urls": 32,
+      "detail_urls_attempted": 31,
+      "detail_fetch_errors": 0
+    },
+    "offline_replay": {
+      "provider_calls": 0,
+      "unique_candidate_posting_urls": 76,
+      "topcv_listing_url_leads": 44,
+      "topcv_detail_fetches": 0,
+      "note": "The replay adds 44 TopCV URLs to the 32 live non-TopCV posting URLs; the benchmark_results globally_unique_posting_urls value of 32 is the live-pass scope, not the replay total."
+    },
+    "per_source": [
+      {
+        "source": "JobsGO",
+        "listing_links": 0,
+        "replay_individual_urls": 0,
+        "detail_attempts": 0,
+        "finding": "Listing fetch bot-blocked."
+      },
+      {
+        "source": "TopCV",
+        "listing_links": 545,
+        "replay_individual_urls": 44,
+        "detail_attempts": 0,
+        "finding": "URLs only; no JD verification."
+      },
+      {
+        "source": "Glints",
+        "listing_links": 86,
+        "replay_individual_urls": 28,
+        "detail_attempts": 28,
+        "substantive_jds": 28,
+        "flagged_valid_extractions": 5,
+        "known_active_status": 0,
+        "hcmc_apply_or_consider": 2
+      },
+      {
+        "source": "VietnamWorks",
+        "listing_links": 7,
+        "replay_individual_urls": 0,
+        "detail_attempts": 0
+      },
+      {
+        "source": "Anduin",
+        "listing_links": 25,
+        "replay_individual_urls": 0,
+        "detail_attempts": 0
+      },
+      {
+        "source": "GeoComply",
+        "listing_links": 71,
+        "replay_individual_urls": 0,
+        "detail_attempts": 0
+      },
+      {
+        "source": "FPT Software",
+        "listing_links": 25,
+        "replay_individual_urls": 1,
+        "detail_attempts": 1,
+        "substantive_jds": 1,
+        "known_active_status": 1,
+        "hcmc_apply_or_consider": 0
+      },
+      {
+        "source": "TMA Solutions",
+        "listing_links": 25,
+        "replay_individual_urls": 3,
+        "detail_attempts": 2,
+        "substantive_jds": 2,
+        "flagged_valid_extractions": 1,
+        "known_active_status": 2,
+        "hcmc_apply_or_consider": 1
+      },
+      {
+        "source": "VNG Careers",
+        "listing_links": 5,
+        "replay_individual_urls": 0,
+        "detail_attempts": 0
+      },
+      {
+        "source": "Zalo Careers",
+        "listing_links": 12,
+        "replay_individual_urls": 0,
+        "detail_attempts": 0
+      }
+    ],
+    "glints_redirect_distribution": {
+      "detail_pages": 28,
+      "redirected_to_indonesia_region": 22,
+      "redirected_to_singapore_region": 1,
+      "vietnam_region": 5,
+      "hcmc_in_vietnam_region": 2,
+      "hanoi_in_vietnam_region": 3
+    }
+  },
+  "extraction_or_fit_corrections": [
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/de456d8d-dbed-403e-befc-d9a53be5592a",
+      "current": "95 / Apply",
+      "audit": "Lower to roughly 78 / Consider pending confirmation. HCMC and AI internship scope fit, but the posting has a 19–22 age band, 4–5 days weekly for 3–6 months, and unusually high ownership/mentoring expectations; the supplied summary leaves availability and eligibility unresolved."
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-executive/dcb33474-a67c-4a3a-bf53-8e5db5146213",
+      "current": "89 / Consider",
+      "audit": "Reduce to roughly 70–75 / Consider. The LLM, RAG, agent, OCR, and API work is closely aligned, but 1–2 years of professional AI work and production/client delivery are stated requirements and are not established in the supplied profile summary."
+    },
+    {
+      "url": "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+      "current": "79 / Consider",
+      "audit": "The technical and HCMC match is real, but 5+ years in ML/data science, 2+ years in GenAI, and a shipped AI product are explicit requirements. If the referenced junior/final-year profile applies, lower to about 45–55 / Skip or low-priority review."
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/artificial-intelligence-ai-digital-business-specialist-intern/0a105169-3199-4355-ad0a-728ea7c1a5f5",
+      "current": "30 / Skip",
+      "audit": "Keep Skip. The substantive duties are AI-assisted digital marketing/content and campaign support, and the role is on-site in Surabaya; the AI wording does not make it an AI engineering job."
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/fullstack-ai-developer/5f6b0479-6791-4fdf-8bc8-c8a8cba39d62",
+      "current": "41 / Skip",
+      "audit": "Keep Skip. The JD primarily asks for general full-stack web/API/database work with no concrete AI engineering scope, and it is on-site in Tulungagung."
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/senior-ai-engineer/aa241d18-2487-4dc7-9070-8c4435e52fe8",
+      "current": "39 / Skip",
+      "audit": "Keep Skip. The extracted JD/location are supported, but the 3–5 year senior role is in Hanoi and centers on computer vision/image processing rather than the HCMC LLM/backend target."
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/a7e6fb55-65af-464b-8c29-6f2327c90ee6",
+      "current": "82 / Consider; extraction_valid=false",
+      "audit": "The raw page has a complete title, employer, Jakarta location, internship requirements, and substantive JD. The false extraction flag appears inconsistent with those visible fields if it means parse correctness; keep it excluded from HCMC recommendations because the job is on-site in West Jakarta."
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/0bb7fe93-0df2-4ad9-90dc-127482614838",
+      "current": "81 / Consider; extraction_valid=false",
+      "audit": "The raw page supports the Singapore employer, hybrid arrangement, and complete AI JD, so the false extraction flag should not be conflated with geographic relevance. It is outside HCMC and should not rank as a local opportunity."
+    }
+  ],
+  "false_positives": [
+    {
+      "source": "Glints HCMC-filtered search",
+      "finding": "The query returned 22 Indonesia-region pages, one Singapore page, and three Hanoi pages alongside only two HCMC listings. Fifteen of the 26 non-HCMC detail records still carry Consider labels; these are false positives for an HCMC opportunity list even where the role itself matches AI skills.",
+      "representative_urls": [
+        "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/a7e6fb55-65af-464b-8c29-6f2327c90ee6",
+        "https://glints.com/vn/opportunities/jobs/ai-llm-engineer/a68f704f-e3a4-47dc-a4cc-0d1c7a902998",
+        "https://glints.com/vn/opportunities/jobs/ai-and-software-engineer/66981f33-bd39-43e8-a600-55c84992dfd7",
+        "https://glints.com/vn/opportunities/jobs/ai-engineer/0bb7fe93-0df2-4ad9-90dc-127482614838",
+        "https://glints.com/vn/opportunities/jobs/gen-ai-developer/66a4a9f5-c923-4d69-8704-c21a67cefeb3"
+      ],
+      "correction": "Apply a hard location gate to the user-facing Apply/Consider set, or expose skill fit separately from HCMC eligibility. Do not trust the /vn URL or locationName query as proof of location."
+    },
+    {
+      "source": "Glints",
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/a7e6fb55-65af-464b-8c29-6f2327c90ee6",
+      "current": "82 / Consider",
+      "finding": "The supplied rejected sample is technically relevant but explicitly on-site in Kebon Jeruk, West Jakarta; it is not a useful HCMC opportunity. Treat as Skip for this location-scoped feed."
+    }
+  ],
+  "missed_or_unverified_leads": [
+    {
+      "source": "TMA Solutions",
+      "url": "https://tma.vn/tuyen-dung/chi-tiet/technical-architect-ai-first-platform-development-1088",
+      "finding": "A third individual TMA posting URL was recovered by replay but not fetched. The title slug suggests an AI-first platform architecture role; JD, location, seniority, and vacancy status remain unverified."
+    },
+    {
+      "source": "TopCV",
+      "urls": [
+        "https://topcv.vn/viec-lam/agentic-ai-expert/2353063.html",
+        "https://topcv.vn/viec-lam/ai-engineer/2342094.html",
+        "https://topcv.vn/viec-lam/ai-engineer-agentic-ai-llm-product-signing-bonus/2368140.html",
+        "https://topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-llm-model/2284624.html",
+        "https://topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html"
+      ],
+      "finding": "Promising title-slug leads in the 44 replayed TopCV URLs. The raw listing provides no verified JD or structured title/employer/location/status for these links; do not count them as jobs or useful opportunities yet."
+    }
+  ],
+  "freshness_findings": [
+    {
+      "finding": "All 28 Glints detail records have published_date=null and no vacancy-level posting or expiry date in the saved output. Their availability=unknown is appropriate; page fetch success does not prove an open vacancy."
+    },
+    {
+      "url": "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+      "finding": "The source states expiry 31/12/2026; active as of the 2026-12-06 capture, subject to the source date being current."
+    },
+    {
+      "url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+      "finding": "The source states posted 28/11/2026 and apply before 26/02/2027; active as of capture, but located in Nha Trang rather than HCMC."
+    },
+    {
+      "finding": "TopCV URLs were not fetched, so listing freshness and availability cannot be assessed."
+    }
+  ],
+  "unsupported_claims": [
+    {
+      "claim": "Any TopCV lead is an active, HCMC-located or suitable job.",
+      "reason": "Only listing URLs/snippets were replayed; titles, employers, locations, JDs, and vacancy status were not verified."
+    },
+    {
+      "claim": "The Glints location filter reliably restricted results to Ho Chi Minh City.",
+      "reason": "Saved detail URLs resolve across Indonesia, Singapore, Hanoi, and HCMC; the source query parameter is not location evidence."
+    },
+    {
+      "claim": "The candidate satisfies age, degree, professional-experience, production-delivery, or internship-availability requirements.",
+      "reason": "The audit packet does not include primary candidate evidence for these attributes; keep them conditional and preserve the listed unknowns."
+    },
+    {
+      "claim": "The 5 Glints extraction_valid=true count measures the number of successfully fetched or substantive JDs.",
+      "reason": "All 28 Glints raw detail responses contain substantial job text; inspected false-flag examples Qonex and Aivelon also have correctly extractable core metadata. Clarify whether the flag means extraction correctness or target eligibility before interpreting this metric."
+    },
+    {
+      "claim": "No relevant jobs exist at sources with zero replayed individual URLs.",
+      "reason": "The pass found no valid individual posting URLs there; it did not establish a complete source inventory. JobsGO was blocked, and other listing pages may expose only navigation or generic links."
+    }
+  ],
+  "overall_conclusion": "The live counts reconcile when the 32 direct live posting URLs are kept distinct from the 76 URLs after offline replay; TopCV contributes 44 unverified URL leads and no detail fetches. The strongest confirmed HCMC matches are the Edtronaut intern and Reputyze AI Engineer Executive, with TMA AI Engineer a real HCMC technical match but a pronounced 5+ year experience gap. Glints location precision is poor: just 2 of 28 detail pages are HCMC, while many non-HCMC records are still labeled Consider. Vacancy status remains unknown for Glints and TopCV; only the fetched FPT and TMA pages provide date-based active evidence."
+}

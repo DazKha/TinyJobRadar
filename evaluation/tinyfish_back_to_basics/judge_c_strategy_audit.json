@@ -1,0 +1,145 @@
+{
+  "judge": "C",
+  "reviewed_at": "2026-12-06",
+  "scope": "Independent audit of strategy_comparison_results.json, strategy_comparison_judge_input.json, 14 raw search responses, and seven raw detail batches. No provider calls, Jev predictions, or Judge A/B outputs used.",
+  "query_source_counts": {
+    "raw_search_responses": 14,
+    "queries": 14,
+    "results_per_query": 10,
+    "total_results": 140,
+    "strategies": {
+      "A_english": {"queries": 3, "results": 30, "valid_posting_url_occurrences": 9, "unique_urls": 9},
+      "B_vietnamese": {"queries": 3, "results": 30, "valid_posting_url_occurrences": 11, "unique_urls": 11},
+      "C_broad_role_location": {"queries": 4, "results": 40, "valid_posting_url_occurrences": 23, "unique_urls": 23},
+      "D_domain_restricted": {"queries": 4, "results": 40, "valid_posting_url_occurrences": 31, "unique_urls": 31, "overlap_duplicates": 2}
+    },
+    "global_dedup": {
+      "valid_url_occurrences": 74,
+      "unique_search_urls": 72,
+      "cross_strategy_duplicates": [
+        "https://jobsgo.vn/viec-lam/fresher-ai-engineer-29552724545.html",
+        "https://jobsgo.vn/viec-lam/ai-engineer-29922467136.html"
+      ],
+      "search_to_pending_listing_matches": 0,
+      "matches_to_previously_verified_urls": 1,
+      "global_candidates_before_fetch": 117,
+      "selected_detail_attempts": {"pending_listing": 45, "new_search": 25, "total": 70},
+      "unique_unverified_urls_not_fetched": 46
+    },
+    "detail_fetches": {"batches": 7, "successful_responses": 61, "errors": 9},
+    "detail_host_counts": {
+      "topcv.vn": 47,
+      "glints.com": 4,
+      "linkedin.com": 3,
+      "jobsgo.vn": 3,
+      "facebook.com": 2,
+      "monster.com.vn": 2,
+      "vn.linkedin.com": 2,
+      "one_each": ["tma.vn", "vinuni.edu.vn", "cv.talentnetwork.vn", "jobs.nvidia.com", "jobstore.com", "klerio.vn", "manpower.com"]
+    }
+  },
+  "strategy_assessment": [
+    {"strategy": "A_english", "assessment": "Highest verified role relevance in this sample: Klerio junior AI/ML and a HCMC LLM/agent post. Other fetched results included a closed internship and a rate-limited LinkedIn lead."},
+    {"strategy": "B_vietnamese", "assessment": "Search found a promising HCMC 1–2 year JobsGo lead, but only one B candidate was selected for detail fetch; the lead itself remains snippet-only."},
+    {"strategy": "C_broad_role_location", "assessment": "Largest breadth after D, but yielded a middle-level HCMC post and broad/noisy results; promising HCMC/remote hits remain unverified."},
+    {"strategy": "D_domain_restricted", "assessment": "Highest URL volume, with two cross-strategy duplicates. Fetched Glints roles were closed, and a duplicated locale path represents one vacancy, not two."}
+  ],
+  "audit_adjusted_shortlist": [
+    {
+      "status": "Needs Review; not confirmed actionable",
+      "url": "https://klerio.vn/en/jobs/ai-engineer",
+      "role": "Junior AI/ML Engineer, NLP and on-device models",
+      "reason": "Fetched JD describes 0–2 years and accepts thesis, research, or personal projects; strong early-career technical match. HCMC/remote eligibility, current availability, and posting date are not evidenced."
+    },
+    {
+      "status": "Needs Review; verify employer and freshness",
+      "url": "https://facebook.com/groups/1740918506176255/posts/4462525007348911",
+      "role": "Junior/Middle LLM and Agentic Engineer",
+      "reason": "Post describes a District 3 HCMC role and hands-on LLM/Python/RAG work with a one-year minimum, matching the target reasonably well. Employer is not named in the post, application uses Gmail, and no posting date or open status is shown."
+    },
+    {
+      "status": "Lower-priority review; likely seniority stretch",
+      "url": "https://facebook.com/groups/miaigroup/posts/2275549236549669",
+      "role": "AI Engineer Middle, HCMC",
+      "reason": "HCMC/Tân Bình and LLM/CV work are relevant, but the post asks for two years and is explicitly middle-level; employer and vacancy freshness are unverified."
+    }
+  ],
+  "extraction_or_fit_corrections": [
+    {
+      "url": "https://jobs.nvidia.com/careers/job/893392097259",
+      "correction": "The NVIDIA TAO intern response has a very large text length and a generic careers page title, but no identifiable TAO vacancy JD. Treat as an unusable fetch, not a verified job."
+    },
+    {
+      "url": "https://www.topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html",
+      "correction": "Despite the AI Engineer title, the listing centers video-production and multimedia tooling in Bắc Ninh; it is not a strong AI/ML engineering fit or HCMC/remote match."
+    },
+    {
+      "url": "https://www.topcv.vn/viec-lam/nhan-vien-hanh-chinh-gan-nhan-du-lieu-hinh-anh-ai-khong-yeu-cau-kinh-nghiem/2309792.html",
+      "correction": "AI in the title refers to manual image labeling/admin, not AI engineering."
+    },
+    {
+      "url": "https://www.topcv.vn/viec-lam/nhan-vien-kinh-doanh-b2b-ai-phan-mem-tai-thu-duc-tp-ho-chi-minh/2310006.html",
+      "correction": "HCMC and AI appear in the title, but duties are B2B sales rather than engineering."
+    },
+    {
+      "url": "https://www.topcv.vn/viec-lam/ai-marketing-remote/2368525.html",
+      "correction": "Remote/AI title is misleading for this profile: the role is marketing and asks for three years, not AI engineering."
+    },
+    {
+      "url": "https://www.topcv.vn/viec-lam/content-creator-intern-ai-product/2371369.html",
+      "correction": "Internship and AI product wording do not change that this is content creation, not AI engineering."
+    }
+  ],
+  "false_positives": [
+    {
+      "url": "https://glints.com/id/en/opportunities/jobs/ai-augmented-product-engineer/5c7c73f8-ebf1-4028-b872-874a534a736a",
+      "reason": "The Indonesian-path URL redirects to the Vietnam path, but the fetched page marks the HCMC Sapawoo role closed and asks for 3–5 years; the original path is not evidence of an Indonesia vacancy."
+    },
+    {
+      "url": "https://glints.com/vn/en/opportunities/jobs/ai-agent/c8d3da53-f361-4a7d-ba18-a631d8db6795",
+      "reason": "Penguin Secret Agency role is marked closed and asks for deep agent/RL/post-training expertise; likely beyond early-career scope."
+    },
+    {
+      "url": "https://glints.com/vn/en/opportunities/jobs/ai-engineer-junior-middle-level/9c049c49-5091-40eb-9166-c063cc5a5932",
+      "reason": "BIN AI Engineer is explicitly closed; listed experience asks exceed a fresh-graduate profile."
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-agent/c8d3da53-f361-4a7d-ba18-a631d8db6795",
+      "reason": "Same Penguin vacancy UUID as the /vn/en/ URL; global URL dedup did not collapse locale aliases, so it must not count as a second job."
+    }
+  ],
+  "missed_or_unverified_leads": [
+    {"url": "https://jobsgo.vn/viec-lam/ai-engineer-29922467136.html", "reason": "Search snippet says Trivela AI Engineer, HCMC, 1–2 years; promising, but no JD fetch in this sample."},
+    {"url": "https://facebook.com/groups/cse.hcmut/posts/3639913822807350", "reason": "Snippet suggests a HCMC hybrid or remote AI internship; employer, requirements, and availability unverified."},
+    {"url": "https://fptjobs.com/thuc-tap-sinh-ai-engineer-21210", "reason": "AI anomaly-detection internship snippet; location, complete JD, and status unverified."},
+    {"url": "https://itviec.com/it-jobs/junior-ai-engineer-llm-python-machine-learning-truong-minh-thinh-technology-joint-stock-company-3200", "reason": "Direct-looking junior LLM role surfaced in search but was not selected for detail fetch; location and status unverified."},
+    {"url": "https://careers.hitachi.com/ai-engineer/job/R0144762", "reason": "Search snippet points to an HCMC AI Engineer opening; seniority, JD fit, and current availability unverified."},
+    {"url": "https://vn.linkedin.com/jobs/view/ai-automation-engineer-remote-at-jobs-ai-4408090955", "reason": "Snippet claims remote AI-agent automation work; employer, experience level, and status unverified."},
+    {"url": "https://glints.com/vn/en/opportunities/jobs/ai-engineer/461c72be-d77e-409e-ab66-394fe2b03950", "reason": "Snippet suggests HCMC Autonomous/EdgeAI engineering; no full JD or status verified."},
+    {"url": "https://glints.com/vn/opportunities/jobs/applied-ai-engineer/fe2098e7-18e4-4132-80de-726eaf310e13", "reason": "Snippet suggests HCMC production LLM work; seniority and status unknown."}
+  ],
+  "fetch_failures": [
+    {"url": "https://linkedin.com/jobs/view/senior-ai-engineer-genai-at-masan-group-4463814587", "issue": "HTTP 999 bot block"},
+    {"url": "https://jobsgo.vn/viec-lam/fresher-ai-engineer-29552724545.html", "issue": "bot blocked"},
+    {"url": "https://jobsgo.vn/viec-lam/junior-ai-engineer-29868286926.html", "issue": "bot blocked"},
+    {"url": "https://jobstore.com/vn/job/l25296698/ai-automation-engineer-job", "issue": "bot blocked"},
+    {"url": "https://linkedin.com/jobs/view/ai-engineer-internship-tech-startup-onsite-hcmc-only-at-edtronaut-ai-4437557354", "issue": "HTTP 429"},
+    {"url": "https://linkedin.com/jobs/view/back-end-developer-python-at-ant-tech-recruitment-4117486004", "issue": "HTTP 404"},
+    {"url": "https://vn.linkedin.com/jobs/view/ai-engineering-intern-speech-recognition-2026-ai-engineering-intern-speech-recognition-2026-at-nvidia-4339410219", "issue": "HTTP 404"},
+    {"url": "https://vn.linkedin.com/jobs/view/junior-middle-ai-engineer-cv-llm-at-htsc-4409774442", "issue": "HTTP 404"},
+    {"url": "https://jobsgo.vn/viec-lam/ky-su-ai-ai-engineer-29690456342.html", "issue": "bot blocked"}
+  ],
+  "freshness_findings": [
+    "TinyFetch published_date is null for all 70 detail attempts; posting_date_evidence appears only for the Manpower page, dated 2026-06-24, which itself says the job is no longer available.",
+    "DHL AI Testing Intern fetch says the opening is unavailable or expired. CareerViet Project cum AI says expired despite a table deadline of 2026-12-30; treat the contradictory page as closed/unverified.",
+    "Innotech AI Engineer Intern says it is no longer accepting applications. TopCV AI Power internship shows a 2026-08-31 deadline, before the 2026-12-06 capture. Neither is actionable now based on supplied evidence.",
+    "Some TopCV pages show future deadlines, but their roles are in Hanoi/Da Nang or require several years; a future deadline alone does not establish fit or live availability."
+  ],
+  "unsupported_claims": [
+    "Structured company and location fields are null for all 70 detail records. Confirm company/location from page text, not these extracted fields or search titles alone.",
+    "A successful fetch is not evidence that a vacancy remains open. Closed/unavailable pages and undated posts must stay out of an active-job count.",
+    "Two TopCV detail records have null extracted titles despite page text; NVIDIA's large generic page also inflates character/heading heuristics without supplying a JD.",
+    "Search snippets for the 46 unfetched URLs are leads, not verified JDs or useful opportunities; do not assign fit or active status as if detail text was checked."
+  ],
+  "overall_conclusion": "Counts and URL-level global dedup reconcile: 14 queries / 140 results, 74 valid URL occurrences / 72 unique search URLs, and 117 pre-fetch candidates. URL dedup misses at least one Glints locale alias for the same closed vacancy. The comparison yields two plausible high-fit role leads (Klerio and a HCMC LLM/agent group post), but neither has verified current availability and location eligibility together; therefore no role is confirmed actionable. Treat remaining snippet-only matches and successful-but-closed or generic fetches as unverified, not active opportunities. These are model-based reference judgments, not hiring ground truth."
+}

@@ -1,0 +1,90 @@
+{
+  "captured_at": "2026-12-06T06:53:52.798417+00:00",
+  "strategy": "D_domain_restricted",
+  "request": {
+    "query": "AI Engineer HCMC",
+    "language": "en",
+    "include_domains": [
+      "glints.com"
+    ]
+  },
+  "latency_ms": 3188,
+  "response": {
+    "query": "AI Engineer HCMC",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "glints.com",
+        "snippet": "## [AI Engineer](/vn/en/opportunities/jobs/ai-engineer/96765a73-ebd6-4e1d-a3b0-4e95664f19d4?utm_referrer=explore&traceInfo=3626c6c6-9d4d-4455-86cc-e2ba79b1fcc7)",
+        "title": "Job Vacancy & Opportunities in Vietnam August 2026 | Glints TapLoker",
+        "url": "https://glints.com/vn/en/find-jobs/tim-viec-lam-ai-engineer"
+      },
+      {
+        "position": 2,
+        "site_name": "glints.com",
+        "snippet": "## [AI Engineer](https://glints.com/vn/opportunities/jobs/ai-engineer/2ad2ee15-8b0e-4d44-85a6-2ea3e168a1fa?utm_referrer=explore&traceInfo=ab846dc7-507e-4257-acbf-b2f9c6287e2b)\n₫ 15-40 Tr",
+        "title": "Tuyển dụng, tìm việc nhanh, việc làm 24h mới nhất tại Glints",
+        "url": "https://glints.com/vn/find-jobs/tim-viec-lam-ai-engineer"
+      },
+      {
+        "position": 3,
+        "site_name": "glints.com",
+        "snippet": "We are looking for an experienced AI Engineer who is familiar with various AI technologies, including Language Models (LLM) and Stable Diffusion. The ideal candidate will have experience in training,",
+        "title": "AI Engineer Jobs at Alpha Panda, Quận Bốn (Closed) | Glints",
+        "url": "https://glints.com/vn/en/opportunities/jobs/ai-engineer/f7d6f582-0f0f-424b-bd91-fa6a3b96ce44"
+      },
+      {
+        "date": "AI Engineer",
+        "position": 4,
+        "site_name": "glints.com",
+        "snippet": "Autonomous. Full-time | Ho Chi Minh City, Vietnam. Overview. Join Autonomous to develop and deploy AI solutions on our EdgeAI Server.",
+        "title": "AI Engineer Jobs at Autonomous Inc, Quận ...",
+        "url": "https://glints.com/vn/en/opportunities/jobs/ai-engineer/461c72be-d77e-409e-ab66-394fe2b03950"
+      },
+      {
+        "position": 5,
+        "site_name": "glints.com",
+        "snippet": "- AI/LLM: Đã xây dựng LLM application trong production; Prompt Engineering, structured output, tool calling, token/context optimization, hallucination mitigation và evaluation.\n\nXuân Hòa, TP. HCM.",
+        "title": "Tuyển Applied AI Engineer tại CÔNG TY CỔ PHẦN CÔNG NGHỆ BYTE ở Quận Ba | Glints",
+        "url": "https://glints.com/vn/opportunities/jobs/applied-ai-engineer/fe2098e7-18e4-4132-80de-726eaf310e13"
+      },
+      {
+        "position": 6,
+        "site_name": "glints.com",
+        "snippet": "and concise communication.\n**Work Time:**\nMon–Fri: 9:00–17:30 (1.5h lunch break)\nSat morning (remote): 8:00–12:00\n**Address:** Tropic Garden A2 - 56 Street No.66, An Khanh Ward, HCMC",
+        "title": "AI Agent Jobs at Penguin Secret Agency PTE, LTD, Quận Hai | Glints",
+        "url": "https://glints.com/vn/en/opportunities/jobs/ai-agent/c8d3da53-f361-4a7d-ba18-a631d8db6795"
+      },
+      {
+        "position": 7,
+        "site_name": "glints.com",
+        "snippet": "at DISION Tech\n**Overview**\nWe are looking for a **Full-Stack Vibe Coder / AI Developer** who is passionate about building modern\n\n**Work Location**\n- 26 Luong Dinh Cua, Binh Trung Ward, HCMC.",
+        "title": "Full‑Stack Vibe Coder / AI Developer Jobs at DISION Tech, Quận Hai | Glints",
+        "url": "https://glints.com/opportunities/jobs/fullstack-vibe-coder-ai-developer/6649d069-da33-4b25-8316-a1ecaee56f2c"
+      },
+      {
+        "position": 8,
+        "site_name": "glints.com",
+        "snippet": "and concise communication.\n**Work Time:**\nMon–Fri: 9:00–17:30 (1.5h lunch break)\nSat morning (remote): 8:00–12:00\n**Address:** Tropic Garden A2 - 56 Street No.66, An Khanh Ward, HCMC",
+        "title": "Tuyển AI Agent tại Penguin Secret Agency PTE, LTD ở Quận Hai | Glints",
+        "url": "https://glints.com/vn/opportunities/jobs/ai-agent/c8d3da53-f361-4a7d-ba18-a631d8db6795"
+      },
+      {
+        "position": 9,
+        "site_name": "glints.com",
+        "snippet": "thời gian.\n- Giới tính: Nam/Nữ.\n- Độ tuổi: 22-35.\n**II.\n\nTập đoàn có trụ sở tại TP. HCM (Việt Nam) và mở rộng quốc tế với các văn phòng đại diện tại Singapore, HongKong, Lithuania, Canada, Hoa Kỳ.",
+        "title": "AI Engineer (Junior-Middle Level) Jobs at BIN CORPORATION GROUP, Quận Bảy | Glints",
+        "url": "https://glints.com/vn/en/opportunities/jobs/ai-engineer-junior-middle-level/9c049c49-5091-40eb-9166-c063cc5a5932"
+      },
+      {
+        "position": 10,
+        "site_name": "glints.com",
+        "snippet": "# AI-Augmented Product Engineer\n**Full-time · Ho Chi Minh City · SAPAWOO Vietnam**\n---\n## Who We Are\nWe're building the software that runs Vietnam's spa industry.\nWe're early. We're small. We",
+        "title": "AI-Augmented Product Engineer Jobs at sapawoo, Quận Một | Glints",
+        "url": "https://glints.com/id/en/opportunities/jobs/ai-augmented-product-engineer/5c7c73f8-ebf1-4028-b872-874a534a736a"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

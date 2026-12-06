@@ -1,0 +1,846 @@
+{
+  "mode": "offline_replay_from_saved_tinyfetch_output",
+  "provider_calls": 0,
+  "replayed_at": "2026-12-06T06:53:03.228655+00:00",
+  "source_metrics": [
+    {
+      "source": "JobsGO",
+      "listing_url": "https://jobsgo.vn/viec-lam-ai.html",
+      "listing_links": 0,
+      "valid_individual_posting_urls": 0,
+      "unique_individual_posting_urls": 0
+    },
+    {
+      "source": "TopCV",
+      "listing_url": "https://www.topcv.vn/tim-viec-lam-ai",
+      "listing_links": 545,
+      "valid_individual_posting_urls": 44,
+      "unique_individual_posting_urls": 44
+    },
+    {
+      "source": "Glints",
+      "listing_url": "https://glints.com/vn/opportunities/jobs/explore?keyword=AI%20Engineer&locationName=Ho%20Chi%20Minh%20City",
+      "listing_links": 86,
+      "valid_individual_posting_urls": 28,
+      "unique_individual_posting_urls": 28
+    },
+    {
+      "source": "VietnamWorks",
+      "listing_url": "https://www.vietnamworks.com/ai-kv",
+      "listing_links": 7,
+      "valid_individual_posting_urls": 0,
+      "unique_individual_posting_urls": 0
+    },
+    {
+      "source": "Anduin",
+      "listing_url": "https://anduintransact.com/careers/",
+      "listing_links": 25,
+      "valid_individual_posting_urls": 0,
+      "unique_individual_posting_urls": 0
+    },
+    {
+      "source": "GeoComply",
+      "listing_url": "https://www.geocomply.com/careers/",
+      "listing_links": 71,
+      "valid_individual_posting_urls": 0,
+      "unique_individual_posting_urls": 0
+    },
+    {
+      "source": "FPT Software",
+      "listing_url": "https://career.fpt-software.com/jobs-search",
+      "listing_links": 25,
+      "valid_individual_posting_urls": 1,
+      "unique_individual_posting_urls": 1
+    },
+    {
+      "source": "TMA Solutions",
+      "listing_url": "https://www.tma.vn/tuyen-dung/viec-lam",
+      "listing_links": 25,
+      "valid_individual_posting_urls": 3,
+      "unique_individual_posting_urls": 3
+    },
+    {
+      "source": "VNG Careers",
+      "listing_url": "https://career.vng.com.vn/en/job-search",
+      "listing_links": 5,
+      "valid_individual_posting_urls": 0,
+      "unique_individual_posting_urls": 0
+    },
+    {
+      "source": "Zalo Careers",
+      "listing_url": "https://zalo.careers/job-list",
+      "listing_links": 12,
+      "valid_individual_posting_urls": 0,
+      "unique_individual_posting_urls": 0
+    }
+  ],
+  "total_listing_links": 801,
+  "global_unique_candidate_urls": 76,
+  "candidate_urls_not_previously_fetched": [
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-hanh-chinh-gan-nhan-du-lieu-hinh-anh-ai-khong-yeu-cau-kinh-nghiem/2309792.html",
+      "original_url": "https://www.topcv.vn/viec-lam/nhan-vien-hanh-chinh-gan-nhan-du-lieu-hinh-anh-ai-khong-yeu-cau-kinh-nghiem/2309792.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 73,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-content-production-chuyen-vien-san-xuat-noi-dung-ai-1-nam-kinh-nghiem-thu-nhap-tu-12-trieu-tro-len/2369348.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-content-production-chuyen-vien-san-xuat-noi-dung-ai-1-nam-kinh-nghiem-thu-nhap-tu-12-trieu-tro-len/2369348.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 76,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/sale-ai-luong-cung-12tr-linh-dong-thoi-gian-data-co-san-review-thang-tien-3-thang-startup-von-dau-tu-nuoc-ngoai/2365733.html",
+      "original_url": "https://www.topcv.vn/viec-lam/sale-ai-luong-cung-12tr-linh-dong-thoi-gian-data-co-san-review-thang-tien-3-thang-startup-von-dau-tu-nuoc-ngoai/2365733.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 78,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 2,
+      "rank": 81,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-sales-giai-phap-ai-ban-hang-tuyen-nu-nghi-thu-7-chu-nhat-ha-noi/2369541.html",
+      "original_url": "https://www.topcv.vn/viec-lam/nhan-vien-kinh-doanh-sales-giai-phap-ai-ban-hang-tuyen-nu-nghi-thu-7-chu-nhat-ha-noi/2369541.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 85,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-marketing-remote/2368525.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-marketing-remote/2368525.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 88,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thiet-ke-video-ai-quan-7-ho-chi-minh-luong-co-ban-10-15-trieu-thuong-thu-nhap-upto-20-trieu-toi-thieu-1-nam-kinh-nghiem/2041183.html",
+      "original_url": "https://www.topcv.vn/viec-lam/thiet-ke-video-ai-quan-7-ho-chi-minh-luong-co-ban-10-15-trieu-thuong-thu-nhap-upto-20-trieu-toi-thieu-1-nam-kinh-nghiem/2041183.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 91,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/render-ai-imagery-lead-truong-nhom-render-ung-dung-ai-thu-nhap-hap-dan-kinh-nghiem-tu-2-nam-tieng-anh-thanh-thao-dong-nai/2360591.html",
+      "original_url": "https://www.topcv.vn/viec-lam/render-ai-imagery-lead-truong-nhom-render-ung-dung-ai-thu-nhap-hap-dan-kinh-nghiem-tu-2-nam-tieng-anh-thanh-thao-dong-nai/2360591.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 93,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/agentic-ai-expert/2353063.html",
+      "original_url": "https://www.topcv.vn/viec-lam/agentic-ai-expert/2353063.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 99,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/senior-data-analyst-ai-products/2370997.html",
+      "original_url": "https://www.topcv.vn/viec-lam/senior-data-analyst-ai-products/2370997.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 107,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer/2342094.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-engineer/2342094.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 110,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chinh-sua-hinh-anh-photo-retoucher-image-editor-photoshop-indesign-ai/2357380.html",
+      "original_url": "https://www.topcv.vn/viec-lam/chinh-sua-hinh-anh-photo-retoucher-image-editor-photoshop-indesign-ai/2357380.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 112,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-sales-b2b-giai-phap-ai-bdr-sdr/2347853.html",
+      "original_url": "https://www.topcv.vn/viec-lam/nhan-vien-kinh-doanh-sales-b2b-giai-phap-ai-bdr-sdr/2347853.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 114,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-b2b-ai-phan-mem-tai-thu-duc-tp-ho-chi-minh/2310006.html",
+      "original_url": "https://www.topcv.vn/viec-lam/nhan-vien-kinh-doanh-b2b-ai-phan-mem-tai-thu-duc-tp-ho-chi-minh/2310006.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 116,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/tro-ly-ai-thu-nhap-hap-dan/2368639.html",
+      "original_url": "https://www.topcv.vn/viec-lam/tro-ly-ai-thu-nhap-hap-dan/2368639.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 118,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-ung-dung-ai-tu-dong-hoa-doanh-nghiep-luong-tu-15-20-trieu/2364024.html",
+      "original_url": "https://www.topcv.vn/viec-lam/chuyen-vien-ung-dung-ai-tu-dong-hoa-doanh-nghiep-luong-tu-15-20-trieu/2364024.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 120,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-it-ai-chuyen-doi-so-luong-thuong-hap-dan/2367468.html",
+      "original_url": "https://www.topcv.vn/viec-lam/chuyen-vien-it-ai-chuyen-doi-so-luong-thuong-hap-dan/2367468.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 124,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-san-xuat-video-ngan-noi-dung-ai/2366413.html",
+      "original_url": "https://www.topcv.vn/viec-lam/chuyen-vien-san-xuat-video-ngan-noi-dung-ai/2366413.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 126,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-video-editor-bien-tap-vien-video-ai/2370845.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-video-editor-bien-tap-vien-video-ai/2370845.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 128,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer-agentic-ai-llm-product-signing-bonus/2368140.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-engineer-agentic-ai-llm-product-signing-bonus/2368140.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 2,
+      "rank": 130,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-video-editor-cho-social-ads-ai-app/2365490.html",
+      "original_url": "https://www.topcv.vn/viec-lam/chuyen-vien-video-editor-cho-social-ads-ai-app/2365490.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 134,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/video-editor-ai/2268608.html",
+      "original_url": "https://www.topcv.vn/viec-lam/video-editor-ai/2268608.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 136,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/truong-phong-he-audio-storytelling-ai-kenh-youtube/2345718.html",
+      "original_url": "https://www.topcv.vn/viec-lam/truong-phong-he-audio-storytelling-ai-kenh-youtube/2345718.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 138,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-sang-tao-noi-dung-video-anh-ai/2023628.html",
+      "original_url": "https://www.topcv.vn/viec-lam/nhan-vien-sang-tao-noi-dung-video-anh-ai/2023628.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 140,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-creative-design-manager-nha-thiet-ke-sang-tao-tphcm-luong-35tr-40tr-thuong-nop-cv-tieng-anh-va-portfolio/2354461.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-creative-design-manager-nha-thiet-ke-sang-tao-tphcm-luong-35tr-40tr-thuong-nop-cv-tieng-anh-va-portfolio/2354461.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 143,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/social-media-ai-leader/2279176.html",
+      "original_url": "https://www.topcv.vn/viec-lam/social-media-ai-leader/2279176.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 145,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/product-owner-product-manager-ai-toan-kids-edtech/2372979.html",
+      "original_url": "https://www.topcv.vn/viec-lam/product-owner-product-manager-ai-toan-kids-edtech/2372979.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 149,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/business-product-owner-san-pham-ai-saas/2372478.html",
+      "original_url": "https://www.topcv.vn/viec-lam/business-product-owner-san-pham-ai-saas/2372478.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 151,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/content-creator-intern-ai-product/2371369.html",
+      "original_url": "https://www.topcv.vn/viec-lam/content-creator-intern-ai-product/2371369.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 153,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/editor-ai-film/2371283.html",
+      "original_url": "https://www.topcv.vn/viec-lam/editor-ai-film/2371283.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 155,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-cho-co-khi-tu-dong-hoa/2371294.html",
+      "original_url": "https://www.topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-cho-co-khi-tu-dong-hoa/2371294.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 157,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-llm-model/2284624.html",
+      "original_url": "https://www.topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-llm-model/2284624.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 2,
+      "rank": 159,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-van-hanh-cong-nghe-ai/2371050.html",
+      "original_url": "https://www.topcv.vn/viec-lam/nhan-vien-van-hanh-cong-nghe-ai/2371050.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 162,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-visual-designer/2370859.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-visual-designer/2370859.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 164,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/bien-kich-phim-ngan-microdrama-ai/2370813.html",
+      "original_url": "https://www.topcv.vn/viec-lam/bien-kich-phim-ngan-microdrama-ai/2370813.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 166,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/product-owner-meey-chat-meey-land-meey-ai/2370327.html",
+      "original_url": "https://www.topcv.vn/viec-lam/product-owner-meey-chat-meey-land-meey-ai/2370327.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 169,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-marketing/2368564.html",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-marketing/2368564.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 171,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/truong-nhom-san-xuat-video-ai/2370012.html",
+      "original_url": "https://www.topcv.vn/viec-lam/truong-nhom-san-xuat-video-ai/2370012.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 173,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-gia-giai-phap-ha-tang-ai-ai-data-center/2368589.html",
+      "original_url": "https://www.topcv.vn/viec-lam/chuyen-gia-giai-phap-ha-tang-ai-ai-data-center/2368589.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 175,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/medical-expert-ai-trainer/2326476.html",
+      "original_url": "https://www.topcv.vn/viec-lam/medical-expert-ai-trainer/2326476.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 177,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-ai-editor/2346693.html",
+      "original_url": "https://www.topcv.vn/viec-lam/thuc-tap-sinh-ai-editor/2346693.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 179,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-thiet-ke-noi-dung-video-ai/2235286.html",
+      "original_url": "https://www.topcv.vn/viec-lam/thuc-tap-sinh-thiet-ke-noi-dung-video-ai/2235286.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 181,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/quan-ly-thiet-ke-xay-dung-ai-data-center/2368501.html",
+      "original_url": "https://www.topcv.vn/viec-lam/quan-ly-thiet-ke-xay-dung-ai-data-center/2368501.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 183,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-phat-trien-du-an-ai-data-center/2368466.html",
+      "original_url": "https://www.topcv.vn/viec-lam/chuyen-vien-phat-trien-du-an-ai-data-center/2368466.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 185,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://tma.vn/tuyen-dung/chi-tiet/technical-architect-ai-first-platform-development-1088",
+      "original_url": "https://www.tma.vn/tuyen-dung/chi-tiet/technical-architect-ai-first-platform-development-1088",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TMA Solutions",
+      "priority": 1,
+      "rank": 10,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    }
+  ]
+}

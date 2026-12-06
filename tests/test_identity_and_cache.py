@@ -13,9 +13,9 @@ from services.identity import (
 )
 from services.matching import JEV_PROMPT_VERSION, RUBRIC_VERSION, cv_cache_fingerprint, evaluation_fingerprint, explanation_fingerprint, invalidate_cv_cache, sanitize_cv
 from services.matching import legacy_evaluation_fingerprint
-from services.discovery import _individual_job_url, _matches_company_source, build_queries, build_refinement_query, discover
-from models import PlanGroup, SearchPlan
-from services.sync import _evaluate_and_explain, _extract_job, _partition_candidate_queue, _persist_job, _reuse_fresh_structured_identity, _select_candidate_budget, _promote_compatible_legacy_evaluation
+from services.discovery import _individual_job_url, _matches_company_source, build_queries, discover
+import services.sync as sync_service
+from services.sync import _evaluate_and_explain, _extract_job, _partition_candidate_queue, _persist_job, _select_candidate_budget, _promote_compatible_legacy_evaluation
 
 
 def test_canonical_url_removes_tracking_and_keeps_job_id():
@@ -80,20 +80,22 @@ def test_content_normalization_preserves_requirements_punctuation_and_negation()
     assert content_fingerprint(*base, "Requires 1-3 years, C++, and must have SQL.") != content_fingerprint(*base, "Requires 13 years, C+, and must not have SQL.")
 
 
-def test_refinement_query_is_constructed_with_the_watched_domain():
-    source = {"name": "Bosch careers", "url": "https://jobs.smartrecruiters.com/BoschGroup", "source_type": "company"}
-    preferences = {"roles": ["AI Engineer"], "location": ["Ho Chi Minh City"], "seniority": ["Intern"]}
-    plan = SearchPlan(
-        role_groups=[PlanGroup(name="Core", keywords=["AI Engineer"]), PlanGroup(name="Adjacent", keywords=["Backend Engineer"])],
-        location_aliases=["Ho Chi Minh City", "HCMC"], seniority_aliases=["Intern", "Junior"],
-    )
+def test_simple_domain_queries_keep_each_role_location_pair_short():
+    source = {"name": "ITviec", "url": "https://itviec.com/it-jobs", "source_type": "job_board"}
+    preferences = {
+        "roles": ["AI Engineer", "Backend Engineer"],
+        "location": ["Ho Chi Minh City", "Remote"],
+        "seniority": ["Junior", "Fresher"],
+    }
 
-    query, include_domains = build_refinement_query(source, preferences, "LLM Engineer Intern", plan)
+    queries = build_queries(source, preferences)
 
-    assert '"LLM Engineer Intern"' in query
-    assert '"Bosch" jobs careers jobs.smartrecruiters.com' in query
-    assert include_domains == ["jobs.smartrecruiters.com"]
-    assert "external.example" not in query
+    assert [item[0] for item in queries] == [
+        "AI Engineer Ho Chi Minh City", "AI Engineer Remote",
+        "Backend Engineer Ho Chi Minh City", "Backend Engineer Remote",
+    ]
+    assert all(item[1] == ["itviec.com"] and item[2] == "simple_domain" for item in queries)
+    assert all("Junior" not in item[0] and " OR " not in item[0] for item in queries)
 
 
 def test_evaluation_fingerprint_ignores_url_and_posting_observation_fields():
@@ -345,62 +347,6 @@ def test_historical_resurfacing_with_new_url_preserves_old_publication_date(isol
         assert conn.execute("SELECT posted_at FROM jobs WHERE id=?", (job_id,)).fetchone()[0] == "2026-09-04"
 
 
-def test_fresh_employer_scoped_posting_id_reuses_job_under_new_url(isolated_db):
-    observed = datetime.now(timezone.utc)
-    with connect() as conn:
-        conn.execute("INSERT INTO sources(id,name,url,source_type,enabled,health,created_at,updated_at) VALUES('bosch','Bosch','https://jobs.smartrecruiters.com/BoschGroup','company',1,'success',?,?)", (observed.isoformat(), observed.isoformat()))
-    original_url = "https://jobs.smartrecruiters.com/BoschGroup/REQ-44"
-    original = {
-        "title": "AI Engineer Intern", "company": "Bosch Group", "location": "Ho Chi Minh",
-        "employment_type": "Internship", "description": "Build AI APIs and evaluate LLM systems. " * 20,
-        "posted_at": observed.date(), "posted_at_raw": observed.isoformat(),
-        "posted_at_source": "smartrecruiters_released_date", "posted_at_confidence": "high",
-        "external_namespace": "smartrecruiters.com:boschgroup", "external_id": "REQ-44", "job_url": original_url,
-    }
-    job_id, _, is_new = _persist_job(original, {"canonical_url": original_url, "original_url": original_url, "source_ids": ["bosch"]}, observed)
-    resurfaced_url = "https://jobs.smartrecruiters.com/BoschGroup/REQ-44-ai-engineer-intern"
-    candidate = {"canonical_url": resurfaced_url, "original_url": resurfaced_url, "source_ids": ["bosch"],
-        "title": "AI Engineer Intern",
-        "smartrecruiters": {"company": "BoschGroup", "id": "REQ-44", "releasedDate": observed.isoformat(),
-            "location": "Ho Chi Minh, Vietnam", "employment_type": "Full-time"}}
-
-    reused = _reuse_fresh_structured_identity(candidate, observed + timedelta(hours=1))
-
-    assert is_new and reused == job_id
-    with connect() as conn:
-        assert conn.execute("SELECT count(*) FROM jobs").fetchone()[0] == 1
-        assert conn.execute("SELECT job_id FROM job_aliases WHERE url=?", (resurfaced_url,)).fetchone()[0] == job_id
-
-
-def test_stale_employer_scoped_posting_id_is_revalidated(isolated_db):
-    observed = datetime.now(timezone.utc) - timedelta(days=4)
-    original_url = "https://jobs.smartrecruiters.com/BoschGroup/REQ-OLD"
-    details = {"title": "Backend Engineer", "company": "Bosch Group", "location": "HCMC",
-        "employment_type": "Full-time", "description": "Build reliable APIs. " * 25,
-        "posted_at": None, "external_namespace": "smartrecruiters.com:boschgroup", "external_id": "REQ-OLD",
-        "job_url": original_url}
-    _persist_job(details, {"canonical_url": original_url, "original_url": original_url, "source_ids": []}, observed)
-    candidate = {"canonical_url": original_url + "-new-slug", "original_url": original_url + "-new-slug", "source_ids": [],
-        "smartrecruiters": {"company": "BoschGroup", "id": "REQ-OLD"}}
-
-    assert _reuse_fresh_structured_identity(candidate, datetime.now(timezone.utc)) is None
-
-
-def test_changed_smartrecruiters_release_date_forces_detail_revalidation(isolated_db):
-    observed = datetime.now(timezone.utc)
-    original_url = "https://jobs.smartrecruiters.com/BoschGroup/REQ-REPOST"
-    details = {"title":"AI Engineer Intern","company":"Bosch Group","location":"Ho Chi Minh, Vietnam",
-        "employment_type":"Internship","description":"Build AI services and backend APIs. "*25,
-        "posted_at":observed.date(),"posted_at_raw":observed.isoformat(),
-        "external_namespace":"smartrecruiters.com:boschgroup","external_id":"REQ-REPOST","job_url":original_url}
-    _persist_job(details,{"canonical_url":original_url,"original_url":original_url,"source_ids":[]},observed)
-    candidate={"canonical_url":original_url+"-repost","original_url":original_url+"-repost","source_ids":[],"title":"AI Engineer Intern",
-        "smartrecruiters":{"company":"BoschGroup","id":"REQ-REPOST","releasedDate":(observed+timedelta(days=1)).isoformat(),
-            "location":"Ho Chi Minh, Vietnam","employment_type":"Full-time"}}
-
-    assert _reuse_fresh_structured_identity(candidate,observed+timedelta(minutes=1)) is None
-
-
 def test_failed_deepseek_explanation_respects_persisted_retry_cooldown(isolated_db, monkeypatch):
     observed = datetime.now(timezone.utc)
     url = "https://jobs.example/jobs/explanation"
@@ -436,6 +382,40 @@ def test_failed_deepseek_explanation_respects_persisted_retry_cooldown(isolated_
     assert summary["jev_cache_hits"]==1
     assert summary["deepseek_retry_deferred"]==1
     assert summary["deepseek_explanations"]==0
+
+
+def test_saved_job_explanation_is_only_generated_after_explicit_request(isolated_db, monkeypatch):
+    observed = datetime.now(timezone.utc)
+    url = "https://jobs.example/jobs/on-demand-explanation"
+    job_id, _, _ = _persist_job({
+        "title": "AI Engineer", "company": "Example", "location": "HCMC",
+        "employment_type": "Internship", "description": "Build LLM tools and APIs. " * 30,
+        "posted_at": None, "job_url": url,
+    }, {"canonical_url": url, "original_url": url, "source_ids": []}, observed)
+    calls = {}
+
+    async def evaluate(job_ids, preferences, cv_text, summary, *, include_explanations):
+        calls.update({
+            "job_ids": job_ids,
+            "preferences": preferences,
+            "cv_text": cv_text,
+            "include_explanations": include_explanations,
+        })
+        return summary
+
+    monkeypatch.setattr(sync_service, "load_preferences", lambda: {"roles": ["AI Engineer"]})
+    monkeypatch.setattr(sync_service, "_load_cv", lambda: None)
+    monkeypatch.setattr(sync_service, "_evaluate_and_explain", evaluate)
+
+    summary = asyncio.run(sync_service.explain_saved_job(job_id))
+
+    assert calls == {
+        "job_ids": {job_id},
+        "preferences": {"roles": ["AI Engineer"]},
+        "cv_text": None,
+        "include_explanations": True,
+    }
+    assert summary["deepseek_explanations"] == 0
 
 
 def test_repost_is_historical_identity_not_a_new_vacancy(isolated_db):
@@ -548,26 +528,12 @@ def test_legacy_cache_with_lost_requirement_punctuation_is_not_promoted(isolated
         assert conn.execute("SELECT count(*) FROM evaluations").fetchone()[0] == 1
 
 
-def test_deterministic_query_is_baseline_and_planner_terms_are_separate():
+def test_query_generation_uses_simple_role_location_terms():
     source = {"name": "ITviec", "url": "https://itviec.com/it-jobs", "source_type": "job_board"}
-    preferences = {"roles": ["AI Engineer"], "desired_work": "Build LLM applications and Python APIs", "location": ["Ho Chi Minh City"], "seniority": ["Junior"]}
-    plan = SearchPlan(
-        role_groups=[PlanGroup(name="Core", keywords=["AI Engineer", "LLM Application Engineer"]), PlanGroup(name="Adjacent", keywords=["RAG Engineer"])],
-        location_aliases=["HCMC", "Ho Chi Minh City"], seniority_aliases=["Fresher", "Junior"],
-    )
-    queries = build_queries(source, preferences, plan)
-    assert queries[0][2] == "deterministic"
-    assert '"AI Engineer"' in queries[0][0] and "itviec.com" in queries[0][0]
-    assert queries[1][2] == "planner_complement"
-    assert '"LLM Application Engineer"' in queries[1][0]
-
-
-def test_deterministic_fallback_terms_are_not_attributed_to_deepseek():
-    source = {"name": "ITviec", "url": "https://itviec.com/it-jobs", "source_type": "job_board"}
-    preferences = {"roles": ["AI Engineer"], "desired_work": "Build LLM applications"}
-    plan = SearchPlan(role_groups=[PlanGroup(name="Fallback", keywords=["AI Engineer", "Backend APIs"])])
-    queries = build_queries(source, preferences, plan, plan_source="deterministic_fallback")
-    assert [item[2] for item in queries] == ["deterministic", "deterministic_expansion"]
+    preferences = {"roles": ["AI Engineer", "LLM Engineer"], "location": ["Ho Chi Minh City"]}
+    queries = build_queries(source, preferences)
+    assert [item[0] for item in queries] == ["AI Engineer Ho Chi Minh City", "LLM Engineer Ho Chi Minh City"]
+    assert all(item[1] == ["itviec.com"] and item[2] == "simple_domain" for item in queries)
 
 
 def test_vietnamworks_search_routes_are_not_individual_postings():

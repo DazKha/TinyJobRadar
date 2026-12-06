@@ -1,0 +1,71 @@
+{
+  "dataset": "bounded_historical_reference_set",
+  "used_as_acquisition_input": false,
+  "seeded_discovery": false,
+  "provider_calls_for_this_reference_set": 0,
+  "current_experiment_recovery": {
+    "recovered": 0,
+    "references": 2,
+    "method": "Exact URL match against the current live listing acquisition output; VietnamWorks AI category yielded no individual posting URLs."
+  },
+  "recall_claim": "None beyond this bounded set of two previously observed VietnamWorks jobs.",
+  "last_observed_window": "2026-12-04T17:05:16Z (local date 2026-12-05, UTC+7)",
+  "candidates": [
+    {
+      "canonical_url": "https://www.vietnamworks.com/ai-developer-full-stack-ai-agent-applications-1795674985249999531-2135279-jv",
+      "original_url": "https://www.vietnamworks.com/ai-developer-full-stack-ai-agent-applications-1795674985249999531-2135279-jv",
+      "title": "AI Developer (Full-Stack | Ai/Agent Applications)",
+      "company": "VIETNAM Investments Group",
+      "location": "Hồ Chí Minh",
+      "posting_date": null,
+      "source": "VietnamWorks",
+      "discovery_method": "archived TinySearch/TinyFetch discovery; original TinyFetch detail last seen in local record at 2026-12-04T17:05:16.660951+00:00",
+      "first_seen_at": "2026-12-04T17:05:16.660951+00:00",
+      "last_seen_at": "2026-12-04T17:05:16.660951+00:00",
+      "current_availability_note": "Archived page text said “Hết hạn trong 21 ngày” when captured. No page refetch occurred in this benchmark, so this is not a current live check.",
+      "tinyfish_verification_record": {
+        "page_title": "Tuyển AI Developer (Full-Stack | Ai/Agent Applications) tại VIETNAM Investments Group T12/2026",
+        "page_language": "vi",
+        "final_url": "https://www.vietnamworks.com/ai-developer-full-stack-ai-agent-applications-1795674985249999531-2135279-jv",
+        "visible_text_characters": 6460,
+        "verified_title": "AI Developer (Full-Stack | Ai/Agent Applications)",
+        "verified_company": "VIETNAM Investments Group",
+        "location": "Hồ Chí Minh",
+        "job_description_characters": 6052,
+        "posted_at": null,
+        "page_metadata_published_date": null,
+        "page_metadata_date_relation": "unavailable",
+        "date_evidence": [],
+        "verified": true
+      }
+    },
+    {
+      "canonical_url": "https://www.vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+      "original_url": "https://www.vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+      "title": "AI Developer",
+      "company": "CÔNG TY CỔ PHẦN SUNTEK",
+      "location": "Hồ Chí Minh",
+      "posting_date": null,
+      "source": "VietnamWorks",
+      "discovery_method": "archived TinySearch/TinyFetch discovery; original TinyFetch detail last seen in local record at 2026-12-04T17:05:16.679088+00:00",
+      "first_seen_at": "2026-12-04T17:05:16.679088+00:00",
+      "last_seen_at": "2026-12-04T17:05:16.679088+00:00",
+      "current_availability_note": "Archived page text said “Hết hạn trong 21 ngày” when captured. No page refetch occurred in this benchmark, so this is not a current live check.",
+      "tinyfish_verification_record": {
+        "page_title": "Tuyển AI Developer tại CÔNG TY CỔ PHẦN SUNTEK T12/2026",
+        "page_language": "vi",
+        "final_url": "https://www.vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+        "visible_text_characters": 4728,
+        "verified_title": "AI Developer",
+        "verified_company": "CÔNG TY CỔ PHẦN SUNTEK",
+        "location": "Hồ Chí Minh",
+        "job_description_characters": 4388,
+        "posted_at": null,
+        "page_metadata_published_date": null,
+        "page_metadata_date_relation": "unavailable",
+        "date_evidence": [],
+        "verified": true
+      }
+    }
+  ]
+}

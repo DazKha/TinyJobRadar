@@ -1,0 +1,3040 @@
+{
+  "judge": "Judge A — model-based reference assessment",
+  "reviewed_at": "2026-12-06",
+  "scope": {
+    "dataset": "strategy_comparison_judge_input.json",
+    "records_reviewed": 70,
+    "source_policy": "Offline only: normalized TinyFetch input and corresponding local raw detail files; no provider calls; no Jev predictions inspected.",
+    "capture_date": "2026-12-06T06:58:12.972466+00:00",
+    "assessment_note": "Reference judgments from captured evidence, not objective hiring truth. Extraction correctness is separate from target fit. Search-result metadata and incomplete fetches are marked low-confidence/unverified; application deadlines are not posting dates."
+  },
+  "counts": {
+    "canonical_urls": 70,
+    "extraction_correctness": {
+      "partial": 59,
+      "unverified": 11
+    },
+    "individual_vacancy": {
+      "true": 59,
+      "none": 11
+    },
+    "substantive_jd": {
+      "true": 58,
+      "none": 11,
+      "false": 1
+    },
+    "target_fit_scope": {
+      "Skip": 40,
+      "Consider": 18,
+      "Needs Review": 12
+    },
+    "availability": {
+      "active": 46,
+      "unknown": 14,
+      "expired": 10
+    },
+    "posting_date_evidence": {
+      "explicit_posting_date": 1,
+      "no_explicit_posting_date": 69,
+      "explicit_application_deadline": 49,
+      "deadline_vs_posting_date_distinguished": true
+    },
+    "reason_groups": {
+      "outside_target_scope_or_confirmed_fit_gap": 40,
+      "location_mismatch_or_preference_caveat": 29,
+      "seniority_or_experience_requirement_caveat": 27,
+      "in_scope_or_adjacent_with_recorded_caveat": 18,
+      "role_family_or_domain_mismatch": 28,
+      "fetch_or_page_did_not_verify_vacancy_or_jd": 12,
+      "explicitly_expired_or_unavailable_listing": 9
+    }
+  },
+  "labels": [
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer-agentic-ai-llm-product-signing-bonus/2368140.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer (Agentic AI/LLM) – Product / Signing Bonus",
+      "employer": "Công ty Cổ phần Công nghệ KiotViet",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-30, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-30 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-30, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI/LLM/agents"
+      ],
+      "target_fit_evidence": "Strong technical match, but Hanoi and stated 3–5 years exceed the early-career profile.",
+      "reject_reason": "Strong technical match, but Hanoi and stated 3–5 years exceed the early-career profile.",
+      "evidence_summary": "Fetched 16392 characters of detail text. Strong technical match, but Hanoi and stated 3–5 years exceed the early-career profile. Application deadline 2026-12-30 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-30"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-llm-model/2284624.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Thực Tập Sinh Phát Triển AI/LLM MODEL",
+      "employer": "CÔNG TY TNHH MEKONGAI",
+      "location": "Da Nang",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-02 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI/LLM"
+      ],
+      "target_fit_evidence": "AI/LLM internship with RAG and fine-tuning; Da Nang onsite conflicts with HCMC preference, relocation willingness unknown.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 15707 characters of detail text. AI/LLM internship with RAG and fine-tuning; Da Nang onsite conflicts with HCMC preference, relocation willingness unknown. Application deadline 2027-01-02 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-02"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer/2342094.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer",
+      "employer": "Công Ty Cổ Phần FPT",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI/LLM"
+      ],
+      "target_fit_evidence": "Relevant enterprise AI role, but Hanoi and 3+ years are outside preferred location/level.",
+      "reject_reason": "Relevant enterprise AI role, but Hanoi and 3+ years are outside preferred location/level.",
+      "evidence_summary": "Fetched 15796 characters of detail text. Relevant enterprise AI role, but Hanoi and 3+ years are outside preferred location/level. Application deadline 2027-01-31 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer In AI Video Production & Automation - Lương Từ 15 - 25 Triệu/Tháng",
+      "employer": "CÔNG TY TNHH BORANET VN",
+      "location": "Bac Ninh",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-03, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-03 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-03, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "The body is AI-assisted creative/video production, not technical AI engineering; Bac Ninh.",
+      "reject_reason": "The body is AI-assisted creative/video production, not technical AI engineering; Bac Ninh.",
+      "evidence_summary": "Fetched 15766 characters of detail text. The body is AI-assisted creative/video production, not technical AI engineering; Bac Ninh. Application deadline 2027-01-03 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-03"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-b2b-ai-phan-mem-tai-thu-duc-tp-ho-chi-minh/2310006.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Nhân Viên Kinh Doanh B2B - AI & Phần Mềm, Tại Thủ Đức Tp Hồ Chí Minh",
+      "employer": "CÔNG TY TNHH BAHA HOMES",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-02 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "B2B sales role for AI/software products, not technical consulting or software delivery.",
+      "reject_reason": "B2B sales role for AI/software products, not technical consulting or software delivery.",
+      "evidence_summary": "Fetched 17245 characters of detail text. B2B sales role for AI/software products, not technical consulting or software delivery. Application deadline 2027-01-02 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-02"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/agentic-ai-expert/2353063.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Agentic AI Expert",
+      "employer": "Công ty Cổ phần Nghiên cứu, Phát triển và Ứng dụng Robot Hình người VinDynamics",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-09, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-09 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-09, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI/agents"
+      ],
+      "target_fit_evidence": "Humanoid robotics agentic-AI expert role requires Master/PhD-level and senior expertise in Hanoi.",
+      "reject_reason": "Humanoid robotics agentic-AI expert role requires Master/PhD-level and senior expertise in Hanoi.",
+      "evidence_summary": "Fetched 14684 characters of detail text. Humanoid robotics agentic-AI expert role requires Master/PhD-level and senior expertise in Hanoi. Application deadline 2026-12-09 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-09"
+    },
+    {
+      "canonical_url": "https://tma.vn/tuyen-dung/chi-tiet/technical-architect-ai-first-platform-development-1088",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Chi tiết",
+      "employer": "Unknown",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "medium",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "software",
+        "AI"
+      ],
+      "target_fit_evidence": "Technical Architect role in HCMC, but asks 7+ years (2+ as architect).",
+      "reject_reason": "Technical Architect role in HCMC, but asks 7+ years (2+ as architect).",
+      "evidence_summary": "Fetched 4104 characters of detail text. Technical Architect role in HCMC, but asks 7+ years (2+ as architect). Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/bien-kich-phim-ngan-microdrama-ai/2370813.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Biên Kịch Phim Ngắn Microdrama AI",
+      "employer": "CÔNG TY CỔ PHẦN EVERY TECH",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-01 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI is used for microdrama scriptwriting; this is a creative writing role in Hanoi.",
+      "reject_reason": "AI is used for microdrama scriptwriting; this is a creative writing role in Hanoi.",
+      "evidence_summary": "Fetched 14630 characters of detail text. AI is used for microdrama scriptwriting; this is a creative writing role in Hanoi. Application deadline 2027-01-01 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-01"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-gia-giai-phap-ha-tang-ai-ai-data-center/2368589.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Chuyên Gia Giải Pháp Hạ Tầng AI (AI Data Center)",
+      "employer": "Tập đoàn Sunshine - Sunshine Group",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "AI data-center infrastructure expert role requires 5+ years and is in Hanoi.",
+      "reject_reason": "AI data-center infrastructure expert role requires 5+ years and is in Hanoi.",
+      "evidence_summary": "Fetched 14714 characters of detail text. AI data-center infrastructure expert role requires 5+ years and is in Hanoi. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-it-ai-chuyen-doi-so-luong-thuong-hap-dan/2367468.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Chuyên Viên IT - AI & Chuyển Đổi Số - Lương Thưởng Hấp Dẫn",
+      "employer": "CÔNG TY CỔ PHẦN CÔNG NGHỆ THẾ HỆ MỚI HANEL PT",
+      "location": "Bac Ninh",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-27, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-27 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-27, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "automation"
+      ],
+      "target_fit_evidence": "IT/MES/ERP operations and digital transformation role in Bac Ninh; weak match to software/AI engineering.",
+      "reject_reason": "IT/MES/ERP operations and digital transformation role in Bac Ninh; weak match to software/AI engineering.",
+      "evidence_summary": "Fetched 28981 characters of detail text. IT/MES/ERP operations and digital transformation role in Bac Ninh; weak match to software/AI engineering. Application deadline 2026-12-27 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-27"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-phat-trien-du-an-ai-data-center/2368466.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Chuyên Viên Phát Triển Dự Án (AI Data Center)",
+      "employer": "Tập đoàn Sunshine - Sunshine Group",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Legal/land project development for AI data centers, not a technical role; Hanoi and 4+ years.",
+      "reject_reason": "Legal/land project development for AI data centers, not a technical role; Hanoi and 4+ years.",
+      "evidence_summary": "Fetched 15309 characters of detail text. Legal/land project development for AI data centers, not a technical role; Hanoi and 4+ years. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-ung-dung-ai-tu-dong-hoa-doanh-nghiep-luong-tu-15-20-trieu/2364024.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Chuyên Viên Ứng Dụng AI & Tự Động Hóa Doanh Nghiệp - Lương Từ 15 - 20 Triệu",
+      "employer": "CÔNG TY TNHH VIỆT TUẤN QUỐC TẾ",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-23, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-23 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-23, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "automation",
+        "AI"
+      ],
+      "target_fit_evidence": "AI workflow automation with n8n/Make/Python/API and about 1 year requested; Hanoi conflicts with location preference.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 14741 characters of detail text. AI workflow automation with n8n/Make/Python/API and about 1 year requested; Hanoi conflicts with location preference. Application deadline 2026-12-23 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-23"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/editor-ai-film/2371283.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Editor (AI Film)",
+      "employer": "CÔNG TY TNHH CÔNG NGHỆ TRUYỀN THÔNG SKYWARE",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-02 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI film editor is a creative video role in Hanoi.",
+      "reject_reason": "AI film editor is a creative video role in Hanoi.",
+      "evidence_summary": "Fetched 28640 characters of detail text. AI film editor is a creative video role in Hanoi. Application deadline 2027-01-02 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-02"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-hanh-chinh-gan-nhan-du-lieu-hinh-anh-ai-khong-yeu-cau-kinh-nghiem/2309792.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Nhân Viên Hành Chính: Gán Nhãn Dữ Liệu Hình Ảnh AI - Không Yêu Cầu Kinh Nghiệm",
+      "employer": "CÔNG TY TNHH ALCHERA VIỆT NAM",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-26, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-26 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-26, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Entry-level image data-labeling administration, not AI engineering or software; HCMC.",
+      "reject_reason": "Entry-level image data-labeling administration, not AI engineering or software; HCMC.",
+      "evidence_summary": "Fetched 14061 characters of detail text. Entry-level image data-labeling administration, not AI engineering or software; HCMC. Application deadline 2026-12-26 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-26"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-van-hanh-cong-nghe-ai/2371050.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Nhân Viên Vận Hành Công Nghệ AI",
+      "employer": "CÔNG TY CỔ PHẦN RYO MELLO",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-02 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "automation",
+        "AI"
+      ],
+      "target_fit_evidence": "AI workflow/content operations with automation tools; Hanoi and media/marketing emphasis reduce fit.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 15233 characters of detail text. AI workflow/content operations with automation tools; Hanoi and media/marketing emphasis reduce fit. Application deadline 2027-01-02 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-02"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/quan-ly-thiet-ke-xay-dung-ai-data-center/2368501.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Quản Lý Thiết Kế Xây Dựng (AI Data Center)",
+      "employer": "Tập đoàn Sunshine - Sunshine Group",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Construction design management for an AI data center; requires architecture/construction experience.",
+      "reject_reason": "Construction design management for an AI data center; requires architecture/construction experience.",
+      "evidence_summary": "Fetched 30038 characters of detail text. Construction design management for an AI data center; requires architecture/construction experience. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/sale-ai-luong-cung-12tr-linh-dong-thoi-gian-data-co-san-review-thang-tien-3-thang-startup-von-dau-tu-nuoc-ngoai/2365733.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Sale AI - Lương Cứng 12tr, Linh Động Thời Gian, Data Có Sẵn, Review Thăng Tiến 3 Tháng, Startup Vốn Đầu Tư Nước Ngoài",
+      "employer": "CÔNG TY CP VUCAR",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-01 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Automotive sales; AI appears in employer branding, not job duties.",
+      "reject_reason": "Automotive sales; AI appears in employer branding, not job duties.",
+      "evidence_summary": "Fetched 18710 characters of detail text. Automotive sales; AI appears in employer branding, not job duties. Application deadline 2027-01-01 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-01"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-ai-editor/2346693.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Thực Tập Sinh AI Editor",
+      "employer": "CÔNG TY CỔ PHẦN THỜI TRANG QUỐC TẾ GLAMOR",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-01 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Fashion AI editor internship is a creative media role in Hanoi.",
+      "reject_reason": "Fashion AI editor internship is a creative media role in Hanoi.",
+      "evidence_summary": "Fetched 16065 characters of detail text. Fashion AI editor internship is a creative media role in Hanoi. Application deadline 2027-01-01 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-01"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-cho-co-khi-tu-dong-hoa/2371294.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Thực Tập Sinh Phát Triển AI Cho Cơ Khí Tự Động Hóa",
+      "employer": "CÔNG TY TNHH MEKONGAI",
+      "location": "Da Nang",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-02 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-02, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "automation"
+      ],
+      "target_fit_evidence": "Mechanical automation internship requires mechanical/mechatronics background and CAD; candidate profile is CS.",
+      "reject_reason": "Mechanical automation internship requires mechanical/mechatronics background and CAD; candidate profile is CS.",
+      "evidence_summary": "Fetched 16156 characters of detail text. Mechanical automation internship requires mechanical/mechatronics background and CAD; candidate profile is CS. Application deadline 2027-01-02 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-02"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/tro-ly-ai-thu-nhap-hap-dan/2368639.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Trợ Lý Ai - Thu Nhập Hấp Dẫn",
+      "employer": "CÔNG TY TNHH FOTOBER MEDIA",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI",
+        "product",
+        "automation"
+      ],
+      "target_fit_evidence": "AI research/solution evaluation assistant with some Python/API exposure; Hanoi and non-engineering operations scope.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 15004 characters of detail text. AI research/solution evaluation assistant with some Python/API exposure; Hanoi and non-engineering operations scope. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-creative-design-manager-nha-thiet-ke-sang-tao-tphcm-luong-35tr-40tr-thuong-nop-cv-tieng-anh-va-portfolio/2354461.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Creative Design Manager - Nhà Thiết Kế Sáng Tạo - TPHCM ( Lương 35Tr - 40Tr + Thưởng ) Nộp CV Tiếng Anh Và Portfolio",
+      "employer": "CÔNG TY TNHH UKEY HARDWARE VIỆT NAM",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-10, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-10 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-10, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Hardware creative design manager role, not technical AI; HCMC.",
+      "reject_reason": "Hardware creative design manager role, not technical AI; HCMC.",
+      "evidence_summary": "Fetched 14780 characters of detail text. Hardware creative design manager role, not technical AI; HCMC. Application deadline 2026-12-10 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-10"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/content-creator-intern-ai-product/2371369.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Content Creator Intern| AI Product",
+      "employer": "INNOTECH VIETNAM CORPORATION",
+      "location": "Di An, Binh Duong (listing labels HCMC)",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "medium",
+          "evidence": "Page identifies Di An/Binh Duong; HCMC label in listing is imprecise.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI-product content creator internship is marketing/video production; actual workplace is Di An/Binh Duong.",
+      "reject_reason": "AI-product content creator internship is marketing/video production; actual workplace is Di An/Binh Duong.",
+      "evidence_summary": "Fetched 14778 characters of detail text. AI-product content creator internship is marketing/video production; actual workplace is Di An/Binh Duong. Application deadline 2027-01-31 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/medical-expert-ai-trainer/2326476.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Medical Expert-AI Trainer",
+      "employer": "CÔNG TY TNHH APPEN DATA TECHNOLOGY VIỆT NAM",
+      "location": "Remote",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Remote AI trainer role requires medical degree and healthcare experience, a confirmed domain mismatch.",
+      "reject_reason": "Remote AI trainer role requires medical degree and healthcare experience, a confirmed domain mismatch.",
+      "evidence_summary": "Fetched 11131 characters of detail text. Remote AI trainer role requires medical degree and healthcare experience, a confirmed domain mismatch. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/render-ai-imagery-lead-truong-nhom-render-ung-dung-ai-thu-nhap-hap-dan-kinh-nghiem-tu-2-nam-tieng-anh-thanh-thao-dong-nai/2360591.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Render & AI Imagery Lead - Trưởng Nhóm Render & Ứng Dụng AI - Thu Nhập Hấp Dẫn - Kinh Nghiệm Từ 2 Năm -  Tiếng Anh Thành Thạo - Đồng Nai",
+      "employer": "VĂN PHÒNG ĐẠI DIỆN MAXWOOD FURNITURE, INC. TẠI VIỆT NAM",
+      "location": "Dong Nai",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-18, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-18 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-18, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Senior 3D rendering/AI imagery lead role in Dong Nai; not target technical work or early career.",
+      "reject_reason": "Senior 3D rendering/AI imagery lead role in Dong Nai; not target technical work or early career.",
+      "evidence_summary": "Fetched 17042 characters of detail text. Senior 3D rendering/AI imagery lead role in Dong Nai; not target technical work or early career. Application deadline 2026-12-18 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-18"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/senior-data-analyst-ai-products/2370997.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Senior Data Analyst (AI Products)",
+      "employer": "CÔNG TY TNHH TORILAB",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-01 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI",
+        "product"
+      ],
+      "target_fit_evidence": "Senior data analyst for AI products requires 5+ years and analytics tooling; Hanoi.",
+      "reject_reason": "Senior data analyst for AI products requires 5+ years and analytics tooling; Hanoi.",
+      "evidence_summary": "Fetched 15360 characters of detail text. Senior data analyst for AI products requires 5+ years and analytics tooling; Hanoi. Application deadline 2027-01-01 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-01"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/social-media-ai-leader/2279176.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Social Media AI Leader",
+      "employer": "GEMS UNITED JOINT STOCK COMPANY",
+      "location": "Da Nang",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-04, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-04 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-04, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Social media AI lead requires marketing/team-lead experience; Da Nang.",
+      "reject_reason": "Social media AI lead requires marketing/team-lead experience; Da Nang.",
+      "evidence_summary": "Fetched 15850 characters of detail text. Social media AI lead requires marketing/team-lead experience; Da Nang. Application deadline 2027-01-04 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-04"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/truong-phong-he-audio-storytelling-ai-kenh-youtube/2345718.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Trưởng Phòng HỆ AUDIO/STORYTELLING/AI Kênh Youtube",
+      "employer": "CÔNG TY TNHH LEE CREATIVE MEDIA",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-03, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-03 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-03, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI-assisted YouTube/audio storytelling department head is a creative leadership role in Hanoi.",
+      "reject_reason": "AI-assisted YouTube/audio storytelling department head is a creative leadership role in Hanoi.",
+      "evidence_summary": "Fetched 13515 characters of detail text. AI-assisted YouTube/audio storytelling department head is a creative leadership role in Hanoi. Application deadline 2027-01-03 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-03"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thiet-ke-video-ai-quan-7-ho-chi-minh-luong-co-ban-10-15-trieu-thuong-thu-nhap-upto-20-trieu-toi-thieu-1-nam-kinh-nghiem/2041183.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Thiết Kế Video AI [Quận 7 - Hồ Chí Minh] - Lương Cơ Bản 10-15 Triệu + Thưởng, Thu Nhập Upto 20 Triệu, Tối Thiểu 1 Năm Kinh Nghiệm",
+      "employer": "CÔNG TY TNHH QUẢNG CÁO HYPER MEDIA",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI video designer is creative production in HCMC, not technical AI/product work.",
+      "reject_reason": "AI video designer is creative production in HCMC, not technical AI/product work.",
+      "evidence_summary": "Fetched 15092 characters of detail text. AI video designer is creative production in HCMC, not technical AI/product work. Application deadline 2027-01-31 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-marketing-remote/2368525.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Marketing Remote",
+      "employer": "FEELDX PTY LTD",
+      "location": "Remote (Vietnam; HCMC/Cần Thơ and other cities listed)",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-30, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-30 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-30, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "automation"
+      ],
+      "target_fit_evidence": "Remote marketing role includes n8n/Make/Zapier automation, but requires 3+ years B2B marketing; marketing experience unknown.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 39198 characters of detail text. Remote marketing role includes n8n/Make/Zapier automation, but requires 3+ years B2B marketing; marketing experience unknown. Application deadline 2026-12-30 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-30"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-content-production-chuyen-vien-san-xuat-noi-dung-ai-1-nam-kinh-nghiem-thu-nhap-tu-12-trieu-tro-len/2369348.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Content Production (Chuyên Viên Sản Xuất Nội Dung AI) - 1 Năm Kinh Nghiệm Thu Nhập Từ 12 Triệu Trở Lên",
+      "employer": "CÔNG TY CỔ PHẦN WELLBRIDGE GLOBAL",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-01 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": false
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "automation",
+        "AI"
+      ],
+      "target_fit_evidence": "HCMC AI content production role uses AI workflow automation, but asks video/media experience not established in profile.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 29402 characters of detail text. HCMC AI content production role uses AI workflow automation, but asks video/media experience not established in profile. Application deadline 2027-01-01 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-01"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-marketing/2368564.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Marketing",
+      "employer": "Công ty Cổ phần Vinno Việt Nam",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI marketing/video production role in Hanoi, not technical engineering or product.",
+      "reject_reason": "AI marketing/video production role in Hanoi, not technical engineering or product.",
+      "evidence_summary": "Fetched 29362 characters of detail text. AI marketing/video production role in Hanoi, not technical engineering or product. Application deadline 2027-01-31 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-video-editor-bien-tap-vien-video-ai/2370845.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI VIDEO EDITOR - Biên Tập Viên Video AI",
+      "employer": "CÔNG TY TNHH WORLD WAVE CULTURE TECHNOLOGY",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-01 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI video editor role in HCMC asks 2 years of video experience; creative track.",
+      "reject_reason": "AI video editor role in HCMC asks 2 years of video experience; creative track.",
+      "evidence_summary": "Fetched 14549 characters of detail text. AI video editor role in HCMC asks 2 years of video experience; creative track. Application deadline 2027-01-01 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-01"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-visual-designer/2370859.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Visual Designer",
+      "employer": "CÔNG TY CỔ PHẦN TRUYỀN THÔNG VÀ GIẢI TRÍ HG MEDIA",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-01 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-01, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI visual designer role in Hanoi is creative design.",
+      "reject_reason": "AI visual designer role in Hanoi is creative design.",
+      "evidence_summary": "Fetched 15177 characters of detail text. AI visual designer role in Hanoi is creative design. Application deadline 2027-01-01 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-01"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/business-product-owner-san-pham-ai-saas/2372478.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Business Product Owner (Sản Phẩm AI / SaaS)",
+      "employer": "Công ty cổ phần GMO-Z.com RUNSYSTEM",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-03, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-03 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-03, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI",
+        "product"
+      ],
+      "target_fit_evidence": "AI SaaS product owner role is in Hanoi and asks 5 years overall, including 3+ product-owner years.",
+      "reject_reason": "AI SaaS product owner role is in Hanoi and asks 5 years overall, including 3+ product-owner years.",
+      "evidence_summary": "Fetched 16065 characters of detail text. AI SaaS product owner role is in Hanoi and asks 5 years overall, including 3+ product-owner years. Application deadline 2027-01-03 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-03"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chinh-sua-hinh-anh-photo-retoucher-image-editor-photoshop-indesign-ai/2357380.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Chỉnh Sửa Hình Ảnh - Photo Retoucher/Image Editor (Photoshop, InDesign, AI)",
+      "employer": "CÔNG TY TNHH LAUDERT VIỆT NAM",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-16, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-16 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-16, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Photo retouching/image editing role; AI tools are incidental, not the job function.",
+      "reject_reason": "Photo retouching/image editing role; AI tools are incidental, not the job function.",
+      "evidence_summary": "Fetched 15832 characters of detail text. Photo retouching/image editing role; AI tools are incidental, not the job function. Application deadline 2026-12-16 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-16"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-san-xuat-video-ngan-noi-dung-ai/2366413.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Chuyên Viên Sản Xuất Video Ngắn & Nội Dung AI",
+      "employer": "CÔNG TY TNHH CÔNG NGHỆ THÔNG MINH KHIẾU THIÊN VIỆT NAM",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-30, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-30 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": false
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-30, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Short-video/content production in HCMC requires video experience and Chinese; AI is a content tool.",
+      "reject_reason": "Short-video/content production in HCMC requires video experience and Chinese; AI is a content tool.",
+      "evidence_summary": "Fetched 13610 characters of detail text. Short-video/content production in HCMC requires video experience and Chinese; AI is a content tool. Application deadline 2026-12-30 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-30"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/chuyen-vien-video-editor-cho-social-ads-ai-app/2365490.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Chuyên Viên Video Editor (Cho Social, Ads, AI App)",
+      "employer": "CÔNG TY TNHH DEVNOVA",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Video editor role in Hanoi requires 2 years; AI app is the advertised subject, not technical duties.",
+      "reject_reason": "Video editor role in Hanoi requires 2 years; AI app is the advertised subject, not technical duties.",
+      "evidence_summary": "Fetched 17249 characters of detail text. Video editor role in Hanoi requires 2 years; AI app is the advertised subject, not technical duties. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-sales-b2b-giai-phap-ai-bdr-sdr/2347853.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Nhân Viên Kinh Doanh / Sales B2B - Giải Pháp AI (BDR / SDR)",
+      "employer": "CÔNG TY TNHH TECH APOLLO",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-05, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-05 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-05, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "B2B AI solutions sales role, not engineering/technical consulting; HCMC.",
+      "reject_reason": "B2B AI solutions sales role, not engineering/technical consulting; HCMC.",
+      "evidence_summary": "Fetched 16355 characters of detail text. B2B AI solutions sales role, not engineering/technical consulting; HCMC. Application deadline 2027-01-05 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-05"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-sales-giai-phap-ai-ban-hang-tuyen-nu-nghi-thu-7-chu-nhat-ha-noi/2369541.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Nhân Viên Kinh Doanh/ Sales Giải Pháp AI Bán Hàng (Tuyển Nữ) - Nghỉ Thứ  7, Chủ Nhật - Hà Nội",
+      "employer": "CÔNG TY CỔ PHẦN CÔNG NGHỆ AIBUS",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI solution sales/account executive role in Hanoi; setup/support is secondary to sales.",
+      "reject_reason": "AI solution sales/account executive role in Hanoi; setup/support is secondary to sales.",
+      "evidence_summary": "Fetched 15282 characters of detail text. AI solution sales/account executive role in Hanoi; setup/support is secondary to sales. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/nhan-vien-sang-tao-noi-dung-video-anh-ai/2023628.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Nhân Viên Sáng Tạo Nội Dung Video/Ảnh (AI)",
+      "employer": "CÔNG TY TNHH TVGROUP MEDIA",
+      "location": "Buon Ma Thuot",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-02-28, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-02-28 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-02-28, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "Media video/photo production using AI tools in Buon Ma Thuot, not target technical work.",
+      "reject_reason": "Media video/photo production using AI tools in Buon Ma Thuot, not target technical work.",
+      "evidence_summary": "Fetched 28751 characters of detail text. Media video/photo production using AI tools in Buon Ma Thuot, not target technical work. Application deadline 2027-02-28 is captured; no posting date is shown.",
+      "application_deadline": "2027-02-28"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/product-owner-meey-chat-meey-land-meey-ai/2370327.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Product Owner (Meey Chat, Meey Land, Meey AI)",
+      "employer": "Công ty Cổ phần Tập đoàn Meey Land",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "product",
+        "AI"
+      ],
+      "target_fit_evidence": "Product-owner role includes Meey AI, but requires 2–3 years product experience and is in Hanoi.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 19349 characters of detail text. Product-owner role includes Meey AI, but requires 2–3 years product experience and is in Hanoi. Application deadline 2027-01-31 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-thiet-ke-noi-dung-video-ai/2235286.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Thực Tập Sinh Thiết Kế & Nội Dung Video AI",
+      "employer": "CÔNG TY CỔ PHẦN TRAINFICIENT",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI video design/content internship is creative production in HCMC.",
+      "reject_reason": "AI video design/content internship is creative production in HCMC.",
+      "evidence_summary": "Fetched 13718 characters of detail text. AI video design/content internship is creative production in HCMC. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/truong-nhom-san-xuat-video-ai/2370012.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Trưởng Nhóm Sản Xuất Video AI",
+      "employer": "CÔNG TY TNHH GOODSALE TECH VIỆT NAM",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI video-production lead is a creative team-lead role in Hanoi.",
+      "reject_reason": "AI video-production lead is a creative team-lead role in Hanoi.",
+      "evidence_summary": "Fetched 16020 characters of detail text. AI video-production lead is a creative team-lead role in Hanoi. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/video-editor-ai/2268608.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Video Editor AI",
+      "employer": "Công ty Cổ Phần KA Media",
+      "location": "Ho Chi Minh City and Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-20, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-20 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-20, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [],
+      "target_fit_evidence": "AI-assisted video editor role is creative production, not target technical work.",
+      "reject_reason": "AI-assisted video editor role is creative production, not target technical work.",
+      "evidence_summary": "Fetched 13744 characters of detail text. AI-assisted video editor role is creative production, not target technical work. Application deadline 2026-12-20 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-20"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/product-owner-product-manager-ai-toan-kids-edtech/2372979.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Product Owner/Product Manager AI Toán Kids_Edtech",
+      "employer": "Step Up Education.,Jsc",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2027-01-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2027-01-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "product",
+        "AI"
+      ],
+      "target_fit_evidence": "AI math product-owner role has 0-to-1 product work and 1–2 years requested; Hanoi onsite conflicts with HCMC preference.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 17180 characters of detail text. AI math product-owner role has 0-to-1 product work and 1–2 years requested; Hanoi onsite conflicts with HCMC preference. Application deadline 2027-01-31 is captured; no posting date is shown.",
+      "application_deadline": "2027-01-31"
+    },
+    {
+      "canonical_url": "https://linkedin.com/jobs/view/senior-ai-engineer-genai-at-masan-group-4463814587",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "Senior AI Engineer (GenAI)",
+      "employer": "Masan Group (search-result title only)",
+      "location": "Ho Chi Minh City (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Search-result metadata suggests a relevant senior GenAI role in HCMC, but the fetch was blocked and no JD was available.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://linkedin.com/jobs/view/senior-ai-engineer-genai-at-masan-group-4463814587', 'error': 'bot_blocked', 'status': 999}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://careerportal.vinuni.edu.vn/job/dhl-ai-testing-intern-15759",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "AI Testing Intern",
+      "employer": "DHL (search-result title only)",
+      "location": "Ho Chi Minh City (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "VinUni portal says “Opening is unavailable (or expired)”; that wording does not establish whether it was closed or temporarily unavailable, and this was not a current recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI",
+        "software"
+      ],
+      "target_fit_evidence": "URL/title suggest an AI testing internship in HCMC, but the portal returned only an unavailable-or-expired message.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Portal returned only “Opening is unavailable (or expired)” and generic navigation; no vacancy details or substantive JD. Title/location are search-result metadata only.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://cv.talentnetwork.vn/viec-lam/project-cum-ai-internship.35ac1836.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": false,
+      "normalized_title": "Project cum AI (Internship)",
+      "employer": "Not established; CareerViet/TalentNetwork listing entity shown",
+      "location": "Ho Chi Minh City (short page metadata)",
+      "posting_date": null,
+      "posting_date_evidence": "No publication date shown. The 30 Dec 2026 field is an application deadline, conflicting with the explicit expired banner.",
+      "availability": "expired",
+      "availability_evidence": "Short TalentNetwork page explicitly says the listing has expired, despite a listed 30 Dec 2026 deadline.",
+      "field_reliability": {
+        "title": {
+          "reliability": "medium",
+          "evidence": "Short TalentNetwork page headline.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Page names CareerViet as listing entity; end employer not established.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "medium",
+          "evidence": "Location appears in short page metadata; no substantive JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No publication date shown. The 30 Dec 2026 field is an application deadline, conflicting with the explicit expired banner.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Title suggests an AI internship, but there is no substantive JD and the short page marks it expired.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Short page names Project cum AI (Internship), HCMC, and shows an expired banner plus a conflicting future deadline; no substantive duties/JD.",
+      "application_deadline": "2026-12-30"
+    },
+    {
+      "canonical_url": "https://facebook.com/groups/1740918506176255/posts/4462525007348911",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Junior/Middle LLM & Agentic Engineer",
+      "employer": "Not disclosed in post",
+      "location": "District 3, Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "medium",
+          "evidence": "Facebook post heading; page notes title generated by Meta.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "unknown",
+          "evidence": "No employer named in post.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Facebook post body states HCMC district.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI/LLM",
+        "agents",
+        "software"
+      ],
+      "target_fit_evidence": "Detailed LLM/agent engineering vacancy in HCMC; asks about 1 year hands-on LLM, while candidate experience/degree completion are not fully known.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 5327 characters of detail text. Detailed LLM/agent engineering vacancy in HCMC; asks about 1 year hands-on LLM, while candidate experience/degree completion are not fully known.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://jobs.nvidia.com/careers/job/893392097259",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "AI Research Intern, TAO Multi-Modal Model Development – 2026",
+      "employer": "NVIDIA (search-result title only)",
+      "location": "Unknown (generic NVIDIA career configuration only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "unknown",
+          "evidence": "No location evidence in fetched page.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Search title suggests an NVIDIA AI research internship, but fetched content is generic career-site configuration, not a JD.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: fetched. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://jobsgo.vn/viec-lam/fresher-ai-engineer-29552724545.html",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "Fresher AI Engineer",
+      "employer": "FPT Software (search-result title only)",
+      "location": "Unknown (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Fresher AI Engineer title appears in search metadata; fetch was blocked, so vacancy/JD/location/status are unverified.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://jobsgo.vn/viec-lam/fresher-ai-engineer-29552724545.html', 'error': 'bot_blocked'}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://jobsgo.vn/viec-lam/junior-ai-engineer-29868286926.html",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "Junior AI Engineer",
+      "employer": "AvePoint Vietnam (search-result title only)",
+      "location": "Unknown (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Junior AI Engineer title appears in search metadata; fetch was blocked, so vacancy/JD/location/status are unverified.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://jobsgo.vn/viec-lam/junior-ai-engineer-29868286926.html', 'error': 'bot_blocked'}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://jobstore.com/vn/job/l25296698/ai-automation-engineer-job",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "AI & Automation Engineer",
+      "employer": "Corsair (search-result title only)",
+      "location": "Ho Chi Minh City (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI",
+        "automation"
+      ],
+      "target_fit_evidence": "AI & Automation Engineer title suggests a relevant role, but fetch was blocked; scope and seniority unverified.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://jobstore.com/vn/job/l25296698/ai-automation-engineer-job', 'error': 'bot_blocked'}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://klerio.vn/en/jobs/ai-engineer",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI/ML Engineer, NLP & On-device Models (Junior)",
+      "employer": "Klerio",
+      "location": "Not stated in fetched JD",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "unknown",
+          "evidence": "No location evidence in fetched page.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI/LLM",
+        "software"
+      ],
+      "target_fit_evidence": "Junior NLP/on-device AI engineering JD, 0–2 years, is strong scope fit; work location and current availability are unstated.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 2794 characters of detail text. Junior NLP/on-device AI engineering JD, 0–2 years, is strong scope fit; work location and current availability are unstated.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://linkedin.com/jobs/view/ai-engineer-internship-tech-startup-onsite-hcmc-only-at-edtronaut-ai-4437557354",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "AI Engineer Internship – Tech Startup",
+      "employer": "Edtronaut AI (search-result title only)",
+      "location": "Ho Chi Minh City (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Search title suggests an onsite HCMC AI internship, but LinkedIn fetch returned 429 and no JD.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://linkedin.com/jobs/view/ai-engineer-internship-tech-startup-onsite-hcmc-only-at-edtronaut-ai-4437557354', 'error': 'target_http_error', 'status': 429}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://linkedin.com/jobs/view/back-end-developer-python-at-ant-tech-recruitment-4117486004",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "Back End Developer (Python)",
+      "employer": "Ant-Tech Recruitment (search-result title only)",
+      "location": "Ho Chi Minh City (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "backend",
+        "software"
+      ],
+      "target_fit_evidence": "Search title suggests a Python backend vacancy in HCMC, but LinkedIn returned 404 and no JD.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://linkedin.com/jobs/view/back-end-developer-python-at-ant-tech-recruitment-4117486004', 'error': 'page_not_found', 'status': 404}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://monster.com.vn/job/ai-engineer-intern-rag-docker-api-innotech-vietnam-corporation-ho-chi-minh-40424348",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer Intern (RAG, Docker, API)",
+      "employer": "Innotech Vietnam Corporation",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "expired",
+      "availability_evidence": "Page says position closed / no longer accepting applications.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI/LLM",
+        "software"
+      ],
+      "target_fit_evidence": "Substantive RAG/API AI internship in HCMC fits target work and level; page explicitly says applications are closed.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 3432 characters of detail text. Substantive RAG/API AI internship in HCMC fits target work and level; page explicitly says applications are closed. Page says position closed / no longer accepting applications.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer-intern/1776897.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer Intern",
+      "employer": "CÔNG TY TNHH AI POWER",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-08-31, which is not evidence of publication date.",
+      "availability": "expired",
+      "availability_evidence": "TopCV deadline 31 Aug 2026 is past; page explicitly says applications expired.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-08-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI",
+        "software"
+      ],
+      "target_fit_evidence": "Substantive AI Engineer internship in HCMC is entry-level; explicit deadline/status show it expired.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 28651 characters of detail text. Substantive AI Engineer internship in HCMC is entry-level; explicit deadline/status show it expired. Application deadline 2026-08-31 is captured; no posting date is shown. TopCV deadline 31 Aug 2026 is past; page explicitly says applications expired.",
+      "application_deadline": "2026-08-31"
+    },
+    {
+      "canonical_url": "https://vn.linkedin.com/jobs/view/ai-engineering-intern-speech-recognition-2026-ai-engineering-intern-speech-recognition-2026-at-nvidia-4339410219",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "AI Engineering Intern, Speech Recognition – 2026",
+      "employer": "NVIDIA (search-result title only)",
+      "location": "Ho Chi Minh City (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Search title suggests NVIDIA speech-recognition internship in HCMC; LinkedIn returned 404 and no JD.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://vn.linkedin.com/jobs/view/ai-engineering-intern-speech-recognition-2026-ai-engineering-intern-speech-recognition-2026-at-nvidia-4339410219', 'error': 'page_not_found', 'status': 404}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://vn.linkedin.com/jobs/view/junior-middle-ai-engineer-cv-llm-at-htsc-4409774442",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "Junior/Middle AI Engineer (CV/LLM)",
+      "employer": "HTSC (search-result title only)",
+      "location": "Hanoi (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Search title suggests junior/middle CV/LLM engineering in Hanoi; LinkedIn returned 404 and no JD.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://vn.linkedin.com/jobs/view/junior-middle-ai-engineer-cv-llm-at-htsc-4409774442', 'error': 'page_not_found', 'status': 404}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://facebook.com/groups/miaigroup/posts/2275549236549669",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer – Middle",
+      "employer": "Not disclosed in post",
+      "location": "Tan Binh District, Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "medium",
+          "evidence": "Facebook post heading; page notes title generated by Meta.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "unknown",
+          "evidence": "No employer named in post.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Facebook post body states HCMC district.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI/LLM",
+        "software"
+      ],
+      "target_fit_evidence": "Detailed production LLM/VLM/CV engineering role in HCMC; asks 2+ years, and employer is not named.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 1671 characters of detail text. Detailed production LLM/VLM/CV engineering role in HCMC; asks 2+ years, and employer is not named.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://glints.com/id/en/opportunities/jobs/ai-augmented-product-engineer/5c7c73f8-ebf1-4028-b872-874a534a736a",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI-Augmented Product Engineer",
+      "employer": "sapawoo",
+      "location": "District 1, Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "expired",
+      "availability_evidence": "Glints page explicitly says job was closed.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "product",
+        "software",
+        "AI"
+      ],
+      "target_fit_evidence": "AI-augmented product engineering in HCMC is relevant, but closed and asks 3–5 years of product shipping.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 4956 characters of detail text. AI-augmented product engineering in HCMC is relevant, but closed and asks 3–5 years of product shipping. Glints page explicitly says job was closed.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://glints.com/vn/en/opportunities/jobs/ai-agent/c8d3da53-f361-4a7d-ba18-a631d8db6795",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Agent",
+      "employer": "Penguin Secret Agency PTE, LTD",
+      "location": "District 2, Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "expired",
+      "availability_evidence": "Glints page explicitly says job was closed.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Glints detail-page heading and JD name Penguin Secret Agency PTE, LTD.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI/LLM",
+        "agents"
+      ],
+      "target_fit_evidence": "HCMC AI-agent role is directly relevant but closed; requirements describe advanced multimodal/agent expertise.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 3659 characters of detail text. HCMC AI-agent role is directly relevant but closed; requirements describe advanced multimodal/agent expertise. Glints page explicitly says job was closed.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://glints.com/vn/en/opportunities/jobs/ai-engineer-junior-middle-level/9c049c49-5091-40eb-9166-c063cc5a5932",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer (Junior-Middle Level)",
+      "employer": "BIN CORPORATION GROUP",
+      "location": "District 7, Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "expired",
+      "availability_evidence": "Glints page explicitly says job was closed.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI/LLM",
+        "agents",
+        "automation"
+      ],
+      "target_fit_evidence": "Junior–middle HCMC AI engineering role includes LLM agents/automation and 1+ year programming; page says closed.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 6133 characters of detail text. Junior–middle HCMC AI engineering role includes LLM agents/automation and 1+ year programming; page says closed. Glints page explicitly says job was closed.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://glints.com/vn/opportunities/jobs/ai-agent/c8d3da53-f361-4a7d-ba18-a631d8db6795",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Agent",
+      "employer": "Penguin Secret Agency PTE, LTD",
+      "location": "District 2, Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "expired",
+      "availability_evidence": "Vietnamese Glints page explicitly says job was closed.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Vietnamese Glints detail-page heading and full JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Vietnamese Glints detail-page heading and full JD name Penguin Secret Agency PTE, LTD.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "AI/LLM",
+        "agents"
+      ],
+      "target_fit_evidence": "Same Penguin Secret Agency AI Agent role as #63 via Vietnamese URL; closed and senior technical requirements.",
+      "reject_reason": null,
+      "evidence_summary": "Vietnamese Glints detail page contains a substantive AI-agent JD and explicitly says closed; it is the same role ID as candidate #63 via a second locale URL.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://jobsgo.vn/viec-lam/ky-su-ai-ai-engineer-29690456342.html",
+      "extraction_correctness": "unverified",
+      "individual_vacancy": null,
+      "substantive_jd": null,
+      "normalized_title": "AI Engineer",
+      "employer": "Organ Vietnam (search-result title only)",
+      "location": "Unknown (search-result title only)",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "unknown",
+      "availability_evidence": "No explicit active/expired signal was captured.",
+      "field_reliability": {
+        "title": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose a vacancy.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "low",
+          "evidence": "Search-result title/URL only; detail fetch did not expose employer details.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "low",
+          "evidence": "Location appears only in search-result title/metadata; detail fetch failed or returned no JD.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Needs Review",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "Search title suggests an Organ Vietnam AI Engineer vacancy, but fetch was blocked and no JD was available.",
+      "reject_reason": "Detail fetch or JD does not verify the listing.",
+      "evidence_summary": "Unverified: {'url': 'https://jobsgo.vn/viec-lam/ky-su-ai-ai-engineer-29690456342.html', 'error': 'bot_blocked'}. Candidate title/URL is discovery metadata only; no full JD or reliable active-state evidence.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://manpower.com.vn/en/jobs/informationandcommunicationstechnologyict/ai-power-automation-engineer/21840",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI-power Automation Engineer",
+      "employer": "Manpower Vietnam (client employer unnamed)",
+      "location": "Hanoi",
+      "posting_date": "2026-06-24",
+      "posting_date_evidence": "Manpower detail header explicitly states “Date posted: 24/06/2026”.",
+      "availability": "expired",
+      "availability_evidence": "Manpower page explicitly says the job is no longer available.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "medium",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "high",
+          "evidence": "Manpower detail header explicitly states “Date posted: 24/06/2026”.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Consider",
+      "target_fit_families": [
+        "automation",
+        "software"
+      ],
+      "target_fit_evidence": "Automation engineering role includes AI coding agents and scripts; posting date is explicit, but job is unavailable and Hanoi.",
+      "reject_reason": null,
+      "evidence_summary": "Fetched 4432 characters of detail text. Automation engineering role includes AI coding agents and scripts; posting date is explicit, but job is unavailable and Hanoi. Page explicitly gives posting date 2026-06-24 and says unavailable. Manpower page explicitly says the job is no longer available.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://monster.com.vn/job/back-end-developer-galaxyjoy-ho-chi-minh-52618185",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "Back End Developer",
+      "employer": "GalaxyJoy",
+      "location": "Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+      "availability": "expired",
+      "availability_evidence": "Monster page says position closed / no longer accepting applications.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No explicit posting date evidenced. Any application deadline below is a closing date, not a publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "backend",
+        "software"
+      ],
+      "target_fit_evidence": "HCMC backend role is substantive but asks 3–5 years and is explicitly closed.",
+      "reject_reason": "HCMC backend role is substantive but asks 3–5 years and is explicitly closed.",
+      "evidence_summary": "Fetched 4524 characters of detail text. HCMC backend role is substantive but asks 3–5 years and is explicitly closed. Monster page says position closed / no longer accepting applications.",
+      "application_deadline": null
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer-ai-agent-llm/2355370.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer (AI Agent/ LLM)",
+      "employer": "CÔNG TY TNHH MỘT THÀNH VIÊN AN NINH MẠNG VIETTEL",
+      "location": "Hanoi",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+      "availability": "active",
+      "availability_evidence": "TopCV listing gives application deadline 2026-12-31 (after capture date 2026-12-06); this supports listed-open-at-capture, not a live recheck.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2026-12-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI/LLM",
+        "agents"
+      ],
+      "target_fit_evidence": "Strong AI agent/LLM engineering duties, but Hanoi and 4 years requested exceed target location/early-career profile.",
+      "reject_reason": "Strong AI agent/LLM engineering duties, but Hanoi and 4 years requested exceed target location/early-career profile.",
+      "evidence_summary": "Fetched 16713 characters of detail text. Strong AI agent/LLM engineering duties, but Hanoi and 4 years requested exceed target location/early-career profile. Application deadline 2026-12-31 is captured; no posting date is shown.",
+      "application_deadline": "2026-12-31"
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer/1252535.html",
+      "extraction_correctness": "partial",
+      "individual_vacancy": true,
+      "substantive_jd": true,
+      "normalized_title": "AI Engineer",
+      "employer": "CÔNG TY TNHH PHẦN MỀM FPT",
+      "location": "Hanoi and Ho Chi Minh City",
+      "posting_date": null,
+      "posting_date_evidence": "No posting date shown; page gives application deadline 2025-03-31, which is not evidence of publication date.",
+      "availability": "expired",
+      "availability_evidence": "TopCV deadline 31 Mar 2025 has passed; listing is expired.",
+      "field_reliability": {
+        "title": {
+          "reliability": "high",
+          "evidence": "Captured detail-page headline/JD.",
+          "structured_value_present": true
+        },
+        "employer": {
+          "reliability": "high",
+          "evidence": "Captured detail-page heading or body.",
+          "structured_value_present": false
+        },
+        "location": {
+          "reliability": "high",
+          "evidence": "Explicit location in fetched JD/listing body.",
+          "structured_value_present": false
+        },
+        "posting_date": {
+          "reliability": "unknown",
+          "evidence": "No posting date shown; page gives application deadline 2025-03-31, which is not evidence of publication date.",
+          "structured_value_present": false
+        }
+      },
+      "target_fit": "Skip",
+      "target_fit_families": [
+        "AI"
+      ],
+      "target_fit_evidence": "AI engineer role has an HCMC option but asks 4 years and the application deadline passed in 2025.",
+      "reject_reason": "AI engineer role has an HCMC option but asks 4 years and the application deadline passed in 2025.",
+      "evidence_summary": "Fetched 13575 characters of detail text. AI engineer role has an HCMC option but asks 4 years and the application deadline passed in 2025. Application deadline 2025-03-31 is captured; no posting date is shown. TopCV deadline 31 Mar 2025 has passed; listing is expired.",
+      "application_deadline": "2025-03-31"
+    }
+  ]
+}

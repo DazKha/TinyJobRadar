@@ -1,0 +1,815 @@
+{
+  "task": "Independently audit listing-only source scores, high-ranked jobs, a sample of rejected jobs, and likely misses. Source metrics are one live listing pass plus an offline replay of saved raw listing links.",
+  "constraints": [
+    "No Jev predictions were supplied.",
+    "No DeepSeek or TinyAgent calls were made.",
+    "TopCV leads below are URLs only; JDs were not fetched and must remain unverified.",
+    "Job-level details and labels are attached to selected fetched records.",
+    "Provider ledger is exhausted; make no network/provider calls."
+  ],
+  "source_metrics": [
+    {
+      "source": "JobsGO",
+      "listing_links": 0,
+      "valid_individual_posting_urls_from_raw_replay": 0,
+      "unique_posting_urls": 0,
+      "detail_urls_attempted": 0,
+      "valid_extractions": 0,
+      "substantive_jds": 0,
+      "active_status": 0,
+      "hcmc_apply_consider_count": 0,
+      "jobs": []
+    },
+    {
+      "source": "TopCV",
+      "listing_links": 545,
+      "valid_individual_posting_urls_from_raw_replay": 44,
+      "unique_posting_urls": 44,
+      "detail_urls_attempted": 0,
+      "valid_extractions": 0,
+      "substantive_jds": 0,
+      "active_status": 0,
+      "hcmc_apply_consider_count": 0,
+      "jobs": []
+    },
+    {
+      "source": "Glints",
+      "listing_links": 86,
+      "valid_individual_posting_urls_from_raw_replay": 28,
+      "unique_posting_urls": 28,
+      "detail_urls_attempted": 28,
+      "valid_extractions": 5,
+      "substantive_jds": 28,
+      "active_status": 0,
+      "hcmc_apply_consider_count": 2,
+      "jobs": [
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-llm-engineer/a68f704f-e3a4-47dc-a4cc-0d1c7a902998?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI / LLM Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 73,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-and-software-engineer/66981f33-bd39-43e8-a600-55c84992dfd7?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI & Software Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 78,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-application-engineer/d2a187dc-aeb9-4986-aae2-ce5980a18214?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Application Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 43,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-developer/0c7d4265-efe0-4762-9450-f7ccea235dce?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Developer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 72,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-executive/dcb33474-a67c-4a3a-bf53-8e5db5146213?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer Executive",
+          "availability": "unknown",
+          "extraction_valid": true,
+          "fit_label": "Consider",
+          "fit_score": 89,
+          "hcmc_location": true,
+          "useful_hcmc_apply_or_consider": true
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-gen-ai/d53845ee-66df-4d37-a7d3-c839fc60e4c2?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer – Gen AI",
+          "availability": "unknown",
+          "extraction_valid": true,
+          "fit_label": "Skip",
+          "fit_score": 58,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/a7e6fb55-65af-464b-8c29-6f2327c90ee6?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer Intern",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 82,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/de456d8d-dbed-403e-befc-d9a53be5592a?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer Intern",
+          "availability": "unknown",
+          "extraction_valid": true,
+          "fit_label": "Apply",
+          "fit_score": 95,
+          "hcmc_location": true,
+          "useful_hcmc_apply_or_consider": true
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/0bb7fe93-0df2-4ad9-90dc-127482614838?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 81,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/242b7880-e3e2-4be4-b609-5d40e4bdfedc?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 50,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/4b4b671d-50bf-41d3-81a3-f523a7a8494c?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 80,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/6349e41d-6486-4fa0-8daf-a78e8d6755b4?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 69,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/68835c1b-bac0-4a6e-befc-9144dd846658?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 72,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/7883e9d5-6e74-4842-99a4-d24be494c8dd?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 61,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/967f773a-07d5-4936-9bb6-79bfb23ca1f8?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 66,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/ac90d6e0-0e23-4faf-ac27-cdbfd10f986e?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 72,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/ea3b980b-b2b2-48cd-949f-41f1c5147ba9?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 63,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/artificial-intelligence-ai-digital-business-specialist-intern/0a105169-3199-4355-ad0a-728ea7c1a5f5?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Artificial Intelligence (AI) – Digital Business Specialist Intern",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 30,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/artificial-intelligence-ai-engineer/82053018-9722-4bab-9ed4-28e085ed60de?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Artificial Intelligence (AI) Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 69,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/artificial-intelligence-ai-visual-design-internship/e311a20b-155e-4b24-9caf-cd20cfcabdf7?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Artificial Intelligence (AI) – Visual Design Internship",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 22,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/engineer-ai/2e0d578a-b6f0-4dc7-bd2f-8c2fa1961df6?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Engineer AI (JD body says “Senior AI Engineer”)",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 56,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/fullstack-ai-developer/5f6b0479-6791-4fdf-8bc8-c8a8cba39d62?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Fullstack AI Developer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 41,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/gen-ai-developer/66a4a9f5-c923-4d69-8704-c21a67cefeb3?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Gen AI Developer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 77,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/junior-ai-developer/e3f467a3-5123-4f7d-9d40-06f1b7edf317?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Junior AI Developer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 51,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/ml-ai-engineer/69cdc652-a013-46e1-a789-c2f9e14b5f97?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "ML/AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": true,
+          "fit_label": "Skip",
+          "fit_score": 51,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/senior-ai-engineer/aa241d18-2487-4dc7-9070-8c4435e52fe8?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Senior AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": true,
+          "fit_label": "Skip",
+          "fit_score": 39,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/senior-ai-engineer/e030f124-7d60-49f1-abce-004c13794de4?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Senior AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Consider",
+          "fit_score": 70,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        },
+        {
+          "url": "https://glints.com/vn/opportunities/jobs/sr-ai-engineer/ac60a5ca-3111-44af-b455-4823f358066f?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+          "title": "Sr. AI Engineer",
+          "availability": "unknown",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 48,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        }
+      ]
+    },
+    {
+      "source": "VietnamWorks",
+      "listing_links": 7,
+      "valid_individual_posting_urls_from_raw_replay": 0,
+      "unique_posting_urls": 0,
+      "detail_urls_attempted": 0,
+      "valid_extractions": 0,
+      "substantive_jds": 0,
+      "active_status": 0,
+      "hcmc_apply_consider_count": 0,
+      "jobs": []
+    },
+    {
+      "source": "Anduin",
+      "listing_links": 25,
+      "valid_individual_posting_urls_from_raw_replay": 0,
+      "unique_posting_urls": 0,
+      "detail_urls_attempted": 0,
+      "valid_extractions": 0,
+      "substantive_jds": 0,
+      "active_status": 0,
+      "hcmc_apply_consider_count": 0,
+      "jobs": []
+    },
+    {
+      "source": "GeoComply",
+      "listing_links": 71,
+      "valid_individual_posting_urls_from_raw_replay": 0,
+      "unique_posting_urls": 0,
+      "detail_urls_attempted": 0,
+      "valid_extractions": 0,
+      "substantive_jds": 0,
+      "active_status": 0,
+      "hcmc_apply_consider_count": 0,
+      "jobs": []
+    },
+    {
+      "source": "FPT Software",
+      "listing_links": 25,
+      "valid_individual_posting_urls_from_raw_replay": 1,
+      "unique_posting_urls": 1,
+      "detail_urls_attempted": 1,
+      "valid_extractions": 1,
+      "substantive_jds": 1,
+      "active_status": 1,
+      "hcmc_apply_consider_count": 0,
+      "jobs": [
+        {
+          "url": "https://career.fpt-software.com/jobs/ai-engineer-tier2-nt",
+          "title": "AI Engineer (Tier 2; Nha Trang)",
+          "availability": "active",
+          "extraction_valid": true,
+          "fit_label": "Consider",
+          "fit_score": 74,
+          "hcmc_location": false,
+          "useful_hcmc_apply_or_consider": false
+        }
+      ]
+    },
+    {
+      "source": "TMA Solutions",
+      "listing_links": 25,
+      "valid_individual_posting_urls_from_raw_replay": 3,
+      "unique_posting_urls": 3,
+      "detail_urls_attempted": 2,
+      "valid_extractions": 1,
+      "substantive_jds": 2,
+      "active_status": 2,
+      "hcmc_apply_consider_count": 1,
+      "jobs": [
+        {
+          "url": "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+          "title": "AI Engineer",
+          "availability": "active",
+          "extraction_valid": true,
+          "fit_label": "Consider",
+          "fit_score": 79,
+          "hcmc_location": true,
+          "useful_hcmc_apply_or_consider": true
+        },
+        {
+          "url": "https://tma.vn/tuyen-dung/chi-tiet/senior-backend-developer-1081",
+          "title": "Senior Backend Developer",
+          "availability": "active",
+          "extraction_valid": false,
+          "fit_label": "Skip",
+          "fit_score": 47,
+          "hcmc_location": true,
+          "useful_hcmc_apply_or_consider": false
+        }
+      ]
+    },
+    {
+      "source": "VNG Careers",
+      "listing_links": 5,
+      "valid_individual_posting_urls_from_raw_replay": 0,
+      "unique_posting_urls": 0,
+      "detail_urls_attempted": 0,
+      "valid_extractions": 0,
+      "substantive_jds": 0,
+      "active_status": 0,
+      "hcmc_apply_consider_count": 0,
+      "jobs": []
+    },
+    {
+      "source": "Zalo Careers",
+      "listing_links": 12,
+      "valid_individual_posting_urls_from_raw_replay": 0,
+      "unique_posting_urls": 0,
+      "detail_urls_attempted": 0,
+      "valid_extractions": 0,
+      "substantive_jds": 0,
+      "active_status": 0,
+      "hcmc_apply_consider_count": 0,
+      "jobs": []
+    }
+  ],
+  "high_ranked_jobs": [
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/de456d8d-dbed-403e-befc-d9a53be5592a?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "Tuyển AI Engineer Intern tại Edtronaut ở Quận Ba | Glints",
+      "fit_score": 95,
+      "fit_label": "Apply",
+      "reasons": [
+        "Builds prototypes and production-facing AI features for job simulations, chatbots and content intelligence, with training/inference, API integration, validation, reliability and AI research.",
+        "HCMC internship and final-year CS eligibility align well; the role also expects substantial technical ownership and 4–5 days weekly for 3–6 months."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Specific LangChain/LlamaIndex/AutoGPT or workflow-tool experience; 4–5 day weekly and 3–6 month availability; degree timing and prior mentoring/architecture scope."
+      ],
+      "extraction_valid": true,
+      "normalized_title": "AI Engineer Intern",
+      "employer": "Edtronaut",
+      "location": "District 3, Ho Chi Minh City, Vietnam",
+      "availability": "unknown",
+      "jd_text": "# AI Engineer Intern Edtronaut ₫500.000 - 2.000.000/Tháng · Bonus ₫0 - 1.000.000/project Máy Tính & Phần Mềm Thực Tập · Làm tại công ty Tối thiểu Trung Học Phổ Thông Dưới một năm kinh nghiệm ## Tin đăng này được quản lý bởi HN Hieu Nguyen ## Mô tả công việc Làm tại công ty Dưới một năm kinh nghiệm Tối thiểu Trung Học Phổ Thông 19-22 tuổi ## Kỹ năng Artificial Intelligence Python TensorFlow Machine Learning PyTorch ## Chi tiết công việc AI Engineer Intern tại Edtronaut **ABOUT US** - We are an ***AI-powered Workforce Development Platform*** that enables ***Personalized Upskilling & Reskilling, hands-on Job Simulation, and Job Placement*** to create impactful outcomes for talents and employers. - Our vision is to create a universe where everyone has the opportunity to unlock their full potential and thrive in the Future of Work. - Our mission is to bridge the gap between traditional learning and employment through AI-powered upskilling and reskilling solutions. By integrating cutting-edge AI and ML, we deliver dynamic, adaptive experiences that transform how people learn and grow in the Future of Work. **THE HIRING PROCESS** **Step 1:** Submit your application/CV **Step 2:** Receive a short take-home case (you’ll have 3 days to complete) & submit your solutions **Step 3:** Final in-person interview to walk us through your thinking, approach, and learnings — plus mutual fit discussion **Step 4:** Decision & offer **SCOPE OF WORK** This isn't your typical coffee-fetching, file-organizing internship. As our AI Engineer Intern, you will bring technical expertise to shape next-generation AI solutions. You’ll work closely with BA, Product Owners, UI UX Designer, Software Engineers, and others in building AI-driven job simulations, mentorship matching, and content intelligence. Specifically, you will: **1. Architect & Develop AI Solutions** - Spearhead proof-of-concepts and prototypes for AI-driven features (e.g. Job Simulation, CV PowerUp, chatbots, content recommendations). - Design efficient training and inference pipelines, including data preprocessing, model selection, hyperparameter tuning, and deployment strategies. - Integrate advanced frameworks (PyTorch, TensorFlow, scikit-learn) for tasks such as NLP, computer vision, and generative models, aligning with the product’s roadmap. **2. Collaboration & Agile Development** - Provide technical guidance to cross-functional team members, reviewing code, ensuring best practices, and championing robust ML operations. - Coach team members in advanced AI topics (transfer learning, large language models, time series, HPC, or other specialized areas you’re passionate about). - Work with Product Owners to define AI user stories and acceptance criteria, shaping the product backlog for AI features. - Coordinate with Back-End/Front-End teams for seamless integration of AI modules (e.g., RESTful APIs, microservices, or large language model endpoints). - Participate in daily stand-ups, sprints, and retrospectives, balancing technical constraints with user-centric goals. **3. Testing, Optimization & Reliability** - Implement robust validation strategies (unit tests, cross-validation, data versioning) to ensure ML model reliability. - Monitor performance metrics (accuracy, latency, resource consumption) in real-time, iterating quickly to reduce errors and optimize user experiences. - Employ best-in-class security and privacy safeguards for user data, especially in workforce and career scenarios. **4. Innovation & Continuous Learning** - Investigate cutting-edge AI research, HPC approaches, or advanced model architectures (Vision Transformers, GPT-based LLMs, etc.) that could improve Edtronaut’s AI stack. - Drive an innovative community-of-experts ethos by regularly sharing knowledge, running internal technical workshops or demos, and iterating on new AI prototypes. **WHO ARE WE LOOKING FOR** You’re a builder, problem-solver, and thinkerer who’s passionate about the intersection of AI, automation, and product innovation. We seek a highly capable AI engineering intern who, despite the “intern” title, wields in technical knowledge, architecture, and problem-solving as part of our working culture. **Must-Haves:** * Pursuing or recently finished a Computer Science / Data Science / Engineering degree, with advanced ML projects or coursework under your belt. * Proficient in Python with familiarity in API integration and JSON handling. * In-depth understanding of machine learning workflows and LLM APIs (OpenAI, Anthropic, Gemini, etc.). * Strong interest in AI automation, prompt engineering, and agentic systems. * Highly capable Analytical thinker — able to identify inefficiencies and design technical automation solutions. * Experience using LangChain, LlamaIndex, or AutoGPT frameworks. * Knowledge of workflow tools such as Zapier, Make, Airflow, or custom automation scripts. * Familiarity with NoSQL or SQL databases for workflow data management. * Able to commit to **4-5 days/week for a 3–6 month internship**. Nice-To-Haves * Interest in EdTech, HRTech, or upskilling platforms. * Passion for Workforce Development and Innovation: Enthused about shaping how learners experience job simulations, skill assessments, or mentorship matching through AI. * Genuinely motivated to create AI-driven products and innovation that make a difference in people’s careers. * Hungry for learning and growing and are on top of all the latest development in the world of Tech & AI * Eager to experiment and ship fast in a lean, agile team environment. **WHY US:** ***- Impactful AI Projects:*** Contribute to AI solutions that empower learners, directly influencing how learners and organizations engage with our platform and shape the Future of Work, not just proof-of-concepts or prototypes. ***- Develop New Skills:*** Sharpen your skills in AI Engineering skills and environment, Critical Thinking & sharpen Communications and Presentation skills. ***- Build project portfolio in AI Engineering***, of advanced ML AI prototypes or HPC solutions that stand out in the AI community. ***- Startup Energy & Culture:*** Gain firsthand experience in the fast-paced, high-impact world of startups. ***- Learn from World-Class Mentors:*** Work directly with experienced co-founders with a proven global track record in consumer goods, tech, and B2B industries. ***- Exposure and Insights to Tech & AI Startup*** - with a focus on AI & EdTech - Upskilling & Reskilling, Workforce Development. ***- Collaborative Gen Z Team:*** Be part of a youthful, fun collective that’s unafraid to experiment and innovate across technology, business, and design. Giới thiệu về công ty Edtronaut Education Management11-50 nhân viên AI enabled platform that empowers personalized Upskilling & Reskilling Địa chỉ văn phòng 62 Phạm Ngọc Thạch, Phường Võ Thị Sáu, Quận 3, TP. HCMC #### An toàn khi tìm việc trên Glints Nhà tuyển dụng hợp pháp sẽ KHÔNG yêu cầu chi phí ứng tuyển hay liên lạc qua Telegram. KHÔNG cung cấp các thông tin liên quan đến danh bạ, tài khoản ngân hàng hoặc thẻ tín dụng khi ứng tuyển. Tìm hiểu thêm Việc làm tương tự ## Thực Tập Sinh AI ₫ 500 N-1 Tr Thực Tập Tối thiểu Cao Đẳng Gsoft Quận Mười, Thành phố Hồ Chí Minh ## System Engineer (Fresher or Intern) Không công khai Việc làm fulltime Tối thiểu Cử Nhân Thực Tập Tối thiểu Cao Đẳng ## Quản lý Chuyển đổi số và AI Không công khai Việc làm fulltime 3 – 5 năm Tối thiểu Cao Đẳng ## Finance Data Analyst ₫ 14-19 Tr Việc làm fulltime 1 – 3 năm Tối thiểu Cử Nhân"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-executive/dcb33474-a67c-4a3a-bf53-8e5db5146213?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "Tuyển AI Engineer Executive tại Công ty TNHH Reputyze Asia ở Quận Phú Nhuận | Glints",
+      "fit_score": 89,
+      "fit_label": "Consider",
+      "reasons": [
+        "Directly builds LLM assistants, RAG and multi-agent workflows, document/OCR extraction, evaluations, APIs and production client solutions.",
+        "HCMC location is a strong match, but the posting expects 1–2 years of professional AI work and production/client delivery, neither established by the profile summary."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Whether internship counts toward 1–2 professional years; shipped production/client work; PyTorch/Hugging Face, OCR, CV, LoRA/quantization and specific frameworks; completed degree."
+      ],
+      "extraction_valid": true,
+      "normalized_title": "AI Engineer Executive",
+      "employer": "Reputyze Asia (Công ty TNHH Reputyze Asia)",
+      "location": "Phú Nhuận, Ho Chi Minh City, Vietnam",
+      "availability": "unknown",
+      "jd_text": "# AI Engineer Executive Công ty TNHH Reputyze Asia ₫9.000.000 - 15.000.000/Tháng Máy Tính & Phần Mềm Việc làm fulltime · Làm tại công ty Tối thiểu Cử Nhân 1 - 3 năm kinh nghiệm ## Tin đăng này được quản lý bởi HR HR Reputyze Asia ## Mô tả công việc Làm tại công ty 1 - 3 năm kinh nghiệm Tối thiểu Cử Nhân ## Kỹ năng TensorFlow Python Computer Vision SQL PyTorch ## Job Benefits Career Path Training/Certification ## Chi tiết công việc AI Engineer Executive tại Công ty TNHH Reputyze Asia **Responsibilities:** 1. LLM & Agentic Systems * Build LLM-based applications: conversational assistants, RAG pipelines, tool/function calling, and multi-agent workflows. * Implement knowledge retrieval (embeddings, vector databases, hybrid search,reranking). * Evaluate and improve LLM/agent quality using offline evals, LLM-as-judge, and tracing. 2. Document Understanding * Build document intelligence pipelines: OCR, layout analysis, table extraction, key information extraction (KIE), and document parsing/chunking for RAG. * Apply vision-language models (VLMs) to semi-structured documents (invoices, contracts, CVs). 3. Computer Vision * Develop object detection and multi-object tracking pipelines for video streams. 4. Model Adaptation & Integration * Fine-tune open-source models (Llama, Qwen) with LoRA/QLoRA and experiment with quantization. * Expose models and agents via APIs and integrate them with backend systems, together with PMs, developers, and data engineers. * Support client discovery sessions: feasibility checks, solution proposals, PoCs/demos **Requirements:** * 1-2 years of professional experience as an AI/ML Engineer or in a similar role at a company, with strong contributions to AI projects delivered to production or to clients. * Strong Python; hands-on with PyTorch and Hugging Face (Transformers,PEFT). * Hands-on experience building LLM applications: prompt engineering, RAG, function calling. * Experience with at least one agent framework (LangGraph, LangChain, CrewAI, AutoGen, or similar). * Basic experience with document processing/OCR (e.g., PaddleOCR, Tesseract) and extracting structured data from documents. * Understanding of LoRA fine-tuning and quantization concepts. * Familiarity with vector databases and SQL/NoSQL. * Basic knowledge of computer vision (YOLO, OpenCV) and tracking (ByteTrack, DeepSORT). * Git workflow (branching, merge requests) and REST API basics. * Good English reading skills (technical docs and papers). **Nice to Have** * Serving LLMs with vLLM, Ollama; building inference APIs with Flask, FastAPI. * Docker deployment, CI/CD (GitLab CI), Linux, GPU environments. * Kubernetes, ONNX/TensorRT, edge devices (Jetson). **What We Look For** * Strong problem-solving; able to turn business needs into working systems. * Fast learner who keeps up with the LLM/agent ecosystem. * Clear communicator with technical and non-technical teammates. **Benefits:** * Opportunities to improve your logical thinking, teamwork capability * Improve your competency through daily progress * Being trained on basic working skills * Friendly working environment with opportunities to approach new technologies * 12 days of paid leave per year (based on standard office hours). * Public holidays and personal leave as stipulated by law, with full pay. * Social insurance, health insurance, and unemployment insurance: contributions are paid by the company on behalf of the employee, based on their base salary ## Quy trình phỏng vấn Giới thiệu về công ty Công ty TNHH Reputyze Asia Marketing and Advertising51-200 nhân viên Reputyze Asia là một công ty quảng cáo công nghệ số có trụ sở tại thành phố Hồ Chí Minh chuyên cung cấp các dịch vụ chuyên nghiệp về Số Hóa Truyền Thông & Tiếp Thị trên nền tảng sử dụng dữ liệu chuyên sâu và hệ sinh thái các công cụ kỹ thuật số hoàn chỉnh. Được thành lập với sứ mệnh Kiến Tạo và Số Hóa Uy Tín Thương Hiệu, công ty luôn nỗ lực để thiết lập, phát triển, và bảo vệ vị thế thương hiệu của khách hàng trên môi trường internet. Địa chỉ văn phòng Tầng 3, tòa nhà AGA, 72/24 Phan Đăng Lưu, phường 5, quận Phú Nhuận #### An toàn khi tìm việc trên Glints Nhà tuyển dụng hợp pháp sẽ KHÔNG yêu cầu chi phí ứng tuyển hay liên lạc qua Telegram. KHÔNG cung cấp các thông tin liên quan đến danh bạ, tài khoản ngân hàng hoặc thẻ tín dụng khi ứng tuyển. Tìm hiểu thêm Việc làm tương tự ## [HVM]\\_Mobile Developer Không công khai Việc làm fulltime 5 – 10 năm Tối thiểu Cử Nhân ## Power Platform Developer ₫ 10-12 Tr Việc làm fulltime Tối thiểu Cử Nhân ## DEVELOPER WEB ( FINTECH) Không công khai Việc làm fulltime 1 – 3 năm Tối thiểu Cử Nhân WeCopy Trade Quận Hai, Thành phố Hồ Chí Minh ## Junior Fullstack Developer Không công khai Việc làm fulltime 1 – 3 năm Tối thiểu Cử Nhân ## Thực Tập Sinh AI ₫ 500 N-1 Tr Thực Tập Tối thiểu Cao Đẳng Gsoft Quận Mười, Thành phố Hồ Chí Minh"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/a7e6fb55-65af-464b-8c29-6f2327c90ee6?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "AI Engineer Intern Jobs at Qonex Indonesia Solusi,  | Glints",
+      "fit_score": 82,
+      "fit_label": "Consider",
+      "reasons": [
+        "Intern work includes AI/ML/LLM research, API integration, prompt work, testing/evaluation, deployment and cross-team product integration.",
+        "Intern-level seniority and final-year CS eligibility fit; the role is office-based in Jakarta, away from the preferred HCMC/remote location."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Age 20–25, three-month commitment, personal laptop and Jakarta on-site availability; exact ML/CV and documentation experience."
+      ],
+      "extraction_valid": false,
+      "normalized_title": "AI Engineer Intern",
+      "employer": "Qonex Indonesia Solusi",
+      "location": "Kebon Jeruk, West Jakarta, Indonesia",
+      "availability": "unknown",
+      "jd_text": "# AI Engineer Intern Qonex Indonesia Solusi Rp1,000,000 - 1,500,000/Month Computer & SoftwareAI Engineer Internship · On-site Minimum Bachelor’s Degree Less than a year of experience ## This job post is managed by QH Qonex HR ## Job Requirements On-site Less than a year of experience Minimum Bachelor’s Degree 20-25 years old ## Skills Data Mining Data Engineering Neural Network Pattern Recognition Machine Learning Redis Natural Language Processing (NLP) Deep Learning Computer Vision Artificial Intelligence ## Job Benefits sertifikat ## Job description for AI Engineer Intern at Qonex Indonesia Solusi Qonex Indonesia Solusi adalah perusahaan yang bergerak di bidang solusi teknologi inovatif, didirikan pada tahun 2022 dengan visi untuk mengubah industri dan memperkuat bisnis melalui produk serta layanan perangkat lunak terkini. Kami berkomitmen pada pendekatan yang berfokus pada kebutuhan pelanggan, sehingga mampu memberikan solusi yang tepat sasaran dan menghasilkan dampak nyata. **Job Description :** Membantu pengembangan aplikasi berbasis Artificial Intelligence (AI) sesuai kebutuhan perusahaan dan klien. Melakukan riset, implementasi, dan pengujian model AI, Machine Learning, serta Large Language Model (LLM). Mengembangkan dan mengintegrasikan AI API seperti OpenAI, Gemini, Claude, atau model AI lainnya ke dalam aplikasi. Membuat, mengoptimalkan, dan mengevaluasi prompt (Prompt Engineering) untuk meningkatkan performa AI. Membantu proses data collection, data preprocessing, dan data labeling untuk kebutuhan Machine Learning. Berkolaborasi dengan tim Software Engineer dalam mengintegrasikan fitur AI ke aplikasi web maupun mobile. Melakukan testing, debugging, serta dokumentasi terhadap solusi AI yang dikembangkan. Mengikuti perkembangan teknologi AI terbaru dan memberikan rekomendasi implementasinya pada proyek perusahaan. Mendukung proses deployment dan monitoring model AI yang telah dikembangkan. **Requirements :** Mahasiswa tingkat akhir atau Fresh Graduate dari jurusan Informatika, Ilmu Komputer, Sistem Informasi, Artificial Intelligence, Data Science, atau bidang terkait. Memahami dasar pemrograman menggunakan Python. Memiliki pengetahuan dasar mengenai Machine Learning, Deep Learning, atau Artificial Intelligence. Memahami konsep API, REST API, dan JSON. Memiliki ketertarikan terhadap Generative AI, Large Language Model (LLM), Prompt Engineering, dan AI Automation. Familiar dengan Git/GitHub menjadi nilai tambah. Mampu berpikir logis, analitis, dan memiliki kemampuan problem solving yang baik. Memiliki kemampuan belajar yang cepat serta mampu bekerja secara individu maupun dalam tim. Memiliki komunikasi yang baik dan bertanggung jawab terhadap pekerjaan. Bersedia mempelajari teknologi baru sesuai kebutuhan perusahaan. **Other Qualifications :** Minimal menjalani program magang selama 3 bulan. Memiliki laptop pribadi yang mendukung proses pengembangan aplikasi. Bersedia ditempatkan dan bekerja Work From Office (WFO) di kantor perusahaan. Bersedia mengikuti jam kerja perusahaan. Memiliki portofolio, project GitHub, atau karya AI menjadi nilai tambah. Mampu membaca dokumentasi teknis berbahasa Inggris. Lokasi Kerja : Kebon Jeruk, Jakarta Barat About the company Qonex Indonesia Solusi Information Technology and Services11 - 50 employees At Qonex, we are a trailblazing force in the realm of cutting-edge solutions, established in 2022 with a vision to revolutionize industries and empower businesses. We pride our selves on offering innovative software products and services that propel organizations to new heights of success. With a customer-centric approach, we strive to understand our clients' unique needs, challenges, and goals to craft tailor-made solutions that deliver tangible results. Office address Ruko Graha Kencana Kb Jeruk Blok AH, Jakarta Barat #### Glints Safety Tips Legitimate employers won’t ask for contact Telegram or any kind of top-ups or payment. Do not provide your messaging app contacts, bank details, or credit card information. Learn More Similar jobs for you ## AI Developer Internship (PAID) Rp 1-1.5Mio Internship Minimum Associate Degree ## Senior AI Engineer Not Disclosed Premium Employer Contract 3–5 years Minimum Bachelor’s Degree ## Machine Learning Engineer Not Disclosed Premium Employer Full-Time 1–3 years Minimum Bachelor’s Degree iSIXi PTE LTD Jakarta Barat, DKI Jakarta ## Associate Machine Learning Engineer Not Disclosed Premium Employer Full-Time 1–3 years Minimum Bachelor’s Degree iSIXi PTE LTD Jakarta Barat, DKI Jakarta"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/0bb7fe93-0df2-4ad9-90dc-127482614838?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "AI Engineer Jobs at Aivelon Pte Ltd,  | Glints",
+      "fit_score": 81,
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds LLM retrieval, prompt and agent components, prepares data, evaluates AI features, and writes tested Python with senior engineers.",
+        "The junior scope and less-than-one-year experience band fit, but the role is hybrid in Singapore rather than HCMC or remote."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Bachelor’s completion; ML fundamentals and a project walkthrough; SQL/Git/Docker/AWS specifics; willingness and eligibility to work hybrid in Singapore."
+      ],
+      "extraction_valid": false,
+      "normalized_title": "AI Engineer",
+      "employer": "Aivelon Pte Ltd",
+      "location": "Singapore (hybrid; employer address in Singapore)",
+      "availability": "unknown",
+      "jd_text": "# AI Engineer Aivelon Pte Ltd $4,000 - 6,000/Month Computer & Software Full-Time · Hybrid Minimum Bachelor’s Degree Less than a year of experience ## This job post is managed by F Felicia ## Job Requirements Hybrid Less than a year of experience Minimum Bachelor’s Degree ## Skills Natural Language Processing (NLP) Amazon Web Services (AWS) Pattern Recognition Data Mining Computer Vision Redis Neural Network Machine Learning Deep Learning Artificial Intelligence Data Engineering ## Job Benefits Training/Certification ## Job description for AI Engineer at Aivelon Pte Ltd Aivelon builds production AI for enterprise clients in Singapore and Malaysia, across manufacturing, logistics, retail and energy. **The role:** Start your career building AI that real companies use. You'll work alongside senior engineers on client projects — building LLM features, preparing data, testing what works and shipping it. **What you'll do** • Build parts of LLM-powered apps (retrieval, prompts, agents) with senior engineers • Prepare and clean client data for AI use cases • Run evaluations to measure and improve AI features • Write tested Python and take part in code reviews **What you'll bring** • A degree in Computer Science, Engineering, Data Science or a related field • Solid Python and machine learning fundamentals • One ML or LLM project you can walk us through — final-year project, internship, hackathon or personal • Curiosity and clear communication **Nice to have** • AWS experience or certification (e.g. AWS Certified AI Practitioner) • An internship in software, data or AI • SQL, Git and Docker basics **Growth:** Mentoring from senior engineers, certifications paid for, and a clear path to AI Engineer. ## Interview process About the company Aivelon Pte Ltd Information Technology and Services11 - 50 employees Office address 43-01 · Asia Square Tower 1, 8 Marina Vw, Singapore 018960, Singapore #### Glints Safety Tips Legitimate employers won’t ask for contact Telegram or any kind of top-ups or payment. Do not provide your messaging app contacts, bank details, or credit card information. Learn More Similar jobs for you ## AI & Marketing Automation Intern $ 1-1.2K Internship Minimum Bachelor’s Degree Ametek Singapore Pte Ltd East, Singapore ## IT Support Engineer $ 3.3-4.2K Full-Time 1–3 years Minimum Diploma Foxconn Technology Group East, Singapore ## Math teacher $ 4.2-6.3K Full-Time Minimum Bachelor’s Degree ## IT Support Engineer (AI & Automation) $ 3.4-5K Full-Time 1–3 years Minimum Diploma Search Avenue Pte Ltd Central, Singapore ## IT Support Engineer $ 3.3-4.2K Full-Time 1–3 years Minimum Diploma Foxconn Technology Group East, Singapore"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer/4b4b671d-50bf-41d3-81a3-f523a7a8494c?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "AI Engineer Jobs at Pt Dua Empat Tujuh,  | Glints",
+      "fit_score": 80,
+      "fit_label": "Consider",
+      "reasons": [
+        "Develops and deploys AI/ML and GenAI, maintains data and MLOps pipelines, automates CI/CD, and monitors model reliability.",
+        "Fresh graduates are explicitly welcome, but the role is on-site in Jakarta and emphasizes infrastructure/MLOps in addition to LLM work."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Bachelor’s completion; specific SQL, ETL/Spark/Kafka/Airflow, Docker/Kubernetes, MLOps, cloud and deployment experience; Jakarta on-site availability."
+      ],
+      "extraction_valid": false,
+      "normalized_title": "AI Engineer",
+      "employer": "PT Dua Empat Tujuh",
+      "location": "Jakarta Selatan, Indonesia (company office address)",
+      "availability": "unknown",
+      "jd_text": "# AI Engineer Pt Dua Empat Tujuh Company prefers not to disclose Computer & SoftwareAI Engineer Contract · On-site Minimum Bachelor’s Degree Less than a year of experience ## This job post is managed by HS HRD Solusi Premium Employer ## Job Requirements On-site Less than a year of experience Minimum Bachelor’s Degree ## Skills Machine Learning Data Pipeline Redis Data Mining Python Data Engineering Neural Network SQL Artificial Intelligence Deep Learning Computer Vision Natural Language Processing (NLP) Kafka Pattern Recognition ## Job Benefits Near Public Transport Work Insurance THR Annual Leave Laptop Provided ## Job description for AI Engineer at Pt Dua Empat Tujuh Responsibilities * Develop and deploy AI/ML and Generative AI solutions. * Build and maintain data pipelines and MLOps workflows. * Support CI/CD automation and model deployment processes. * Assist in managing AI infrastructure and cloud environments. * Monitor model performance, security, and system reliability. Requirements * Bachelor's Degree in Computer Science, Informatics, Data Science, or related field. * Fresh graduates are welcome to apply; up to 2 years of relevant experience is a plus. * Basic understanding of Machine Learning and Deep Learning concepts. * Familiarity with Generative AI, LLM, and RAG concepts. Knowledge of Python, SQL, and API Development. * Exposure to Data Engineering tools such as ETL/ELT, Spark, Kafka, or Airflow is a plus. * Familiarity with MLOps, CI/CD, Docker, and Kubernetes. * Understanding of Model Deployment and Monitoring concepts. * Knowledge of FastAPI, REST API, Microservices, and Vector Databases is a plus. * Strong analytical thinking, problem-solving, and willingness to learn new technologies. About the company Pt Dua Empat Tujuh Information Technology and Services201 - 500 employees SOLUSI247 is an ICT company established in 2000 focusing on large scale data processing applying RDBMS and massive parallel flat file processing. As the challenge of the incredible data growth considerably increases, we adopt the cutting edge technology of Big Data platform, called “Hadoop”. Office address Segitiga Emas Business Park Jalan Professor Doktor Satrio No.kav. 6 Unit 4 & 5, Jl. Karet Pedurenan, RT.4/RW.4, Kuningan, Karet Kuningan, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12940 #### Glints Safety Tips Legitimate employers won’t ask for contact Telegram or any kind of top-ups or payment. Do not provide your messaging app contacts, bank details, or credit card information. Learn More Similar jobs for you ## AI Developer Rp 10-12Mio Contract 1–3 years Minimum Bachelor’s Degree Celerates Jakarta Utara, DKI Jakarta ## Artificial Intelligence Pogrammer Rp 8-10Mio Premium Employer Hybrid Full-Time Minimum Senior/Vocational High School ## Artificial Intelligence (AI) Engineer Not Disclosed Premium Employer Full-Time 1–3 years Minimum Associate Degree ## AI Engineer Not Disclosed Premium Employer Contract 3–5 years Minimum Bachelor’s Degree ## AI Strategy & Solutions Engineer Rp 6-9Mio Full-Time 1–3 years Minimum Bachelor’s Degree bitbybit Jakarta Selatan, DKI Jakarta"
+    },
+    {
+      "url": "https://tma.vn/tuyen-dung/chi-tiet/ai-engineer-1091",
+      "source": "TMA Solutions",
+      "title": "Chi tiết",
+      "fit_score": 79,
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds LLM apps, RAG, agents and workflow automation; evaluates models, manages production APIs, monitoring, logging, cost and privacy.",
+        "HCMC location and technical scope fit well, but the post requires 5+ years, including 2 years in GenAI, plus a product shipped to production."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "5+ years overall and 2+ with LLM/GenAI; shipped production AI product; specified frameworks, vector databases, cloud, Docker and degree completion."
+      ],
+      "extraction_valid": true,
+      "normalized_title": "AI Engineer",
+      "employer": "TMA Solutions",
+      "location": "Ho Chi Minh City, Vietnam (TMA Software Park, Quang Trung)",
+      "availability": "active",
+      "jd_text": "# TMA tự hào là nơi làm việc tin cậy của ### 4,000 kỹ sư tài năng ##### AI Engineer * Số lượng: 2 * Ngày hết hạn: 31/12/2026 * Tòa nhà TMA - Lô số 17, đường số 10, Khu Công viên phần mềm Quang Trung, Phường Trung Mỹ Tây, Thành phố Hồ Chí Minh. * Kinh nghiệm: Đã có kinh nghiệm **Job Summary:** We’re looking for an AI Engineer to build and deploy LLM-based applications, RAG systems, AI agents, and workflow automation. The ideal candidate has strong Python and Generative AI experience, with a proven track record of delivering AI solutions to production **Responsibilities:** ● Identify business problems AI can solve, estimate their impact and propose an implementation roadmap. ● Design and build LLM-based applications: RAG, AI agents, chatbots and workflow automation. ● Select and evaluate models (OpenAI, Anthropic Claude, Gemini, open-source models such as Llama and Qwen) on quality, cost and latency. ● Fine-tune models or optimize prompts, and build evaluation suites to measure accuracy and detect hallucinations. ● Take models to production: APIs, monitoring, logging and inference cost optimization. ● Ensure data security, privacy and compliance in all AI use. ● Mentor and train engineering and non-technical teams on using AI effectively. ● Track emerging AI trends and assess how they apply to the company. **Requirements:** ● Bachelor's degree or higher in Computer Science, Mathematics, Engineering or a related field. ● 5+ years of experience in Machine Learning / Data Science, including at least 2 years with LLMs or Generative AI. ● Strong Python skills and hands-on experience with PyTorch or TensorFlow, Hugging Face, andLangChain / LlamaIndex. ● Experience building RAG systems, working with vector databases (Pinecone, Weaviate, pgvector, Qdrant, etc.) and prompt engineering. ● Has shipped at least one AI product to production. ● Experience with cloud platforms (AWS, GCP or Azure), Docker and APIs. ● Good English for reading technical documentation; spoken English is a plus. ● Strong problem-solving skills and the ability to explain technical topics to non-technical audiences. **Nice to have:** ● Experience fine-tuning models (LoRA, QLoRA) or training custom models. ● Experience building multi-agent systems, tool calling and MCP. ● MLOps / LLMOps experience: MLflow, Weights & Biases, LangSmith, Kubernetes. ● Experience with Vietnamese-language processing (NLP, OCR, speech). ● Published papers, open-source projects or a public AI portfolio. ● Prior experience leading a team or working as a Tech Lead. **Benefits/ Opportunity:** * Working in an international, dynamic and professional environment with many opportunities to develop career * Having opportunities of being trained oversea and working directly with oversea customer * A stable and rewarding position where your long-term commitment will be highly valued * Technical & Soft skills internal training courses * Many company activities (Sport and music festival, TMA Futsal league …) are held annually * Competitive salary and bonus * Total Health Care Insurance * Loan Fund * Team Building Fund"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-and-software-engineer/66981f33-bd39-43e8-a600-55c84992dfd7?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "AI & Software Engineer Jobs at PT MEDISON JAYA RAYA,  | Glints",
+      "fit_score": 78,
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds chatbots, assistants, agents and RAG, then integrates them into backend systems and automates business workflows through deployment and monitoring.",
+        "The role asks for at least 2 years of relevant work and a bachelor’s degree, and is on-site in Jakarta."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Years of relevant experience and degree completion; specific SQL/NoSQL, security, testing, Git, Docker, CI/CD and cloud evidence; willingness to work on-site in Jakarta."
+      ],
+      "extraction_valid": false,
+      "normalized_title": "AI & Software Engineer",
+      "employer": "PT Medison Jaya Raya",
+      "location": "Indonesia; company office address is in Mampang Prapatan, with role-specific location not separately stated",
+      "availability": "unknown",
+      "jd_text": "# AI & Software Engineer PT MEDISON JAYA RAYA Rp6,000,000 - 8,000,000/Month Computer & SoftwareAI Engineer Full-Time · On-site Minimum Bachelor’s Degree 1 - 3 years of experience ## This job post is managed by MJ Medison Jaya ## Job Requirements On-site 1 - 3 years of experience Minimum Bachelor’s Degree ## Skills Redis Machine Learning Data Engineering Data Mining Artificial Intelligence Deep Learning Natural Language Processing (NLP) Pattern Recognition Computer Vision Neural Network ## Job description for AI & Software Engineer at PT MEDISON JAYA RAYA About the Company PT Medison Jaya Raya is a company engaged in the medical equipment industry, providing medical equipment products and solutions to healthcare institutions. We are looking for a skilled and innovative AI & Software Engineer to support our digital transformation initiatives through Artificial Intelligence, software development, and business process automation. The ideal candidate should have hands-on experience in developing, integrating, testing, and deploying AI-powered applications and software solutions that can be implemented in real business environments. Job Responsibilities A. AI & Generative AI Development Develop and implement Artificial Intelligence solutions. Build AI chatbots, AI assistants, and AI agents. Integrate Large Language Models (LLMs) such as OpenAI, Gemini, Claude, and other AI platforms. Develop Retrieval-Augmented Generation (RAG) systems. Apply prompt engineering and optimize AI performance. Develop AI solutions based on business requirements. B. Software Development Develop, maintain, and improve web applications and backend systems. Build and integrate REST APIs and third-party services. Write clean, efficient, and maintainable code. Perform debugging, troubleshooting, and feature improvements. Support frontend and backend development. C. Database & System Integration Design, manage, and maintain relational and non-relational databases. Integrate applications with internal systems and external platforms. Develop automated data synchronization and processing workflows. Support cloud-based system integration. D. AI Automation & Business Process Improvement Develop automated workflows using AI and automation tools. Identify repetitive business processes that can be automated. Integrate AI solutions with applications, APIs, and databases. Improve operational efficiency through intelligent automation. E. Security, Testing & Quality Assurance Perform unit testing and application validation. Conduct debugging and resolve technical issues. Implement authentication and access control mechanisms. Apply application security and data protection practices. F. Deployment & Operations Deploy and maintain applications in development and production environments. Work with Git, Docker, CI/CD pipelines, and cloud infrastructure. Monitor system performance, stability, and reliability. Prepare technical documentation and maintain system updates. G. Collaboration & Technology Research Collaborate with different departments to understand business requirements. Translate operational needs into practical technical solutions. Research and evaluate emerging AI technologies and development frameworks. Provide technical recommendations for continuous system improvement. Requirements Bachelor's Degree (S1) in Computer Science, Informatics Engineering, Software Engineering, Information Systems, Artificial Intelligence, or a related field. Minimum 2 years of relevant experience in Software Development, AI Engineering, or related technical fields. Proficiency in at least one programming language, such as Python, JavaScript, or TypeScript. Hands-on experience integrating AI/LLM APIs into applications. Understanding of Generative AI, prompt engineering, chatbots, and RAG concepts. Knowledge of backend development, REST APIs, and database management. Familiarity with SQL and/or NoSQL databases. Understanding of software testing, debugging, and application security. Familiarity with Git and software development workflows. Ability to develop, test, and deploy functional applications. Strong analytical thinking, problem-solving, and communication skills. Ability to work independently and collaboratively within a team. Preferred Qualifications Experience building AI chatbots, AI agents, or LLM-powered applications. Familiarity with LangChain, LangGraph, or LlamaIndex. Experience with n8n, Make, Zapier, or other workflow automation platforms. Understanding of vector databases and semantic search. Familiarity with Docker, cloud platforms, and CI/CD. Experience with React, Next.js, or other frontend frameworks. Experience integrating AI with CRM, ERP, WhatsApp Business API, or Google Workspace. A portfolio of AI projects or previously developed applications is highly preferred. What We Offer Competitive salary based on qualifications and experience. Opportunities to develop and implement real-world AI solutions. Exposure to modern AI technologies and software development. Professional growth and opportunities to contribute to the company's digital transformation. ## Interview process About the company PT MEDISON JAYA RAYA Medical Devices11 - 50 employees PT. Medison Jaya Raya (MJR) is established in 1998 so as work more than 20 years and delivers high quality products and services.MJR offers and delivers in all type of medical products as the Best Medical Product Distributor in Indonesia. MJR co-operate with hospitals in all regions in Indonesia. All MJR staff have wide experience in this field. All MJR staff do well follow-up service and respond quickly. We are providing technology solutions that support a quality treatment experience. We are the BEST Distributor in Indonesia with all kind of medical products. We are specialized in endoscope products such as disinfection, accessories and so on. Office address Wisma Tendean, Ground & 5th Floor RT 2 RW 1 Jl. Kapt.P.Tendean No.7 Kelurahan Mampang Kecamatan Mampang Prapatan #### Glints Safety Tips Legitimate employers won’t ask for contact Telegram or any kind of top-ups or payment. Do not provide your messaging app contacts, bank details, or credit card information. Learn More Similar jobs for you ## GEN AI Developer Not Disclosed Premium Employer Full-Time 1–3 years Minimum Bachelor’s Degree ## AI Engineer Rp 3.5-4Mio Premium Employer Full-Time 1–3 years Minimum Bachelor’s Degree ## AI Developer Rp 10-12Mio Contract 1–3 years Minimum Bachelor’s Degree Celerates Jakarta Utara, DKI Jakarta ## AI Strategy & Solutions Engineer Rp 6-9Mio Full-Time 1–3 years Minimum Bachelor’s Degree bitbybit Jakarta Selatan, DKI Jakarta ## Senior AI Engineer Not Disclosed Premium Employer Contract 3–5 years Minimum Bachelor’s Degree"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/gen-ai-developer/66a4a9f5-c923-4d69-8704-c21a67cefeb3?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "GEN AI Developer Jobs at PT Solusi Inovasi Selaras,  | Glints",
+      "fit_score": 77,
+      "fit_label": "Consider",
+      "reasons": [
+        "Builds scalable NestJS/FastAPI backends, n8n automation and multi-step LLM/RAG/agent workflows with tool orchestration and memory.",
+        "The technical responsibilities are a strong match, but the post requires 2 years and specifically names NestJS, n8n, LangChain/LangGraph; it is on-site in Jakarta."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "2 years of professional experience; NestJS/TypeScript, n8n, LangChain/LangGraph, Git and security specifics; degree completion and Jakarta on-site availability."
+      ],
+      "extraction_valid": false,
+      "normalized_title": "Gen AI Developer",
+      "employer": "PT Solusi Inovasi Selaras",
+      "location": "Jakarta Selatan, Indonesia (company office address; on-site listing)",
+      "availability": "unknown",
+      "jd_text": "# GEN AI Developer PT Solusi Inovasi Selaras Company prefers not to disclose Computer & SoftwareAI Engineer Full-Time · On-site Minimum Bachelor’s Degree 1 - 3 years of experience ## This job post is managed by RS Recruiter Solinov Premium Employer ## Job Requirements On-site 1 - 3 years of experience Minimum Bachelor’s Degree ## Skills Data Engineering Artificial Intelligence Computer Vision Neural Network Deep Learning Redis Data Mining Pattern Recognition Machine Learning Natural Language Processing (NLP) ## Job Benefits Transport Money Work Insurance Career Path Health Insurance Meal Allowance THR ## Job description for GEN AI Developer at PT Solusi Inovasi Selaras Qualifications Bachelor's degree in Computer Science, Information Technology, Software Engineering, Data Science, or any related field. Minimum 2 years of professional experience. Hands-on experience with NestJS (TypeScript) and FastAPI (Python). Strong knowledge of REST API development and integration. Experience with n8n workflow automation. Familiarity with LangChain, LangGraph, RAG, and AI Agent development. Strong debugging, performance optimization, and application security skills. Proficiency in Git and collaborative development practices. Job Description Develop and maintain scalable backend services using NestJS and FastAPI. Design and manage workflow automation solutions using n8n. Develop and integrate REST APIs with internal applications and third-party services. Collaborate with Product and AI teams to deliver LLM, RAG, and AI Agent solutions. Build and maintain multi-step AI Agent workflows, including tool orchestration and memory management. Perform code reviews, debugging, and performance optimization. Maintain source code and follow software development best practices. ## Interview process About the company PT Solusi Inovasi Selaras Information Technology and Services11 - 50 employees At the heart of our work is a commitment to building long-term partnerships, ensuring that every solution we provide adds measurable value and drives sustainable growth for our clients. Our mission is to provide companies withhighly skilled individuals who match their industry requirements, ensuring efficiency and success. Office address Cyber 2 Tower Jl. H. R. Rasuna Said No.13, RT.7/RW.2, Kuningan, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12950 #### Glints Safety Tips Legitimate employers won’t ask for contact Telegram or any kind of top-ups or payment. Do not provide your messaging app contacts, bank details, or credit card information. Learn More Similar jobs for you ## AI Developer Rp 10-12Mio Contract 1–3 years Minimum Bachelor’s Degree Celerates Jakarta Utara, DKI Jakarta ## Artificial Intelligence (AI) Engineer Not Disclosed Premium Employer Full-Time 1–3 years Minimum Associate Degree ## Konsultan Solusi AI (AI Suara & Chatbot) Rp 13-17Mio Premium Employer Hybrid Full-Time 3–5 years +1 TalentGo Jakarta Selatan, DKI Jakarta Full-Time 5–10 years Minimum Associate Degree Referensiin\\_Aja Jakarta Timur, DKI Jakarta ## AI & Software Engineer Rp 6-8Mio Full-Time 1–3 years Minimum Bachelor’s Degree PT MEDISON JAYA RAYA Jakarta Selatan, DKI Jakarta"
+    }
+  ],
+  "rejected_sample": [
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/artificial-intelligence-ai-digital-business-specialist-intern/0a105169-3199-4355-ad0a-728ea7c1a5f5?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "Artificial Intelligence AI - Digital Business Specialist Intern Jobs at Start Friday Asia Brand & Business Strategy Consulting,  | Glints",
+      "fit_score": 30,
+      "fit_label": "Skip",
+      "reasons": [
+        "Responsibilities are digital marketing: AI-assisted content ideas, captions, content calendars, campaign support and performance reporting, not AI engineering.",
+        "The work is on-site in Surabaya and asks for digital-marketing experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Digital-marketing, social-media, content strategy and Google Ads experience; bachelor’s completion; Surabaya on-site availability."
+      ],
+      "extraction_valid": false,
+      "normalized_title": "Artificial Intelligence (AI) – Digital Business Specialist Intern",
+      "employer": "Start Friday Asia Brand & Business Strategy Consulting",
+      "location": "Surabaya, East Java, Indonesia (company office address; on-site listing)",
+      "availability": "unknown",
+      "jd_text": "# Artificial Intelligence AI - Digital Business Specialist Intern Rp900,000/Month Computer & SoftwareAI Engineer Internship · On-site Minimum Bachelor’s Degree 1 - 3 years of experience ## This job post is managed by SF Start Friday Asia Brand Consultant ## Job Requirements On-site 1 - 3 years of experience Minimum Bachelor’s Degree ## Skills Content Marketing Social Media Digital Marketing Content Strategy Google Ads Marketing Communications ## Job description for Artificial Intelligence AI - Digital Business Specialist Intern at Start Friday Asia Brand & Business Strategy Consulting Sebagai seorang Artificial Intelligence AI - Digital Business Specialist, Anda akan bertanggung jawab atas berbagai tugas yang relevan dengan bidang digital marketing. Beberapa dari tugas utama Anda akan mencakup pengembangan strategi digital, pemasaran konten, manajemen media sosial, serta optimasi iklan Google. Anda juga akan bekerja sama dengan tim untuk memastikan bahwa setiap strategi mendapatkan hasil yang optimal. **Deskripsi Tugas:** * Membantu penyusunan strategi konten berbasis AI insights & trend analysis. * Melakukan penulisan caption, copy, dan script menggunakan AI ideation tools. * Menyusun content plan, kalender konten, dan struktur posting. * Menganalisis performa konten serta membuat laporan perkembangan. * Mendukung branding team dalam pembuatan kampanye digital. **Kualifikasi:** * Memahami media sosial (Instagram, TikTok, LinkedIn). * Mampu membuat konten informatif dan menarik. * Tertarik pada strategi komunikasi digital serta AI tools. * Pendidikan minimal S1. * Pengalaman kepanitiaan atau magang 1 hingga 3 tahun dalam bidang pemasaran digital. * Keterampilan dalam pemasaran komunikasi, pemasaran digital, manajemen media sosial, Google Ads, pemasaran konten, dan strategi konten. Jika Anda merasa siap untuk bergabung dengan tim yang positif dan bersemangat, dan ingin berkontribusi dalam mengembangkan merek-merek dengan nilai-nilai yang kuat, kami mengundang Anda untuk mengajukan aplikasi. Bersama Start Friday Asia, Anda tidak hanya akan magang, tetapi juga akan berbagi dalam misi untuk membuat dunia lebih baik melalui branding yang kuat dan kreatif. About the company Management Consulting11 - 50 employees Start Friday Asia injects personality into brands by prioritizing customer focus and showcasing strong values through emotional connections Brands are intricate. They are emotive. They possess a unique DNA that requires study for comprehension. By employing the DNA Line© Treatment developed by the Start Friday team, we have effectively managed various branding cases. You might be curious about our company name. Start Friday Asia is straightforward; our company originated on a Friday, and we have a deep appreciation for working on Fridays. We firmly believe that Friday is special, as it represents the day when goodness was born. It's about belief, and we hold the belief that your brand must have exceptional DNA. https://www.startfriday.asia/ Office address Vieloft SOHO, Lt. 12 Unit 1202 - 1203 Ciputra World Jl. Mayjen Sungkono 87-89 Gunung Sari, Dukuh Pakis, Surabaya 60224 Company gallery #### Glints Safety Tips Legitimate employers won’t ask for contact Telegram or any kind of top-ups or payment. Do not provide your messaging app contacts, bank details, or credit card information. Learn More Similar jobs for you Internship Minimum Senior/Vocational High School ## AI Systems & ERP Developer Intern Rp 1.1-1.3Mio Premium Employer Internship Minimum Bachelor’s Degree ## Ai engineer & digital media handler Rp 2-3Mio Full-Time 1–3 years Minimum Senior/Vocational High School Alpha Petshop Surabaya, Jawa Timur"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/fullstack-ai-developer/5f6b0479-6791-4fdf-8bc8-c8a8cba39d62?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "Fullstack AI Developer Jobs at PT. FERSWIT Indonesia Sehat,  | Glints",
+      "fit_score": 41,
+      "fit_label": "Skip",
+      "reasons": [
+        "The description mainly asks for full-stack web application, UI/UX, REST API and database development; AI work is not concretely described in the responsibilities.",
+        "It is on-site in Tulungagung, and the profile is centered on AI engineering rather than general full-stack product development."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "1–3 years of software development, extensive listed frontend/backend stack, degree completion and ability to work on-site in Tulungagung."
+      ],
+      "extraction_valid": false,
+      "normalized_title": "Fullstack AI Developer",
+      "employer": "PT Ferswit Indonesia Sehat",
+      "location": "Tulungagung, East Java, Indonesia",
+      "availability": "unknown",
+      "jd_text": "# Fullstack AI Developer PT. FERSWIT Indonesia Sehat Rp2,700,000 - 4,000,000/Month Computer & SoftwareFull Stack Developer Full-Time · On-site Minimum Bachelor’s Degree 1 - 3 years of experience ## This job post is managed by RP Recruiter PT. FERSWIT Indonesia Sehat ## Job Requirements On-site 1 - 3 years of experience Minimum Bachelor’s Degree ## Skills C++ jQuery MySQL PostgreSQL Laravel MongoDB React.js Microsoft SQL Server JavaScript Ui/ux Node.js ## Job Benefits Work Insurance Career Path THR Health Insurance ## Job description for Fullstack AI Developer at PT. FERSWIT Indonesia Sehat PT. FERSWIT Indonesia Sehat adalah perusahaan yang berkomitmen untuk menghadirkan solusi teknologi kesehatan yang inovatif dan berdampak positif bagi masyarakat. Kami sedang membuka kesempatan karier bagi para profesional berbakat untuk bergabung dengan tim kami dalam peran Fullstack AI Developer di Jl. Mastrip Gg. 2 No.8C, Jepun, Kec. Tulungagung, Kabupaten Tulungagung, Jawa Timur 66218. Posisi ini dirancang untuk menarik individu yang memiliki semangat tinggi dalam mengembangkan sistem cerdas dan terintegrasi, memberikan ruang bagi Anda untuk berkontribusi secara signifikan terhadap pertumbuhan produk kami sambil berkembang bersama budaya kerja yang kolaboratif dan dinamis. Sebagai Fullstack AI Developer, Anda akan bertanggung jawab penuh atas pengembangan dan pemeliharaan aplikasi perangkat lunak dari sisi front-end hingga back-end, dengan fokus khusus pada integrasi kecerdasan buatan. Tanggung jawab utama meliputi merancang arsitektur sistem yang scalable, mengimplementasikan logika bisnis menggunakan Node.js, JavaScript, jQuery, Laravel, dan C++, serta mengelola basis data melalui MySQL, PostgreSQL, Microsoft SQL Server, dan MongoDB. Anda juga akan terlibat aktif dalam desain antarmuka pengguna menggunakan React.js dan prinsip Ui/ux, memastikan bahwa setiap fitur tidak hanya fungsional tetapi juga memberikan pengalaman pengguna yang intuitif dan responsif sesuai dengan kebutuhan pasar kesehatan saat ini. Kami mencari kandidat yang memiliki pendidikan minimal S1 dan telah memiliki pengalaman kerja antara satu hingga tiga tahun di bidang pengembangan perangkat lunak. Untuk dapat berhasil dalam peran ini, Anda diharapkan menguasai berbagai teknologi. Kami menilai kualifikasi teknis sebagai fondasi penting, namun kami juga sangat menghargai sikap belajar yang kuat, kemampuan pemecahan masalah, dan semangat untuk terus berinovasi dalam lingkungan kerja yang mendukung pengembangan profesional jangka panjang. Jobdesk Utama: 1. mengembangkan dan memilihara aplikasi web menggunakan fronted dan backend technologies 2. membangun UI/UX yang responsif, interaktif, dan mudah digunakan 3. mengembangkan REST API serta intregasi dengan berbagai layanan pihak ketiga 4. mengelola database, query, relasi data, dan optimasi performa sistem 5. melakukan debugging, troubleshooting, dan maintenance aplikasi ## Interview process About the company PT. FERSWIT Indonesia Sehat Consumer Goods1 - 10 employees Office address Dsn. Jajar RT 01/RW 02, Jajar, Rejotangan, Rejotangan, Tulungagung #### Glints Safety Tips Legitimate employers won’t ask for contact Telegram or any kind of top-ups or payment. Do not provide your messaging app contacts, bank details, or credit card information. Learn More Similar jobs for you ## Staf IT Programmer Rp 2-3Mio Full-Time 1–3 years Minimum Associate Degree ## Onsite Programmer (Kediri) Rp 3.5-4Mio Premium Employer Full-Time 1–3 years Minimum Bachelor’s Degree Medify Kediri, Jawa Timur ## PROGRAMMER / WEB DEVELOPER Not Disclosed Full-Time 1–3 years Minimum Senior/Vocational High School ## Full Stack Developer Rp 2-4Mio Freelance 1–3 years Minimum Bachelor’s Degree PT Heksa Inovasi Digital Kab. Malang, Jawa Timur ## FRONT-END PROGRAMMER Rp 4.5-5Mio Contract 1–3 years Minimum Associate Degree PT. Niaga Aneka Mode Surabaya, Jawa Timur"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/senior-ai-engineer/aa241d18-2487-4dc7-9070-8c4435e52fe8?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "Tuyển Senior AI Engineer tại Panasonic Việt Nam ở Quận Ba Đình | Glints",
+      "fit_score": 39,
+      "fit_label": "Skip",
+      "reasons": [
+        "Researches and deploys computer-vision, image-processing, speech/NLP and embedded-AI solutions for products.",
+        "Requires at least 2 years in image processing/CV and is a 3–5 year senior listing; Hanoi location and CV specialization differ from the profile’s LLM/backend focus."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "2+ years of image-processing/CV projects, OpenCV, model deployment on embedded hardware, and degree completion; Hanoi on-site availability."
+      ],
+      "extraction_valid": true,
+      "normalized_title": "Senior AI Engineer",
+      "employer": "Panasonic Vietnam (Panasonic R&D Center Vietnam)",
+      "location": "Ba Đình, Hanoi, Vietnam",
+      "availability": "unknown",
+      "jd_text": "# Senior AI Engineer Panasonic Việt Nam Công ty không công khai thông tin này Máy Tính & Phần Mềm Việc làm fulltime · Làm tại công ty Tối thiểu Cử Nhân 3 - 5 năm kinh nghiệm ## Tin đăng này được quản lý bởi HP HR PANASONIC ## Mô tả công việc Làm tại công ty 3 - 5 năm kinh nghiệm Tối thiểu Cử Nhân ## Kỹ năng PyTorch Artificial Intelligence TensorFlow Python ## Job Benefits Health Insurance Work Insurance Free Uniform Perform Bonus Wellness Facilities Career Path Training/Certification ## Chi tiết công việc Senior AI Engineer tại Panasonic Việt Nam **Panasonic R&D Center Vietnam** **Location:** Lotte Tower, 54 Lieu Giai, Ba Dinh, Ha Noi **Job Description** * Research and develop AI, Machine Learning and Deep Learning solutions for Panasonic’s products, services and business applications. * Develop AI solutions in areas including Computer Vision, Image Processing, NLP, Voice Recognition and Embedded AI. * Design, implement, test and optimize AI/Deep Learning models and applications. * Work with technologies such as 2D/3D vision, image processing, object detection, image segmentation, image classification, image retrieval and point cloud. * Collaborate with R&D teams to develop and deploy AI solutions for real-world products and applications. **Your Skills and Experience** ***Must-have:*** * At least 2 years of experience in Digital Image Processing and Computer Vision. * Good programming skills in at least one of: C, C++, C# or Python. * Good knowledge of Digital Image Processing, Computer Vision, Machine Learning and Deep Learning. * Hands-on experience with Computer Vision projects such as Image Segmentation, Object Detection, Image Classification or Image Retrieval. * Experience with OpenCV and common Deep Learning frameworks such as PyTorch or TensorFlow. ***Nice-to-have:*** * Experience with 2D/3D Computer Vision, OpenGL or Point Cloud. * Experience optimizing and deploying AI/Deep Learning models on embedded platforms, such as Jetson, FPGA, ARM or DSP boards. **What you will get:** ***Career Development*** * Clear long-term career development roadmap. * Unlimited opportunities for technical, language and soft-skill training. * Opportunities for overseas business trips to Japan, China, Singapore, the US, Mexico, Europe, etc. ***Work-Life Balance*** * Flexible working hours with core time from 9:00–16:00. * 5 working days/week, Monday to Friday. * Flexible lunch time and additional special holidays. * Summer vacation trips to domestic and overseas destinations. ***Wellness*** * 24/7 personal accident and medical insurance. * Annual health check-up program. ***Compensation & Activities*** * Competitive salary and performance-based bonus. * Diverse allowance schemes. * Team building, birthday, year-end, Sport Day and Family Day activities. ***Working Environment*** * Grade A office with creative and open working spaces. * Well-equipped facilities and professional working environment. * International R&D environment with opportunities to work on cutting-edge AI technologies. Giới thiệu về công ty Panasonic Việt Nam Consumer Electronics501 - 1000 nhân viên Công ty Panasonic Việt Nam (PV) là công ty 100% vốn nước ngoài đầu tiên giữ vai trò công ty chủ quản tại Việt Nam. Tính đến tháng 4 năm 2022, Nhóm các công ty Panasonic tại Việt Nam có bảy công ty bao gồm Panasonic Việt Nam và bộ phận kinh doanh trực thuộc Panasonic Sales Việt Nam (PSV), Trung tâm nghiên cứu và phát triển (PRDCV), bốn công ty sản xuất bao gồm Panasonic Appliances Việt Nam (PAPVN), Panasonic System Networks Việt Nam (PSNV), Panasonic Industrial Devices Việt Nam (PIDVN), Panasonic Electric Works Việt Nam (PEWVN) (tên cũ là Panasonic Life Solutions Việt Nam), và công ty bảo hiểm Panasonic Insurance Service Việt Nam (PISVN). Nhóm các công ty có tổng số nhân lực trên 7.000 người. Tại Việt Nam, Panasonic là một trong những doanh nghiệp đặc biệt chú trọng tới các hoạt động xã hội, đặc biệt trong lĩnh vực giáo dục và môi trường vì cuộc sống hạnh phúc, khỏe mạnh của mỗi người dân Việt Nam và một xã hội Việt Nam phồn vinh, thịnh vượng. Với triết lý quản lý nguồn nhân lực “Hoàn thiện con người trước khi tạo ra sản phẩm” Panasonic không ngừng tìm kiếm những ứng viên tài năng, đầy nhiệt huyết, mong muốn thử sức trong môi trường làm việc toàn cầu để trực tiếp góp phần mang lại “một cuộc sống tốt đẹp hơn, một thế giới tươi đẹp hơn” cho tất cả mọi người. #### An toàn khi tìm việc trên Glints Nhà tuyển dụng hợp pháp sẽ KHÔNG yêu cầu chi phí ứng tuyển hay liên lạc qua Telegram. KHÔNG cung cấp các thông tin liên quan đến danh bạ, tài khoản ngân hàng hoặc thẻ tín dụng khi ứng tuyển. Tìm hiểu thêm Việc làm tương tự ## Power Platform Developer ₫ 20-45 Tr Việc làm fulltime 3 – 5 năm Tối thiểu Cử Nhân SotaTek Quận Cầu Giấy, Hà Nội Việc làm fulltime 3 – 5 năm Tối thiểu Cử Nhân BIM Group Quận Ba Đình, Hà Nội ## KỸ SƯ HỖ TRỢ KỸ THUẬT Không công khai Việc làm fulltime 1 – 3 năm Tối thiểu Cử Nhân ## Data Engineer ₫ 20-25 Tr Việc làm fulltime 1 – 3 năm Tối thiểu Cử Nhân Inwave Studio Quận Hà Đông, Hà Nội ## Kỹ sư Dịch vụ Kỹ thuật (Tự động hóa) Không công khai Việc làm fulltime 1 – 3 năm Tối thiểu Cử Nhân LUNA Quận Cầu Giấy, Hà Nội"
+    },
+    {
+      "url": "https://glints.com/vn/opportunities/jobs/ai-engineer-intern/a7e6fb55-65af-464b-8c29-6f2327c90ee6?traceInfo=34f7cb8b-1ee6-4b57-81ae-8d7a3f7615f3",
+      "source": "Glints",
+      "title": "AI Engineer Intern Jobs at Qonex Indonesia Solusi,  | Glints",
+      "fit_score": 82,
+      "fit_label": "Consider",
+      "reasons": [
+        "Intern work includes AI/ML/LLM research, API integration, prompt work, testing/evaluation, deployment and cross-team product integration.",
+        "Intern-level seniority and final-year CS eligibility fit; the role is office-based in Jakarta, away from the preferred HCMC/remote location."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Age 20–25, three-month commitment, personal laptop and Jakarta on-site availability; exact ML/CV and documentation experience."
+      ],
+      "extraction_valid": false,
+      "normalized_title": "AI Engineer Intern",
+      "employer": "Qonex Indonesia Solusi",
+      "location": "Kebon Jeruk, West Jakarta, Indonesia",
+      "availability": "unknown",
+      "jd_text": "# AI Engineer Intern Qonex Indonesia Solusi Rp1,000,000 - 1,500,000/Month Computer & SoftwareAI Engineer Internship · On-site Minimum Bachelor’s Degree Less than a year of experience ## This job post is managed by QH Qonex HR ## Job Requirements On-site Less than a year of experience Minimum Bachelor’s Degree 20-25 years old ## Skills Data Mining Data Engineering Neural Network Pattern Recognition Machine Learning Redis Natural Language Processing (NLP) Deep Learning Computer Vision Artificial Intelligence ## Job Benefits sertifikat ## Job description for AI Engineer Intern at Qonex Indonesia Solusi Qonex Indonesia Solusi adalah perusahaan yang bergerak di bidang solusi teknologi inovatif, didirikan pada tahun 2022 dengan visi untuk mengubah industri dan memperkuat bisnis melalui produk serta layanan perangkat lunak terkini. Kami berkomitmen pada pendekatan yang berfokus pada kebutuhan pelanggan, sehingga mampu memberikan solusi yang tepat sasaran dan menghasilkan dampak nyata. **Job Description :** Membantu pengembangan aplikasi berbasis Artificial Intelligence (AI) sesuai kebutuhan perusahaan dan klien. Melakukan riset, implementasi, dan pengujian model AI, Machine Learning, serta Large Language Model (LLM). Mengembangkan dan mengintegrasikan AI API seperti OpenAI, Gemini, Claude, atau model AI lainnya ke dalam aplikasi. Membuat, mengoptimalkan, dan mengevaluasi prompt (Prompt Engineering) untuk meningkatkan performa AI. Membantu proses data collection, data preprocessing, dan data labeling untuk kebutuhan Machine Learning. Berkolaborasi dengan tim Software Engineer dalam mengintegrasikan fitur AI ke aplikasi web maupun mobile. Melakukan testing, debugging, serta dokumentasi terhadap solusi AI yang dikembangkan. Mengikuti perkembangan teknologi AI terbaru dan memberikan rekomendasi implementasinya pada proyek perusahaan. Mendukung proses deployment dan monitoring model AI yang telah dikembangkan. **Requirements :** Mahasiswa tingkat akhir atau Fresh Graduate dari jurusan Informatika, Ilmu Komputer, Sistem Informasi, Artificial Intelligence, Data Science, atau bidang terkait. Memahami dasar pemrograman menggunakan Python. Memiliki pengetahuan dasar mengenai Machine Learning, Deep Learning, atau Artificial Intelligence. Memahami konsep API, REST API, dan JSON. Memiliki ketertarikan terhadap Generative AI, Large Language Model (LLM), Prompt Engineering, dan AI Automation. Familiar dengan Git/GitHub menjadi nilai tambah. Mampu berpikir logis, analitis, dan memiliki kemampuan problem solving yang baik. Memiliki kemampuan belajar yang cepat serta mampu bekerja secara individu maupun dalam tim. Memiliki komunikasi yang baik dan bertanggung jawab terhadap pekerjaan. Bersedia mempelajari teknologi baru sesuai kebutuhan perusahaan. **Other Qualifications :** Minimal menjalani program magang selama 3 bulan. Memiliki laptop pribadi yang mendukung proses pengembangan aplikasi. Bersedia ditempatkan dan bekerja Work From Office (WFO) di kantor perusahaan. Bersedia mengikuti jam kerja perusahaan. Memiliki portofolio, project GitHub, atau karya AI menjadi nilai tambah. Mampu membaca dokumentasi teknis berbahasa Inggris. Lokasi Kerja : Kebon Jeruk, Jakarta Barat About the company Qonex Indonesia Solusi Information Technology and Services11 - 50 employees At Qonex, we are a trailblazing force in the realm of cutting-edge solutions, established in 2022 with a vision to revolutionize industries and empower businesses. We pride our selves on offering innovative software products and services that propel organizations to new heights of success. With a customer-centric approach, we strive to understand our clients' unique needs, challenges, and goals to craft tailor-made solutions that deliver tangible results. Office address Ruko Graha Kencana Kb Jeruk Blok AH, Jakarta Barat #### Glints Safety Tips Legitimate employers won’t ask for contact Telegram or any kind of top-ups or payment. Do not provide your messaging app contacts, bank details, or credit card information. Learn More Similar jobs for you ## AI Developer Internship (PAID) Rp 1-1.5Mio Internship Minimum Associate Degree ## Senior AI Engineer Not Disclosed Premium Employer Contract 3–5 years Minimum Bachelor’s Degree ## Machine Learning Engineer Not Disclosed Premium Employer Full-Time 1–3 years Minimum Bachelor’s Degree iSIXi PTE LTD Jakarta Barat, DKI Jakarta ## Associate Machine Learning Engineer Not Disclosed Premium Employer Full-Time 1–3 years Minimum Bachelor’s Degree iSIXi PTE LTD Jakarta Barat, DKI Jakarta"
+    }
+  ],
+  "likely_missed_listing_leads": [
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 2,
+      "rank": 81,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/agentic-ai-expert/2353063.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "original_url": "https://www.topcv.vn/viec-lam/agentic-ai-expert/2353063.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 99,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer/2342094.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-engineer/2342094.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 1,
+      "rank": 110,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/ai-engineer-agentic-ai-llm-product-signing-bonus/2368140.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "original_url": "https://www.topcv.vn/viec-lam/ai-engineer-agentic-ai-llm-product-signing-bonus/2368140.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 2,
+      "rank": 130,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    },
+    {
+      "canonical_url": "https://topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-llm-model/2284624.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "original_url": "https://www.topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-llm-model/2284624.html?ta_source=JobSearchList_LinkDetail&u_sr_id=dWVJu8ybPRcextlxeNTt4hSUBTVGpYly7Q8Z42q6_1796535257",
+      "title": null,
+      "snippet": "URL extracted from public listing",
+      "source": "TopCV",
+      "priority": 2,
+      "rank": 159,
+      "origin": "tinyfetch_listing",
+      "strategy": "E_tinyfetch_listing",
+      "methods": [
+        "tinyfetch_listing"
+      ],
+      "strategies": [
+        "E_tinyfetch_listing"
+      ]
+    }
+  ],
+  "prior_archived_source_evidence": [
+    {
+      "source": "FPT Software",
+      "archived_verified_jobs": 4,
+      "archive_date": "2026-12-06"
+    },
+    {
+      "source": "TMA Solutions",
+      "archived_verified_jobs": 2,
+      "archive_date": "2026-12-06"
+    },
+    {
+      "source": "VietnamWorks root",
+      "archived_verified_jobs": 4,
+      "archive_date": "2026-12-04"
+    },
+    {
+      "source": "VNG Careers",
+      "archived_verified_jobs": 1,
+      "archive_date": "2026-12-04"
+    },
+    {
+      "source": "Zalo Careers",
+      "archived_verified_jobs": 1,
+      "archive_date": "2026-12-06"
+    }
+  ]
+}

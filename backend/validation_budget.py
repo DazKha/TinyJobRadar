@@ -8,10 +8,11 @@ import uuid
 from config import ROOT
 
 
-# Prior observed usage plus this sprint's explicit additional authorization.
+# Prior observed usage plus approved additional authorizations (including the
+# Dec 2026 Back to Basics follow-up allowance).
 CAPS = {
-    "tinysearch": 99,
-    "tinyfetch_urls": 251,
+    "tinysearch": 113,
+    "tinyfetch_urls": 321,
     "jev_evaluations": 102,
     "deepseek_planning": 7,
     "deepseek_explanations": 111,
@@ -26,8 +27,8 @@ BASELINE_USAGE = {
     "tinyagent_runs": 2,
 }
 APPROVED_ADDITIONAL = {
-    "tinysearch": 50,
-    "tinyfetch_urls": 100,
+    "tinysearch": 64,
+    "tinyfetch_urls": 170,
     "jev_evaluations": 60,
     "deepseek_planning": 0,
     "deepseek_explanations": 30,

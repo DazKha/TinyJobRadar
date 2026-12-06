@@ -1,0 +1,52 @@
+[
+  {
+    "source": "JobsGO",
+    "url": "https://jobsgo.vn/viec-lam-ai.html",
+    "source_type": "job_board"
+  },
+  {
+    "source": "TopCV",
+    "url": "https://www.topcv.vn/tim-viec-lam-ai",
+    "source_type": "job_board"
+  },
+  {
+    "source": "Glints",
+    "url": "https://glints.com/vn/opportunities/jobs/explore?keyword=AI%20Engineer&locationName=Ho%20Chi%20Minh%20City",
+    "source_type": "job_board"
+  },
+  {
+    "source": "VietnamWorks",
+    "url": "https://www.vietnamworks.com/ai-kv",
+    "source_type": "job_board"
+  },
+  {
+    "source": "Anduin",
+    "url": "https://anduintransact.com/careers/",
+    "source_type": "company"
+  },
+  {
+    "source": "GeoComply",
+    "url": "https://www.geocomply.com/careers/",
+    "source_type": "company"
+  },
+  {
+    "source": "FPT Software",
+    "url": "https://career.fpt-software.com/jobs-search",
+    "source_type": "company"
+  },
+  {
+    "source": "TMA Solutions",
+    "url": "https://www.tma.vn/tuyen-dung/viec-lam",
+    "source_type": "company"
+  },
+  {
+    "source": "VNG Careers",
+    "url": "https://career.vng.com.vn/en/job-search",
+    "source_type": "company"
+  },
+  {
+    "source": "Zalo Careers",
+    "url": "https://zalo.careers/job-list",
+    "source_type": "company"
+  }
+]

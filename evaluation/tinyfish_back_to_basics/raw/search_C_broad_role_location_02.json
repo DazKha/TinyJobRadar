@@ -1,0 +1,88 @@
+{
+  "captured_at": "2026-12-06T06:53:35.994266+00:00",
+  "strategy": "C_broad_role_location",
+  "request": {
+    "query": "Backend Developer Ho Chi Minh",
+    "language": "en"
+  },
+  "latency_ms": 3323,
+  "response": {
+    "query": "Backend Developer Ho Chi Minh",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "itviec.com",
+        "snippet": "58 Hot back end jobs for you in Viet Nam. Backend Developer At office Ho Chi Minh C# Flexible working time (Hybrid) Competitive salary, bonus, expenses and ...",
+        "title": "back end Jobs in Viet Nam",
+        "url": "https://itviec.com/it-jobs/back-end"
+      },
+      {
+        "position": 2,
+        "site_name": "vn.linkedin.com",
+        "snippet": "Việc làm hàng đầu 1000+ Developer hôm nay trong . Ho Chi Minh City Metropolitan Area Tận dụng mạng lưới chuyên nghiệp của bạn và được tuyển dụng.",
+        "title": "1.000 Developer + Việc làm vào Ho Chi Minh City Metropolitan Area",
+        "url": "https://vn.linkedin.com/jobs/developer-jobs-ho-chi-minh-city-metropolitan-area"
+      },
+      {
+        "date": "2026-11-09T00:00:00Z",
+        "position": 3,
+        "site_name": "linkedin.com",
+        "snippet": "Back-End Developer (.NET) #### [ SSTECHVN ](https://vn.linkedin.com/company/sstechvn?trk=public_jobs_topcard-org-name) Ho Chi Minh City, Ho Chi Minh City, Vietnam 3 months ago **Contract Duration**: 8",
+        "title": "Senior Back-End Developer (.NET) at SSTECHVN — Ho Chi Minh City, Ho Chi Minh City, Vietnam | LinkedIn Jobs",
+        "url": "https://linkedin.com/jobs/view/4451633407"
+      },
+      {
+        "position": 4,
+        "site_name": "monster.com.vn",
+        "snippet": "reliability, and code quality, without people-management responsibilities. **Key Responsibilities:** **Backend Development** - Design, develop, and maintain high-performance backend services using",
+        "title": "Back End Developer with 3 - 5 Years of Experience at galaxyjoy in Ho Chi Minh,Vietnam | Position Closed",
+        "url": "https://monster.com.vn/job/back-end-developer-galaxyjoy-ho-chi-minh-52618185"
+      },
+      {
+        "date": "2026-09-22T00:00:00Z",
+        "position": 5,
+        "site_name": "linkedin.com",
+        "snippet": "### Back End Developer [ Kido ](https://www.linkedin.com/company/kido?trk=public_jobs_topcard-org-name) Ho Chi Minh City, Vietnam # Back End Developer #### [ Kido",
+        "title": "Back End Developer at Kido — Ho Chi Minh City, Vietnam | LinkedIn Jobs",
+        "url": "https://linkedin.com/jobs/view/back-end-developer-at-kido-4226949614?originalSubdomain=vn"
+      },
+      {
+        "position": 6,
+        "site_name": "vn.linkedin.com",
+        "snippet": "Java Backend Developer HCM - Java Backend. Ho Chi Minh City, Vietnam. Backend Engineer Senior Backend Engineer WorldQuant Ho Chi Minh City, Vietnam",
+        "title": "1.000 Software Developer + Việc làm vào Ho Chi Minh City Metropolitan Area",
+        "url": "https://vn.linkedin.com/jobs/software-developer-jobs-ho-chi-minh-city-metropolitan-area"
+      },
+      {
+        "position": 7,
+        "site_name": "linkedin.com",
+        "snippet": "[ Ant-Tech Recruitment ](https://fr.linkedin.com/company/ant-tech-recruitment?trk=public_jobs_topcard-org-name) Ho Chi Minh City, Vietnam … - Over 5 years of working experience as a Backend Developer",
+        "title": "Back End Developer (Python) at Ant-Tech Recruitment — Ho Chi Minh City, Vietnam | LinkedIn Jobs",
+        "url": "https://linkedin.com/jobs/view/back-end-developer-python-at-ant-tech-recruitment-4117486004"
+      },
+      {
+        "position": 8,
+        "site_name": "jobs.gft.com",
+        "snippet": "# Senior Backend Developer\nCustom Field 1: Backend Development\nCustom Field 3: Backend Development\nCountry/Region: VN\nDate: May 6, 2026\nLocation:\nHo Chi Minh City, VN, 700000\nWorking place:",
+        "title": "Senior Backend Developer",
+        "url": "https://jobs.gft.com/Vietnam/job/Ho-Chi-Minh-City-Senior-Java-Developer-700000/1371493633"
+      },
+      {
+        "position": 9,
+        "site_name": "alion.io",
+        "snippet": "is hiring The employers with the most open Backend Developer jobs in Ho Chi Minh City right now are DXC Technology (15), Bosch (11), Zalo (10), Grab (10), Hitachi (8), and Symbotic (7). Each company",
+        "title": "170 Backend Developer Jobs in Ho Chi Minh City | Alion",
+        "url": "https://alion.io/jobs/backend-developer-in-ho-chi-minh-city"
+      },
+      {
+        "position": 10,
+        "site_name": "monster.com.vn",
+        "snippet": "# Backend Developer [Akselos](https://monster.com.vn/search/akselos-954566-jobs-career) Early Applicant Akselos delivers Structural Performance Management (SPM) software that enables industrial",
+        "title": "Backend Developer with 1 - 3 Years of Experience at Akselos in Vietnam,Ho Chi Minh",
+        "url": "https://monster.com.vn/job/backend-developer-akselos-vietnam-47574675"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

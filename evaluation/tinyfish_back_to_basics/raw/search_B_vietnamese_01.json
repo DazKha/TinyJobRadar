@@ -1,0 +1,86 @@
+{
+  "captured_at": "2026-12-06T06:53:25.879563+00:00",
+  "strategy": "B_vietnamese",
+  "request": {
+    "query": "Thực tập sinh AI Hồ Chí Minh",
+    "language": "vi"
+  },
+  "latency_ms": 1561,
+  "response": {
+    "query": "Thực tập sinh AI Hồ Chí Minh",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "www.facebook.com",
+        "snippet": "Địa điểm:** Hybrid (Sắp mở văn phòng mới tại TP. Hồ Chí Minh & có thể làm việc từ xa) **Thời gian thực tập:** 3 - 6 tháng **Hỗ trợ thực",
+        "title": "Tuyển thực tập sinh AI tại TP. Hồ Chí Minh, hỗ trợ 3-10 triệu VND/tháng",
+        "url": "https://www.facebook.com/groups/cse.hcmut/posts/3639913822807350/"
+      },
+      {
+        "position": 2,
+        "site_name": "vn.joboko.com",
+        "snippet": "[Hồ Chí Minh](https://vn.joboko.com/tim-viec-lam-tai-ho-chi-minh)\n- **![](https://vn.joboko.com/_v6/images/icon-luong.svg)** > 500000\n-",
+        "title": "Tuyển Thực Tập Sinh AI tại CÔNG TY TNHH PHẦN MỀM HOÀN CẦU - GSOFT, Việc làm",
+        "url": "https://vn.joboko.com/viec-lam-thuc-tap-sinh-ai-xvi6736863"
+      },
+      {
+        "position": 3,
+        "site_name": "jobsgo.vn",
+        "snippet": "# Thực Tập Sinh AI\n- Mức lương: **Thỏa thuận**\n- Địa điểm: ** Hồ Chí Minh**\n- Kinh nghiệm: **Không yêu cầu**\n- Bằng cấp: ** Đại Học trở lên**\nHạn nộp hồ sơ: ** (Đã hết hạn)**\nThời gian làm việc:",
+        "title": "Việc làm Thực Tập Sinh AI - Công Ty TNHH Duy Trường Phát",
+        "url": "https://jobsgo.vn/viec-lam/thuc-tap-sinh-ai-28955981811.html"
+      },
+      {
+        "position": 4,
+        "site_name": "topcv.vn",
+        "snippet": "- Tổng hợp dữ liệu doanh thu, chi phí, công nợ và dòng tiền để hỗ trợ lập báo cáo quản trị.\n- Xây dựng công cụ rà soát hợp đồng, phụ lục, biên bản, hóa đơn và chứng từ thanh toán để phát hiện hồ sơ",
+        "title": "Tuyển Thực Tập Sinh AI – Tự Động Hoá Báo Cáo Kế Toán làm việc tại CÔNG TY TNHH LANDMART",
+        "url": "https://topcv.vn/viec-lam/thuc-tap-sinh-ai-tu-dong-hoa-bao-cao-ke-toan/2367089.html"
+      },
+      {
+        "position": 5,
+        "site_name": "cv.talentnetwork.vn",
+        "snippet": "# Project cum AI (Internship)\nNơi làm việc\nHồ Chí Minh\nCấp BậcSinh viên/ Thực tập sinh\nHình ThứcNhân viên chính thức, Nghề tự do\nBằng CấpKhông có bằng cấp\nKinh NghiệmKhông yêu cầu kinh nghiệm",
+        "title": "Việc làm Project cum AI (Internship) - CÔNG TY CỔ PHẦN VIỆC LÀM CAREERVIET",
+        "url": "https://cv.talentnetwork.vn/viec-lam/project-cum-ai-internship.35ac1836.html"
+      },
+      {
+        "position": 6,
+        "site_name": "www.topcv.vn",
+        "snippet": "Phản hồi vượt trội. AI Video Creator & Editor (Intern) · CÔNG TY TNHH UDIFY. 1 - 2 triệu. Hồ Chí Minh (mới) & 2 nơi khác. Không yêu cầu kinh nghiệm ch...+7.",
+        "title": "Tuyển dụng 23 việc làm Ai (Thực tập) [Update 05/12/2026]",
+        "url": "https://www.topcv.vn/tim-viec-lam-ai-kt5"
+      },
+      {
+        "position": 7,
+        "site_name": "vn.joboko.com",
+        "snippet": "Bộ tiện ích giúp ứng viên thấu hiểu bản thân để sẵn sàng cho mọi cơ hội việc làm. Đơn giản hoá mọi công cụ từ đánh giá năng lực đến xử lý lương, thuế và hồ sơ ...",
+        "title": "Có 36 việc làm thực tập sinh ai tại Hồ Chí Minh - Joboko",
+        "url": "https://vn.joboko.com/tim-viec-lam-thuc-tap-sinh-ai-tai-ho-chi-minh"
+      },
+      {
+        "position": 8,
+        "site_name": "jobs.vn.indeed.com",
+        "snippet": "Full job description\n**Mô tả công việc:**\n(Mức lương: 1 - 3 triệu VNĐ)\n- Tham gia nghiên cứu, phát triển và thử nghiệm các mô hình trí tuệ nhân tạo (AI) cho các dự án thực tế của công ty.\n- Hỗ",
+        "title": "300+ Thực Tập Ai Jobs, Employment in Thành Phố Hồ Chí Minh October 28, 2026| Indeed",
+        "url": "https://jobs.vn.indeed.com/q-th%E1%BB%B1c-t%E1%BA%ADp-ai-l-th%C3%A0nh-ph%E1%BB%91-h%E1%BB%93-ch%C3%AD-minh-jobs.html"
+      },
+      {
+        "position": 9,
+        "site_name": "vn.joboko.com",
+        "snippet": "thật và biến thành sản phẩm ứng dụng AI dùng được ngay (AI Agents): công cụ đặt hàng B2B, công cụ soạn nội dung/bài đăng, trợ lý [chăm sóc khách hàng](/tim-viec-lam-nhan-vien-cham-soc-khach-hang),",
+        "title": "Tuyển Thực tập sinh Kỹ sư AI tại Công ty Purehigh Gia, Việc làm",
+        "url": "https://vn.joboko.com/viec-lam-thuc-tap-sinh-ky-su-ai-xvi6781239"
+      },
+      {
+        "position": 10,
+        "site_name": "fptjobs.com",
+        "snippet": "Sinh viên được phân bổ thực tập 1 trong 2 đề tài sau: Xây dụng mô hình AI phát hiện bất thường Ngoại Vi Cáp Quang trong lĩnh vực vận hành Viễn Thông. Đề tài ...",
+        "title": "Thực tập sinh (AI Engineer)",
+        "url": "https://fptjobs.com/thuc-tap-sinh-ai-engineer-21210"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

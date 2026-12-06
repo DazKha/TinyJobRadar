@@ -19,7 +19,7 @@ from models import CVTextUpdate, JobExplanation, JobStatusUpdate, Preferences, S
 from scheduler import daily_scheduler_loop
 from services.identity import relative_freshness, validate_public_url
 from services.matching import evaluation_fingerprint, explanation_fingerprint, invalidate_cv_cache, sanitize_cv
-from services.sync import CURRENT_PROGRESS, SYNC_LOCK, load_preferences, now_iso, now_utc, refresh
+from services.sync import CURRENT_PROGRESS, SYNC_LOCK, discover_now, explain_saved_job, load_preferences, now_iso, now_utc, refresh
 
 app = FastAPI(title="TinyJobRadar", version="0.1.0")
 app.add_middleware(
@@ -152,13 +152,18 @@ async def start_sync():
     return await _start_sync(None)
 
 
+@app.post("/api/discover", status_code=202)
+async def start_discover():
+    return await _start_sync(None, discover_mode=True)
+
+
 @app.post("/api/matching/refresh", status_code=202)
 async def refresh_matching():
     """Reevaluate saved verified jobs after profile changes without rediscovery or detail fetches."""
     return await _start_sync(None, evaluation_only=True)
 
 
-async def _start_sync(source_id: str | None, *, force_recheck: bool = False, evaluation_only: bool = False) -> dict:
+async def _start_sync(source_id: str | None, *, force_recheck: bool = False, evaluation_only: bool = False, discover_mode: bool = False) -> dict:
     global _sync_task, _sync_result, _task_id
     if SYNC_LOCK.locked() or (_sync_task and not _sync_task.done()):
         raise HTTPException(409, "A refresh is already running")
@@ -169,7 +174,7 @@ async def _start_sync(source_id: str | None, *, force_recheck: bool = False, eva
     async def run():
         global _sync_result
         try:
-            _sync_result = await refresh(source_id=source_id, force_recheck=force_recheck, evaluation_only=evaluation_only)
+            _sync_result = await discover_now() if discover_mode else await refresh(source_id=source_id, force_recheck=force_recheck, evaluation_only=evaluation_only)
         except Exception as exc:
             _sync_result = {"status": "failed", "errors": [exc.__class__.__name__]}
 
@@ -263,6 +268,21 @@ def get_job(job_id: str):
     value = _job_payload(row, _latest_sync_start(), include_description=True, profile=_current_matching_profile())
     value["publication_history"] = [dict(item) for item in history]
     return value
+
+
+@app.post("/api/jobs/{job_id}/explanation")
+async def generate_job_explanation(job_id: str):
+    try:
+        await explain_saved_job(job_id)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Job not found")
+    return _job_payload(row, _latest_sync_start(), include_description=True, profile=_current_matching_profile())
 
 
 @app.put("/api/jobs/{job_id}/status")

@@ -4,50 +4,19 @@ import json
 
 from models import ExplanationDraftClaim
 from providers.deepseek import DeepSeekClient
-from providers.smartrecruiters import Posting, country_scope_for, metadata_candidate
 from providers.tinyagent import ELIGIBLE_ROOTS, _output_schema, is_eligible_source
+from services.discovery import country_scope_for
 from services.evidence import build_evidence_registry, resolve_claim_evidence, statement_is_supported
 from services.matching import recommendation_group, select_cv_evidence
 from services.sync import _partition_candidate_queue, _select_candidate_budget, _tinyagent_runs_today
 from services.search_planner import get_search_plan
 
 
-def _posting(*, title="Financial Analyst", location="Singapore", employment="Full-time", level="Junior", days_ago=1):
-    now = datetime(2026, 12, 5, tzinfo=timezone.utc)
-    return Posting.model_validate({
-        "id": "REQ-123", "name": title, "company": {"identifier": "acme", "name": "Acme"},
-        "releasedDate": (now - timedelta(days=days_ago)).isoformat(),
-        "location": {"fullLocation": location}, "typeOfEmployment": {"label": employment},
-        "experienceLevel": {"label": level}, "postingUrl": "https://jobs.smartrecruiters.com/acme/REQ-123",
-        "jobAd": {"sections": {"jobDescription": {"text": "Model business performance and deliver budget analysis."}}},
-    })
-
-
-def test_smartrecruiters_metadata_uses_nontechnical_user_preferences_without_title_allowlist():
-    prefs = {"roles": ["Financial Analyst"], "desired_work": "Model business performance and budgets", "location": ["Singapore"], "seniority": ["Junior"], "employment_type": ["Full-time"]}
-    candidate = metadata_candidate(_posting(), {"id": "acme", "url": "https://jobs.smartrecruiters.com/acme"}, prefs, datetime(2026, 12, 5, tzinfo=timezone.utc), 30)
-    assert candidate is not None
-    assert candidate["priority_score"] > 0
-    assert country_scope_for({"url": "https://jobs.smartrecruiters.com/acme"}, prefs) == "SG"
-
-
-def test_smartrecruiters_scope_is_unrestricted_when_preferences_are_ambiguous():
-    source = {"url": "https://jobs.smartrecruiters.com/acme"}
+def test_country_scope_uses_one_unambiguous_preferred_country():
+    source = {"url": "https://careers.example/jobs"}
+    assert country_scope_for(source, {"location": ["Singapore"]}) == "SG"
     assert country_scope_for(source, {"location": ["Remote", "Worldwide"]}) is None
     assert country_scope_for({**source, "country_scope": "us"}, {"location": ["Singapore"]}) == "US"
-
-
-def test_smartrecruiters_only_applies_explicit_metadata_hard_filters():
-    source = {"id": "acme", "url": "https://jobs.smartrecruiters.com/acme"}
-    now = datetime(2026, 12, 5, tzinfo=timezone.utc)
-    base = {"roles": ["Financial Analyst"], "location": ["Singapore"], "seniority": ["Junior"], "employment_type": ["Full-time"]}
-    assert metadata_candidate(_posting(title="Senior Financial Analyst", level="Senior"), source, base, now, 30) is None
-    assert metadata_candidate(_posting(location="London"), source, base, now, 30) is None
-    assert metadata_candidate(_posting(employment="Internship"), source, base, now, 30) is None
-    assert metadata_candidate(_posting(days_ago=45), source, base, now, 30) is None
-    # Adjacent titles without a known mismatch remain eligible for JD-level matching.
-    adjacent = metadata_candidate(_posting(title="Business Analyst"), source, base, now, 30)
-    assert adjacent is not None
 
 
 def test_recommendation_policy_separates_career_relevance_from_unknown_qualifications():

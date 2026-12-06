@@ -121,6 +121,17 @@ function App() {
     }
   }
 
+  const handleDiscover = async () => {
+    setLoadError('')
+    setSummary(null)
+    try {
+      await api.discover()
+      setSyncing(true)
+      setSyncProgress('Searching public job postings')
+      setJobTab('all')
+    } catch (error) { setToast(error instanceof Error ? error.message : 'Could not start discovery') }
+  }
+
   const handleSourceRefresh = async (source: Source) => {
     try {
       await api.refreshSource(source.id)
@@ -199,7 +210,7 @@ function App() {
           {screen === 'radar' && <RadarScreen
             jobs={jobs} tab={jobTab} setTab={setJobTab} sort={sort} setSort={setSort}
             sources={sources} preferences={preferences} summary={summary} syncing={syncing} onOpen={openJob}
-            onToggleSave={(job) => updateJob(job, { saved: !job.saved })} onGoSettings={() => navigate('settings')} onGoWatchlist={() => navigate('watchlist')}
+            onToggleSave={(job) => updateJob(job, { saved: !job.saved })} onGoSettings={() => navigate('settings')} onGoWatchlist={() => navigate('watchlist')} onDiscover={handleDiscover}
           />}
           {screen === 'watchlist' && <WatchlistScreen sources={sources} onRefresh={refreshSources} onToast={setToast} onCheck={handleSourceRefresh} />}
           {screen === 'saved' && <SavedScreen jobs={jobs} view={jobTab} onView={setJobTab} onOpen={openJob} onToggleSave={(job) => updateJob(job, { saved: !job.saved })} onMarkApplied={(job) => updateJob(job, { applied: !job.applied })} />}
@@ -211,7 +222,10 @@ function App() {
         {navItems.map(({ id, label, icon: Icon }) => <button key={id} className={screen === id ? 'active' : ''} onClick={() => navigate(id)}><Icon size={18} /><span>{label}</span></button>)}
       </nav>
 
-      {selectedJob && <JobDrawer job={selectedJob} loading={loadingJob} onClose={() => setSelectedJob(null)} onSave={() => updateJob(selectedJob, { saved: !selectedJob.saved })} onApplied={() => updateJob(selectedJob, { applied: !selectedJob.applied })} />}
+      {selectedJob && <JobDrawer job={selectedJob} loading={loadingJob} onClose={() => setSelectedJob(null)} onSave={() => updateJob(selectedJob, { saved: !selectedJob.saved })} onApplied={() => updateJob(selectedJob, { applied: !selectedJob.applied })} onExplain={async () => {
+        try { setSelectedJob(await api.explainJob(selectedJob.id)) }
+        catch (error) { setToast(error instanceof Error ? error.message : 'Could not generate explanation') }
+      }} />}
     </div>
   )
 }
@@ -220,15 +234,15 @@ function PageHeading({ title, subtitle, actions }: { title: string; subtitle: st
   return <div className="page-heading"><div><h1>{title}</h1><p>{subtitle}</p></div>{actions}</div>
 }
 
-function RadarScreen({ jobs, tab, setTab, sort, setSort, sources, preferences, summary, syncing, onOpen, onToggleSave, onGoSettings, onGoWatchlist }: {
-  jobs: Job[]; tab: string; setTab: (v: string) => void; sort: string; setSort: (v: string) => void; sources: Source[]; preferences: Preferences; summary: SyncSummary | null; syncing: boolean; onOpen: (job: Job) => void; onToggleSave: (job: Job) => void; onGoSettings: () => void; onGoWatchlist: () => void
+function RadarScreen({ jobs, tab, setTab, sort, setSort, sources, preferences, summary, syncing, onOpen, onToggleSave, onGoSettings, onGoWatchlist, onDiscover }: {
+  jobs: Job[]; tab: string; setTab: (v: string) => void; sort: string; setSort: (v: string) => void; sources: Source[]; preferences: Preferences; summary: SyncSummary | null; syncing: boolean; onOpen: (job: Job) => void; onToggleSave: (job: Job) => void; onGoSettings: () => void; onGoWatchlist: () => void; onDiscover: () => Promise<void>
 }) {
   const tabs = [{ id: 'for_you', label: 'For you' }, { id: 'worth_exploring', label: 'Worth exploring' }, { id: 'all', label: 'All jobs' }, { id: 'new', label: 'New' }]
   const recommended = jobs.filter((job) => ['priority', 'worth_exploring'].includes(job.evaluation?.recommendation_group ?? '')).length
   const headline = summary?.message ?? (summary ? `${summary.new_discoveries ?? 0} new jobs · ${recommended} recommended · ${summary.sources_checked ?? 0} sources checked` : `${sources.filter((source) => source.enabled).length} sources on your watchlist`)
   const hasSetup = sources.length > 0 && (!!summary || jobs.length > 0)
   return <>
-    <PageHeading title="Your radar" subtitle={headline} actions={<button className="button-primary" onClick={() => document.querySelector<HTMLButtonElement>('.top-refresh')?.click()} disabled={syncing}>{syncing ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{syncing ? 'Refreshing' : 'Refresh radar'}</button>} />
+    <PageHeading title="Your radar" subtitle={headline} actions={<><button className="button-secondary" onClick={onDiscover} disabled={syncing}>{syncing ? <LoaderCircle size={15} className="spin" /> : <Globe2 size={15} />}Discover jobs</button><button className="button-primary" onClick={() => document.querySelector<HTMLButtonElement>('.top-refresh')?.click()} disabled={syncing}>{syncing ? <LoaderCircle size={15} className="spin" /> : <RefreshCw size={15} />}{syncing ? 'Refreshing' : 'Refresh watchlist'}</button></>} />
     {summary && <div className="summary-line"><span><CheckCheck size={15} /> {summary.new_discoveries ?? 0} new discoveries</span><span>{summary.recently_posted ?? 0} verified recent</span><span>{summary.detail_fetches_avoided ?? 0} detail fetches avoided</span></div>}
     <div className="list-toolbar">
       <div className="segmented-tabs">{tabs.map((item) => <button key={item.id} className={tab === item.id ? 'selected' : ''} onClick={() => setTab(item.id)}>{item.label}</button>)}</div>
@@ -251,7 +265,7 @@ function JobRow({ job, onOpen, onToggleSave }: { job: Job; onOpen: () => void; o
   const reason = job.explanation?.summary.text ?? (fit ? fit.qualification_evidence_status === 'unknown' ? `${fit.career_alignment}% career alignment; qualifications are unverified without candidate evidence.` : `${(fit.recommendation_group || fit.decision).replaceAll('_', ' ')} based on the verified responsibilities.` : 'Fit assessment pending.')
   return <article className="job-row" onClick={onOpen} tabIndex={0} onKeyDown={(event) => event.key === 'Enter' && onOpen()}>
     <div className="job-row-main">
-      <div className="job-row-titleline"><h3>{job.title}</h3>{job.discovery_state === 'new_since_last_refresh' && <span className="new-pill">New to radar</span>}</div>
+      <div className="job-row-titleline"><h3>{job.title}</h3>{job.discovery_state === 'new_since_last_refresh' && <span className="new-pill">Newly discovered</span>}{job.freshness === 'recently_posted' && <span className="new-pill">Newly posted</span>}{job.lifecycle_status === 'active' && <span className="new-pill">Active at check</span>}{job.lifecycle_status === 'closed' && <span className="new-pill">Expired</span>}{job.lifecycle_status === 'possibly_unavailable' && <span className="new-pill">Possibly unavailable</span>}{(!job.lifecycle_status || job.lifecycle_status === 'unknown') && <span className="new-pill">Availability unknown</span>}</div>
       <div className="job-meta"><span className="company-name">{job.company}</span>{formatLocation(job.location) && <><span className="meta-dot">·</span><span>{formatLocation(job.location)}</span></>}{job.employment_type && <><span className="meta-dot">·</span><span>{job.employment_type}</span></>}</div>
       <p className="job-reason">{reason}</p>
     </div>
@@ -264,15 +278,21 @@ function JobRow({ job, onOpen, onToggleSave }: { job: Job; onOpen: () => void; o
   </article>
 }
 
-function JobDrawer({ job, loading, onClose, onSave, onApplied }: { job: Job; loading: boolean; onClose: () => void; onSave: () => void; onApplied: () => void }) {
+function JobDrawer({ job, loading, onClose, onSave, onApplied, onExplain }: { job: Job; loading: boolean; onClose: () => void; onSave: () => void; onApplied: () => void; onExplain: () => Promise<void> }) {
+  const [explaining, setExplaining] = useState(false)
   const explanation = job.explanation
+  const generateExplanation = async () => {
+    setExplaining(true)
+    await onExplain()
+    setExplaining(false)
+  }
   return <div className="drawer-backdrop" onClick={onClose}>
     <aside className="job-drawer" onClick={(event) => event.stopPropagation()} aria-label="Job details">
       <div className="drawer-header"><span className="drawer-label"><BriefcaseBusiness size={14} /> JOB DETAILS</span><button className="icon-button" onClick={onClose} aria-label="Close"><X size={18} /></button></div>
       {loading ? <div className="drawer-loading"><LoaderCircle className="spin" size={22} /> Loading verified job details…</div> : <>
         <div className="drawer-title"><h2>{job.title}</h2><p>{job.company}</p></div>
-        <div className="drawer-facts"><span><MapPin size={14} /> {formatLocation(job.location) || 'Location unavailable'}</span><span><Clock3 size={14} /> {job.employment_type || 'Employment type unavailable'}</span><span><Activity size={14} /> {formatDate(job.posted_at)}</span></div>
-        <div className="drawer-actions"><button className={`button-secondary ${job.saved ? 'active-save' : ''}`} onClick={onSave}><Bookmark size={15} fill={job.saved ? 'currentColor' : 'none'} />{job.saved ? 'Saved' : 'Save job'}</button><button className={`button-secondary ${job.applied ? 'active-save' : ''}`} onClick={onApplied}>{job.applied ? <Check size={15} /> : <CheckCheck size={15} />}{job.applied ? 'Applied' : 'Mark applied'}</button></div>
+        <div className="drawer-facts"><span><MapPin size={14} /> {formatLocation(job.location) || 'Location unavailable'}</span><span><Clock3 size={14} /> {job.employment_type || 'Employment type unavailable'}</span><span><Activity size={14} /> {formatDate(job.posted_at)}</span><span>{job.lifecycle_status === 'active' ? 'Active at last check' : job.lifecycle_status === 'closed' ? 'Expired or closed' : job.lifecycle_status === 'possibly_unavailable' ? 'Possibly unavailable' : 'Availability unknown'}</span></div>
+        <div className="drawer-actions"><button className={`button-secondary ${job.saved ? 'active-save' : ''}`} onClick={onSave}><Bookmark size={15} fill={job.saved ? 'currentColor' : 'none'} />{job.saved ? 'Saved' : 'Save job'}</button><button className={`button-secondary ${job.applied ? 'active-save' : ''}`} onClick={onApplied}>{job.applied ? <Check size={15} /> : <CheckCheck size={15} />}{job.applied ? 'Applied' : 'Mark applied'}</button><button className="button-secondary" onClick={generateExplanation} disabled={explaining}>{explaining ? <LoaderCircle className="spin" size={15} /> : <Sparkles size={15} />}{explaining ? 'Generating' : explanation ? 'Refresh explanation' : 'Explain fit'}</button></div>
         {job.evaluation && <section className="drawer-section fit-section"><div className="section-titleline"><h3>Career and qualification fit</h3><span className={`decision-badge ${job.evaluation.recommendation_group || job.evaluation.decision}`}>{(job.evaluation.recommendation_group || job.evaluation.decision).replaceAll('_', ' ')}</span></div><div className="fit-score-line"><strong>{job.evaluation.career_alignment}</strong><span>/ 100 career alignment</span><small>Jev’s raw decision: {job.evaluation.decision.replaceAll('_', ' ')}</small></div><div className="score-grid"><div><span>Qualification evidence</span><strong>{qualificationLabel(job.evaluation.qualification_evidence_status)}</strong></div><div><span>Qualification alignment</span><strong>{job.evaluation.qualification_evidence_status === 'unknown' ? 'Not verified' : job.evaluation.qualification_alignment}</strong></div></div>{explanation && <><p className="fit-summary">{explanation.summary.text}</p>{explanation.fallback && <small className="fallback-label">Deterministic fallback · DeepSeek explanation will retry after cooldown.</small>}<ClaimEvidence claim={explanation.summary} />{explanation.strengths.length > 0 && <><h4>Why it fits</h4><ul className="evidence-list">{explanation.strengths.map((item, index) => <li key={index}><span>{item.text}</span><ClaimEvidence claim={item} /></li>)}</ul></>}{explanation.gaps.length > 0 && <><h4>Gaps to consider</h4><ul className="evidence-list gap-list">{explanation.gaps.map((item, index) => <li key={index}><span>{item.text}</span><ClaimEvidence claim={item} /></li>)}</ul></>}<p className="recommendation-line"><Sparkles size={14} />{explanation.recommendation.text}</p><ClaimEvidence claim={explanation.recommendation} /></>}</section>}
         {job.evaluation?.decision === 'not_relevant' && <section className="drawer-section"><h3>Fit assessment</h3><p className="muted-copy">Jev marked this job as not relevant to the current preferences.</p></section>}
         <section className="drawer-section"><div className="section-titleline"><h3>Job description</h3><span className="verified-tag"><ShieldCheck size={13} /> Verified page</span></div><div className="description-text">{job.description || 'A full job description was not available.'}</div></section>
@@ -335,7 +355,7 @@ function WatchlistScreen({ sources, onRefresh, onToast, onCheck }: { sources: So
 function SourceModal({ source, onClose, onSaved, onDelete }: { source: Source | null; onClose: () => void; onSaved: () => Promise<void>; onDelete?: () => Promise<void> }) {
   const [name, setName] = useState(source?.name ?? '')
   const [url, setUrl] = useState(source?.url ?? '')
-  const [type, setType] = useState<Source['source_type']>(source?.source_type ?? 'company')
+  const [type, setType] = useState<Source['source_type']>(source?.source_type ?? 'job_board')
   const [countryScope, setCountryScope] = useState(source?.country_scope ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -350,8 +370,8 @@ function SourceModal({ source, onClose, onSaved, onDelete }: { source: Source | 
   }
   return <div className="modal-backdrop" onClick={onClose}><form className="source-modal" onSubmit={save} onClick={(event) => event.stopPropagation()}>
     <div className="modal-heading"><div><span className="eyebrow">WATCHLIST</span><h2>{source ? 'Edit source' : 'Add a source'}</h2></div><button type="button" className="icon-button" onClick={onClose}><X size={17} /></button></div>
-    <label className="field-label">Source name<input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Bosch careers" required maxLength={120} autoFocus /></label>
-    <label className="field-label">Public URL<input type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://careers.example.com/jobs" required /></label>
+    <label className="field-label">Source name<input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Company careers" required maxLength={120} autoFocus /></label>
+    <label className="field-label">Public listing URL<input type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com/jobs?keyword=AI&location=HCMC" required /><small className="form-hint">Filtered public listings are supported. The full URL, including its filters, is checked by TinyFetch.</small></label>
     <label className="field-label">Country scope <span className="optional-label">Optional</span><input value={countryScope} onChange={(event) => setCountryScope(event.target.value.toUpperCase().slice(0, 2))} placeholder="Auto from location preferences" maxLength={2} /><small className="form-hint">ISO-2 code, for example VN or SG. Leave blank to infer one clear country from your preferred locations.</small></label>
     <div className="field-label">Source type<div className="source-type-choice"><button type="button" className={type === 'company' ? 'selected' : ''} onClick={() => setType('company')}><Building2 size={15} />Company</button><button type="button" className={type === 'job_board' ? 'selected' : ''} onClick={() => setType('job_board')}><Globe2 size={15} />Job board</button></div></div>
     <p className="form-hint">Use a public careers or listings page. TinyJobRadar won’t bypass sign-in, CAPTCHA, or access blocks.</p>
@@ -424,7 +444,7 @@ function SettingsScreen({ preferences, onPreferences, onSave, onToast }: { prefe
           <p className="form-hint">Comma separated. Nearby titles can still match when the verified responsibilities align.</p>
         </section>
 
-        <section className="settings-section"><div className="settings-section-heading"><div className="settings-section-icon"><Activity size={17} /></div><div><h2>Interactive public listings <span className="optional-label">Optional</span></h2><p>Use a small browser run only when a supported public listing needs filters or pagination.</p></div></div><label className="schedule-toggle"><span><strong>Allow TinyAgent fallback</strong><small>Only for TinyFish’s public Dover board and VNG Careers. It cannot apply, sign in, or bypass blocks; at most one run per day by default.</small></span><span className="toggle-switch"><input type="checkbox" checked={draft.interactive_fallback_enabled} onChange={(event) => update('interactive_fallback_enabled', event.target.checked)} /><span /></span></label></section>
+        <section className="settings-section"><div className="settings-section-heading"><div className="settings-section-icon"><Activity size={17} /></div><div><h2>Interactive public listings <span className="optional-label">Optional</span></h2><p>Use a small browser run only when a supported public listing needs filters or pagination.</p></div></div><label className="schedule-toggle"><span><strong>Allow TinyAgent fallback</strong><small>Manual refresh only, for TinyFish’s public Dover board and VNG Careers. It cannot apply, sign in, or bypass blocks; at most one run per day by default.</small></span><span className="toggle-switch"><input type="checkbox" checked={draft.interactive_fallback_enabled} onChange={(event) => update('interactive_fallback_enabled', event.target.checked)} /><span /></span></label></section>
 
         <section className="settings-section"><div className="settings-section-heading"><div className="settings-section-icon"><FileText size={17} /></div><div><h2>CV evidence <span className="optional-label">Optional</span></h2><p>Your PDF stays on this computer. Extracted text is reviewed before any AI use.</p></div></div>
           <label className="upload-control"><input type="file" accept="application/pdf,.pdf" onChange={(event) => upload(event.target.files?.[0])} /><span className="upload-button">{cvBusy ? <LoaderCircle size={15} className="spin" /> : <Upload size={15} />}{cvBusy ? 'Working…' : cvExists ? 'Replace PDF CV' : 'Upload PDF CV'}</span><span className="upload-caption">Text-based PDF, up to 10 MB</span></label>
@@ -435,7 +455,7 @@ function SettingsScreen({ preferences, onPreferences, onSave, onToast }: { prefe
       </div>
       <aside className="settings-side">
         <section className="settings-section schedule-section"><div className="settings-section-heading"><div className="settings-section-icon"><Clock3 size={17} /></div><div><h2>Daily refresh</h2><p>Keep your watchlist current automatically.</p></div></div><label className="schedule-toggle"><span><strong>Refresh daily</strong><small>Uses the same pipeline as a manual refresh.</small></span><span className="toggle-switch"><input type="checkbox" checked={draft.daily_refresh_enabled} onChange={(event) => update('daily_refresh_enabled', event.target.checked)} /><span /></span></label><label className="field-label">Refresh time<input type="time" value={draft.daily_refresh_time} onChange={(event) => update('daily_refresh_time', event.target.value)} disabled={!draft.daily_refresh_enabled} /></label><div className="timezone-note"><span>Timezone</span><strong>{draft.timezone || 'Asia/Ho_Chi_Minh'}</strong></div>{schedule?.enabled && <><p className="form-hint">{new Date(schedule.next_at).getTime() <= Date.now() + 60000 ? 'Scheduled check is due when the app is available.' : `Next scheduled check ${new Date(schedule.next_at).toLocaleString()}`}</p>{schedule.last_status && <p className="form-hint">Last scheduled refresh {schedule.last_status.replaceAll('_', ' ')} · {timeAgo(schedule.last_refresh_at)}</p>}</>}<p className="schedule-warning"><Activity size={14} /> Automatic refresh runs only while this app and computer are on. Missed times are picked up after restart.</p></section>
-        <section className="settings-section about-section"><div className="settings-section-heading"><div className="settings-section-icon"><Sparkles size={16} /></div><div><h2>How matching works</h2><p>Each provider has a focused role.</p></div></div><ul><li><strong>TinyFish</strong> discovers and verifies public postings.</li><li><strong>Jev</strong> returns the primary structured fit decision.</li><li><strong>DeepSeek Flash</strong> plans searches and explains Strong/Possible results.</li></ul><small>Unchanged inputs reuse cached assessments.</small></section>
+        <section className="settings-section about-section"><div className="settings-section-heading"><div className="settings-section-icon"><Sparkles size={16} /></div><div><h2>How matching works</h2><p>Each provider has a focused role.</p></div></div><ul><li><strong>TinyFish</strong> discovers and verifies public postings.</li><li><strong>Jev</strong> returns the primary structured fit decision.</li><li><strong>DeepSeek Flash</strong> can explain a saved job when requested.</li></ul><small>Unchanged inputs reuse cached assessments.</small></section>
       </aside>
     </div>
   </>

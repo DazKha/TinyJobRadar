@@ -1,0 +1,89 @@
+{
+  "captured_at": "2026-12-06T06:53:42.723248+00:00",
+  "strategy": "D_domain_restricted",
+  "request": {
+    "query": "AI Engineer Ho Chi Minh",
+    "language": "en",
+    "include_domains": [
+      "topcv.vn"
+    ]
+  },
+  "latency_ms": 3205,
+  "response": {
+    "query": "AI Engineer Ho Chi Minh",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "www.topcv.vn",
+        "snippet": "Tuyển dụng 20 việc làm Ai Engineer tại Hồ Chí Minh (AI-Native Operations & Intelligence Assistant) AI Engineer – Multimodal & Agentic RAG. Hồ Chí Minh.",
+        "title": "Tuyển dụng 20 việc làm Ai Engineer tại Hồ Chí Minh ...",
+        "url": "https://www.topcv.vn/tim-viec-lam-ai-engineer-tai-ho-chi-minh-kl2"
+      },
+      {
+        "position": 2,
+        "site_name": "topcv.vn",
+        "snippet": "LLM architectures for the problem space\n- Train or fine-tune LLMs using labeled\n\n### Địa điểm làm việc\n- **Hà Nội**\n- **Hồ Chí Minh**\n### Thời gian làm việc\n- Thứ 2 - Thứ 6 (từ 08:00 đến 17:00)",
+        "title": "Tuyển AI Engineer làm việc tại CÔNG TY TNHH PHẦN MỀM FPT",
+        "url": "https://topcv.vn/viec-lam/ai-engineer/1252535.html"
+      },
+      {
+        "position": 3,
+        "site_name": "topcv.vn",
+        "snippet": "## Dải lương\nDải lương vị trí **AI Engineer**\nMức lương trung bình\n20,5 Tr/tháng\nKhoảng lương phổ biến\n16 – 25 Tr/tháng\n6\n90",
+        "title": "Báo cáo lương vị trí AI Engineer tại Việt Nam 2026",
+        "url": "https://topcv.vn/tra-cuu-muc-luong-tai-viet-nam/ai-engineer"
+      },
+      {
+        "position": 4,
+        "site_name": "topcv.vn",
+        "snippet": "nhân lực tay nghề cao, trong đó không thể không kể tới vị trí [ai engineer fresher tại Hồ Chí Minh](https://www.topcv.vn/tim-viec-lam-ai-engineer-fresher-tai-ho-chi-minh-kl2). Trong bối cảnh đó,",
+        "title": "Tuyển dụng 17 việc làm Ai Engineer Fresher tại Hồ Chí Minh [Update 02/10/2026]",
+        "url": "https://topcv.vn/tim-viec-lam-ai-engineer-fresher-tai-ho-chi-minh-kl2"
+      },
+      {
+        "position": 5,
+        "site_name": "topcv.vn",
+        "snippet": "for understanding the business problems, identifying/applying right AI or cognitive computing technologies to solve problems and involving in formulation and execution of technologies recipes",
+        "title": "Tuyển AI Engineer làm việc tại FPT Software",
+        "url": "https://topcv.vn/brand/fptsoftware/tuyen-dung/ai-engineer-j159171.html"
+      },
+      {
+        "position": 6,
+        "site_name": "topcv.vn",
+        "snippet": "## Mô tả công việc\n- Research and develop AI-based applications\n- Research and develop AI in the Google Cloud Platform environment\n- Up-to-date technical knowledge in Cloud service, Big Data and",
+        "title": "Tuyển AI Engineer (Ho Chi Minh) làm việc tại CÔNG TY TNHH CLOUD ACE",
+        "url": "https://topcv.vn/viec-lam/ai-engineer-ho-chi-minh/722320.html"
+      },
+      {
+        "position": 7,
+        "site_name": "topcv.vn",
+        "snippet": "## Mô tả công việc\nWe are seeking a motivated AI Engineer to join our growing team. You will work on designing, developing, and deploying AI/ML models and solutions that solve real-world problems.",
+        "title": "Tuyển AI Engineer làm việc tại TMA Solutions",
+        "url": "https://topcv.vn/viec-lam/ai-engineer/2296379.html"
+      },
+      {
+        "position": 8,
+        "site_name": "topcv.vn",
+        "snippet": "kết của dữ liệu để phục vụ người dùng — từ hỏi–đáp, tra cứu, rà soát tuân thủ đến phân tích và sinh insight. Danh mục use case sẽ mở rộng dần theo quá trình phát triển của sản phẩm và nhu cầu thực",
+        "title": "Tuyển AI Engineer (AI Agent/ LLM) làm việc tại CÔNG TY TNHH MỘT THÀNH VIÊN AN NINH MẠNG VIETTEL",
+        "url": "https://topcv.vn/viec-lam/ai-engineer-ai-agent-llm/2355370.html"
+      },
+      {
+        "position": 9,
+        "site_name": "topcv.vn",
+        "snippet": "thuận\nMức độ phù hợp --%\nKinh nghiệm\nKhông yêu cầu\n\nBạn sẽ tham gia vào dự án phát triển AI Agent đa vai trò, có khả năng hội thoại tự nhiên, hiểu ngữ cảnh và truy xuất dữ liệu thông minh.",
+        "title": "Tuyển AI Engineer Intern làm việc tại CÔNG TY TNHH AI POWER",
+        "url": "https://topcv.vn/viec-lam/ai-engineer-intern/1776897.html"
+      },
+      {
+        "position": 10,
+        "site_name": "topcv.vn",
+        "snippet": "# Applied [AI Engineer](https://www.topcv.vn/tim-viec-lam-ai-engineer) (AI Agent, LLM)\nThoả thuận\nMức độ phù hợp --%\nKinh nghiệm\n1 năm\nHạn ứng tuyển\n15/11/2026\n\nTân Chánh Hiệp, Quận",
+        "title": "Tuyển Applied AI Engineer (AI Agent, LLM) làm việc tại ELCOM Corporation",
+        "url": "https://topcv.vn/viec-lam/applied-ai-engineer-ai-agent-llm/2324036.html"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

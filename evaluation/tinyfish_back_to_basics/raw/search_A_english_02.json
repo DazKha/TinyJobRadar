@@ -1,0 +1,87 @@
+{
+  "captured_at": "2026-12-06T06:53:22.465465+00:00",
+  "strategy": "A_english",
+  "request": {
+    "query": "AI Intern HCMC",
+    "language": "en"
+  },
+  "latency_ms": 1787,
+  "response": {
+    "query": "AI Intern HCMC",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "careerportal.vinuni.edu.vn",
+        "snippet": "experts to design and implement AI-driven security solutions for automotive applications.\n- Develop and optimize machine and deep learning models for configuration tools, intrusion detection, anomaly",
+        "title": "BOSCH | Intern for AI Development stage | Negotiable | HCMC | VinUniversity",
+        "url": "https://careerportal.vinuni.edu.vn/job/bosch-intern-for-ai-development-stage-15655"
+      },
+      {
+        "date": "2026-09-18T00:00:00Z",
+        "position": 2,
+        "site_name": "linkedin.com",
+        "snippet": "**Location**: HCMC onsite, Able to commit to 4-5 days/week for a 3–6 month internship.\n\ntypical coffee-fetching, file-organizing internship. As our AI Engineer Intern, you will work closely with",
+        "title": "Edtronaut AI hiring AI Engineer Internship - Tech Startup, Onsite HCMC Only in Ho Chi Minh City, Vietnam | LinkedIn",
+        "url": "https://linkedin.com/jobs/view/ai-engineer-internship-tech-startup-onsite-hcmc-only-at-edtronaut-ai-4437557354"
+      },
+      {
+        "position": 3,
+        "site_name": "vietnam.recruit.net",
+        "snippet": "Explore 56 exciting machine learning positions in ho chi minh city! From Trusting Social & Kompato Ai to Codelink, find your perfect match today.",
+        "title": "Machine Learning In Ho Chi Minh City (Đang tuyển dụng)",
+        "url": "https://vietnam.recruit.net/search-machine-learning-jobs-ho-chi-minh-city"
+      },
+      {
+        "position": 4,
+        "site_name": "careerportal.vinuni.edu.vn",
+        "snippet": "Position Title: AI Testing Intern - iCAP AI v7\n- Department: IT & BPO\n- Location: DHL Global Forwarding Vietnam (8th Floor, Etown 5 Building, 364 Cong Hoa, Tan Binh Ward, HCMC)\n- Employment Type:",
+        "title": "DHL | AI Testing Intern | Negotiable | HCMC | VinUniversity",
+        "url": "https://careerportal.vinuni.edu.vn/job/dhl-ai-testing-intern-15759"
+      },
+      {
+        "position": 5,
+        "site_name": "www.careerjet.vn",
+        "snippet": "All it internship jobs in Ho Chi Minh City. IT Project Operation Assistant Intern (6-Month Internship) AI & Automatization Intern. AI Engineer Intern Bosch Ho ...",
+        "title": "it internship Jobs in Ho Chi Minh City",
+        "url": "https://www.careerjet.vn/it-internship-jobs/Ho-Chi-Minh-City"
+      },
+      {
+        "position": 6,
+        "site_name": "monster.com.vn",
+        "snippet": "## Job Description\n**Position: AI Engineer Intern**\n** Location:** Dong Hoa Ward, HCMC (formerly Binh Duong) – near National HCMCU village\n** Position type:** Full-time Internship",
+        "title": "AI Engineer Intern (RAG, Docker, API) with 1 - 3 Years of Experience at Innotech Vietnam Corporation in Ho Chi Minh,Vietnam | Position Closed",
+        "url": "https://monster.com.vn/job/ai-engineer-intern-rag-docker-api-innotech-vietnam-corporation-ho-chi-minh-40424348"
+      },
+      {
+        "position": 7,
+        "site_name": "jobs.vn.indeed.com",
+        "snippet": "#### Full job description\n**Mô tả công việc:**\n(Mức lương: 2 - 4 triệu VNĐ)\n- Tham gia tìm hiểu, hỗ trợ quá trình phát triển, thử nghiệm, đánh giá các mô hình, công cụ, dịch vụ và tính năng AI",
+        "title": "25+ Ai Intern Jobs, Employment in Thành Phố Hồ Chí Minh November 27, 2026| Indeed",
+        "url": "https://jobs.vn.indeed.com/q-ai-intern-l-th%C3%A0nh-ph%E1%BB%91-h%E1%BB%93-ch%C3%AD-minh-jobs.html"
+      },
+      {
+        "position": 8,
+        "site_name": "vn.linkedin.com",
+        "snippet": "This role provides a special opportunity to work on groundbreaking AI projects specifically dedicated to Vietnamese and other Asian languages.",
+        "title": "2026, AI Engineering Intern, Speech Recognition - 2026 tại NVIDIA — Ho Chi Minh City, Vietnam",
+        "url": "https://vn.linkedin.com/jobs/view/ai-engineering-intern-speech-recognition-2026-ai-engineering-intern-speech-recognition-2026-at-nvidia-4339410219"
+      },
+      {
+        "position": 9,
+        "site_name": "careers.holistics.io",
+        "snippet": "As such, we are looking for an AI Engineer Intern to join our team to help build and scale our data platform product. This position will be based in Ho Chi Minh City.\n\nAI training, to",
+        "title": "AI Engineer Intern - Holistics Careers",
+        "url": "https://careers.holistics.io/job-openings/ai-engineer-intern"
+      },
+      {
+        "position": 10,
+        "site_name": "jobs.nvidia.com",
+        "snippet": "computing. As an AI Research Intern focusing on multi-modal AI and vision-language model development within the TAO framework in Hanoi/HCM City, Vietnam, you will be at the forefront of advancing",
+        "title": "AI Research Intern, TAO Multi-Modal Model Development - 2026",
+        "url": "https://jobs.nvidia.com/careers/job/893392097259"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

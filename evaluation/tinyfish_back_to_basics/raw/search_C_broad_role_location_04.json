@@ -1,0 +1,86 @@
+{
+  "captured_at": "2026-12-06T06:53:39.515056+00:00",
+  "strategy": "C_broad_role_location",
+  "request": {
+    "query": "AI Automation Engineer Vietnam",
+    "language": "en"
+  },
+  "latency_ms": 1718,
+  "response": {
+    "query": "AI Automation Engineer Vietnam",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "www.vietnamworks.com",
+        "snippet": "Hơn 51 việc làm automation engineer mới cập nhật từ các công ty hàng đầu, phúc lợi tốt, đi làm ngay. Tìm việc lương cao nhanh chóng, hiệu quả, ...",
+        "title": "Tuyển dụng 51 việc làm automation engineer lương cao, phúc lợi tốt, mới nhất 05/12/2026",
+        "url": "https://www.vietnamworks.com/automation-engineer-kv"
+      },
+      {
+        "position": 2,
+        "site_name": "jobs.ashbyhq.com",
+        "snippet": "engineers to build\n\n## **Location**\nThis role is remote, but candidates must be based in **Vietnam**. We are hiring specifically for this market, so applicants should already be based in **Vietnam**.",
+        "title": "Applied AI Engineer @ BJAK",
+        "url": "https://jobs.ashbyhq.com/bjakcareer/57da6a29-0eb4-4889-8c74-541582eaea04?embed=js"
+      },
+      {
+        "position": 3,
+        "site_name": "www.topcv.vn",
+        "snippet": "Lập Trình Viên AI Automation (VEO3) · CÔNG TY TNHH DỊCH VỤ TRUYỀN THÔNG DC MEDIA GLOBAL. 12 - 15 triệu. Hà Nội. 1 năm kinh nghiệm chuyên môn+9.",
+        "title": "Tuyển dụng 5 việc làm Ai Automation [Update 05/12/2026]",
+        "url": "https://www.topcv.vn/tim-viec-lam-ai-automation"
+      },
+      {
+        "position": 4,
+        "site_name": "itviec.com",
+        "snippet": "164 Hot ai engineer jobs for you in Ho Chi Minh on ITviec.com. Top companies, high salary. Get your new ai engineer job now!",
+        "title": "164 ai engineer jobs in Ho Chi Minh",
+        "url": "https://itviec.com/it-jobs/ai-engineer/ho-chi-minh-hcm"
+      },
+      {
+        "position": 5,
+        "site_name": "vn.linkedin.com",
+        "snippet": "Việc làm hàng đầu 3000+ Automation Engineer hôm nay trong . Vietnam Tận dụng mạng lưới chuyên nghiệp của bạn và được tuyển dụng. Việc làm mới Automation ...",
+        "title": "3.000 Automation Engineer + Việc làm vào Vietnam",
+        "url": "https://vn.linkedin.com/jobs/automation-engineer-jobs"
+      },
+      {
+        "position": 6,
+        "site_name": "manpower.com.vn",
+        "snippet": "that most “tech startups” would quietly envy, and we're putting it into one thing: rebuilding how a 1,000-person manufacturing company actually runs, using AI agents.\nThat's this role. Below is what",
+        "title": "AI-power Automation Engineer | Manpower Vietnam",
+        "url": "https://manpower.com.vn/en/jobs/informationandcommunicationstechnologyict/ai-power-automation-engineer/21840"
+      },
+      {
+        "position": 7,
+        "site_name": "jobs.vn.indeed.com",
+        "snippet": "Engineer (AI-Powered Testing & SDET)**\n- **Job ID / Requisition ID:** R0142936\n- **Location:** Ho Chi Minh City, Vietnam (On-site)\n- **Company:** Hitachi Digital Services\n**About the Role**",
+        "title": "600+ Ai Automation Jobs, Employment October 27, 2026| Indeed",
+        "url": "https://jobs.vn.indeed.com/q-ai-automation-jobs.html?start=50"
+      },
+      {
+        "position": 8,
+        "site_name": "vn.linkedin.com",
+        "snippet": "Job Title: AI Automation Engineer (Remote); Location: Remote; Work Mode: Fully Remote. Role Overview. Help design and evaluate autonomous AI agents across ...",
+        "title": "Jobs Ai Tuyển dụng AI Automation Engineer (Remote) tại Vietnam",
+        "url": "https://vn.linkedin.com/jobs/view/ai-automation-engineer-remote-at-jobs-ai-4408090955"
+      },
+      {
+        "position": 9,
+        "site_name": "jobstore.com",
+        "snippet": "- Translate functional requirements into technical designs and implementation plans.\n- Design, develop, test, and deploy AI, machine learning, and automation solutions.\n- Build prototypes and",
+        "title": "AI & Automation Engineer (up to ₫58,000,000) - Corsair in Ho Chi Minh City | Jobstore",
+        "url": "https://jobstore.com/vn/job/l25296698/ai-automation-engineer-job"
+      },
+      {
+        "position": 10,
+        "site_name": "jobstore.com",
+        "snippet": "and secure API integrations.\n- Delivered production rule‑based and applied‑AI automations with guardrails, human‑in‑the‑loop, and observability (quality & cost metrics).\n-",
+        "title": "Expert, AI Engineering (up to ₫120,000,000) - Techcombank (TCB) in Hanoi | Jobstore",
+        "url": "https://jobstore.com/vn/job/l39112200/expert-ai-engineering-job"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

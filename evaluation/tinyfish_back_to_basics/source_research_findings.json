@@ -1,0 +1,52 @@
+{
+  "dataset": "public source research using existing archived TinyFish findings",
+  "live_research_calls": 0,
+  "reason": "TinySearch allowance was exhausted; findings were not presented as live revalidation.",
+  "starting_sources": [
+    "JobsGO",
+    "TopCV",
+    "Glints",
+    "VietnamWorks",
+    "Anduin",
+    "GeoComply"
+  ],
+  "archive_findings": [
+    {
+      "source": "FPT Software",
+      "listing_url": "https://career.fpt-software.com/jobs-search",
+      "archived_verified_jds": 4,
+      "notable": "Two archived roles had 2026-11-28 posting dates; current live pass fetched AI Engineer Tier 2 in Nha Trang with apply-before 2027-02-26."
+    },
+    {
+      "source": "TMA Solutions",
+      "listing_url": "https://www.tma.vn/tuyen-dung/viec-lam",
+      "archived_verified_jds": 2,
+      "notable": "AI Engineer HCMC and Senior Backend; current live pass fetched two details and left one AI-first platform architect URL unverified."
+    },
+    {
+      "source": "VietnamWorks",
+      "listing_url": "https://www.vietnamworks.com/",
+      "archived_verified_jds": 4,
+      "notable": "Two archived HCMC AI Developer opportunities retained separately as bounded reference candidates; not used as discovery seeds and not live-rechecked."
+    },
+    {
+      "source": "VNG Careers",
+      "listing_url": "https://career.vng.com.vn/en/job-search",
+      "archived_verified_jds": 1,
+      "notable": "One archived AI Engineer in HCMC."
+    },
+    {
+      "source": "Zalo Careers",
+      "listing_url": "https://zalo.careers/job-list",
+      "archived_verified_jds": 1,
+      "notable": "One archived senior software vacancy in HCMC."
+    }
+  ],
+  "alternatives_checked_in_archive": [
+    "ITviec detail pages were bot-blocked",
+    "KMS surfaced Mexico only",
+    "ELCA unresolved",
+    "Dover required sign-in"
+  ],
+  "limitations": "These counts are historic archive observations. They are not added to current live benchmark yield."
+}

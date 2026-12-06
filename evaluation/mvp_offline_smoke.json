@@ -1,0 +1,49 @@
+{
+  "watchlist_new": 1,
+  "discover_new": 1,
+  "repeat_new": 0,
+  "jobs": 2,
+  "saved": 1,
+  "evaluations": 2,
+  "publication_history_rows": 0,
+  "fake_provider_usage": {
+    "search": 3,
+    "fetch": 3,
+    "jev": 2,
+    "deepseek": 0
+  },
+  "lifecycle_statuses": [
+    "unknown",
+    "unknown"
+  ],
+  "filtered_url_preserved": true,
+  "paid_provider_calls": 0,
+  "captured_fpt_date_and_active_deadline": {
+    "posted_at": "2026-11-28",
+    "posted_at_source": "visible_text",
+    "lifecycle_status": "active",
+    "publication_history_rows": 1
+  },
+  "existing_database_copy_migration": {
+    "record_counts_preserved": true,
+    "counts": {
+      "sources": 1,
+      "jobs": 0,
+      "job_aliases": 0,
+      "job_sources": 0,
+      "job_publication_history": 0,
+      "evaluations": 0,
+      "job_evaluations": 0,
+      "explanations": 0,
+      "job_explanations": 0
+    },
+    "saved_jobs": 0,
+    "applied_jobs": 0,
+    "lifecycle_status_column_available": true
+  },
+  "historical_database_copy": {
+    "captured_job_records_preserved": 35,
+    "table_counts_preserved": true,
+    "saved_and_applied_flags_preserved": true
+  }
+}

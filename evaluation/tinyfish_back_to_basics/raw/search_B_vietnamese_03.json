@@ -1,0 +1,88 @@
+{
+  "captured_at": "2026-12-06T06:53:29.890633+00:00",
+  "strategy": "B_vietnamese",
+  "request": {
+    "query": "Lập trình viên Backend Hồ Chí Minh",
+    "language": "vi"
+  },
+  "latency_ms": 1613,
+  "response": {
+    "query": "Lập trình viên Backend Hồ Chí Minh",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "vn.joboko.com",
+        "snippet": "DDD hoặc Microservices tùy bài toán).\nXây dựng Core Framework & Shared\n\n### Nơi làm việc\n- Hồ Chí Minh: 11 Đường 3, KDC Vạn Phúc, Phường Hiệp Bình (Phường Hiệp Bình thuộc Thành phố Thủ Đức cũ)",
+        "title": "Tuyển Lập Trình Backend tại Công ty TNHH STVG, Việc làm",
+        "url": "https://vn.joboko.com/viec-lam-lap-trinh-backend-xvi6756629"
+      },
+      {
+        "position": 2,
+        "site_name": "viectoi.com",
+        "snippet": "Việc làm Lập trình Backend tại Hồ Chí Minh: 304 tin tuyển dụng trong 30 ngày qua, gom từ ITviec, LinkedIn, 123job, TopDev. Lương phổ biến 20 - 30 triệu/tháng. Để AI của Việc Tới gửi việc hợp gu mỗi",
+        "title": "Việc làm Lập trình Backend tại Hồ Chí Minh: 304 tin tuyển dụng mới | Việc Tới",
+        "url": "https://viectoi.com/viec-lam/lap-trinh-backend/ho-chi-minh"
+      },
+      {
+        "position": 3,
+        "site_name": "vn.joboko.com",
+        "snippet": "- Có từ 3 năm kinh nghiệm lập trình bằng ngôn ngữ Back-end với Java. Ưu tiên UV có thể lập trình Java 11+\n- Có kinh nghiệm sử dụng một trong các hệ quản trị cơ sở dữ liệu như PostgreSQL\n- Hiểu biết về",
+        "title": "Tuyển Backend Developer Java, MySQL, PostgreSQL tại CÔNG TY TNHH DOSOFTPRO, Việc làm",
+        "url": "https://vn.joboko.com/viec-lam-backend-developer-java-mysql-postgresql-xvi6780093"
+      },
+      {
+        "position": 4,
+        "site_name": "itviec.com",
+        "snippet": "Tuyển dụng backend, việc làm backend mới nhất, uy tín nhất tại Việt Nam, lương thưởng hấp dẫn tại các công ty IT hàng đầu.",
+        "title": "44 việc làm backend tại TP Hồ Chí Minh",
+        "url": "https://itviec.com/viec-lam-it/backend/ho-chi-minh-hcm"
+      },
+      {
+        "position": 5,
+        "site_name": "vn.indeed.com",
+        "snippet": "504 việc làm Lập Trình Viên Backend Không Cần Kinh Nghiệm đang tuyển dụng tại Thành Phố Hồ Chí Minh trên Indeed.com, cập nhật hàng giờ các việc làm mới.",
+        "title": "Việc làm Lập Trình Viên Backend Không Cần Kinh Nghiệm tại Thành Phố Hồ Chí Minh",
+        "url": "https://vn.indeed.com/q-l%E1%BA%ADp-tr%C3%ACnh-vi%C3%AAn-backend-kh%C3%B4ng-c%E1%BA%A7n-kinh-nghi%E1%BB%87m-l-th%C3%A0nh-ph%E1%BB%91-h%E1%BB%93-ch%C3%AD-minh-vi%E1%BB%87c-l%C3%A0m.html"
+      },
+      {
+        "date": "2026-10-15T15:30:41Z",
+        "position": 6,
+        "site_name": "trivita.ai",
+        "snippet": "- Địa điểm: Số 01, đường số 104, khu phố 3, phường Bình Trưng, Thành phố Hồ Chí Minh\n- Điện thoại: 0937519182\n- Email: [hr@trivita.ai](mailto:hr@trivita.ai) /",
+        "title": "Tuyển dụng SENIOR SOFTWARE BACKEND ENGINEER (Python, AI Applications) - Trivita AI",
+        "url": "https://trivita.ai/tuyen-dung-senior-software-backend-engineer"
+      },
+      {
+        "date": "2026-08-18T06:20:04Z",
+        "position": 7,
+        "site_name": "hitechcloud.vn",
+        "snippet": "# Lập trình viên NodeJS (Backend)\n- Mức lương **22 – 45 triệu**\n- Địa điểm **Hồ Chí Minh, Hà Nội, Đà Nẵng**\n- Kinh nghiệm **Từ 2 năm**\nHạn nộp hồ sơ: 30/11/2026 *(còn 75 ngày)*\n## Chi tiết tin",
+        "title": "Lập trình viên NodeJS (Backend) - HiTechCloud",
+        "url": "https://hitechcloud.vn/careers/lap-trinh-vien-nodejs-backend"
+      },
+      {
+        "position": 8,
+        "site_name": "vn.linkedin.com",
+        "snippet": "Việc làm hàng đầu 916 Backend hôm nay trong . Quận 4, Ho Chi Minh City, Vietnam Tận dụng mạng lưới chuyên nghiệp của bạn và được tuyển dụng.",
+        "title": "Backend Việc làm tại Quận 4, Ho Chi Minh City, Vietnam (916 Đang tìm việc)",
+        "url": "https://vn.linkedin.com/jobs/backend-jobs-qu%E1%BA%ADn-4"
+      },
+      {
+        "position": 9,
+        "site_name": "itviec.com",
+        "snippet": "Tuyển dụng lap trinh vien back end, việc làm lap trinh vien back end mới nhất, uy tín nhất tại Việt Nam, lương thưởng hấp dẫn tại các công ty IT hàng đầu.",
+        "title": "40 việc làm lap trinh vien back end tại TP Hồ Chí Minh",
+        "url": "https://itviec.com/viec-lam-it/lap-trinh-vien-back-end/ho-chi-minh-hcm"
+      },
+      {
+        "position": 10,
+        "site_name": "vieclam24h.vn",
+        "snippet": "Cập nhật 59 tin tuyển dụng việc làm Backend Developer tại Hồ Chí Minh mới nhất 11/2026 tại các doanh nghiệp đầu ngành. Lương cao, phúc lợi tốt. Apply ngay!",
+        "title": "Tuyển dụng 59 việc làm Backend Developer tại Hồ Chí Minh mới nhất tháng 11/2026",
+        "url": "https://vieclam24h.vn/viec-lam-it-phan-mem/backend-developer-tai-ho-chi-minh.html"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

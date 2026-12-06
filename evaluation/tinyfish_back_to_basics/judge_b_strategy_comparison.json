@@ -1,0 +1,2982 @@
+{
+  "judge": "Judge B — personalized relevance",
+  "reviewed_at": "2026-12-06",
+  "dataset": "strategy_comparison_followup",
+  "scope": "70 globally unique detail-fetch attempts: 45 pending URLs recovered from saved public listing pages and 25 new TinySearch candidates. Search candidates were globally deduplicated against listing candidates and prior verified details before fetch.",
+  "profile": {
+    "candidate": "Cande",
+    "summary": "Computer Science student approaching graduation, with AI engineering internship experience, Python, LLM applications, AI agents, RAG, FastAPI, backend development, research, evaluation and automation experience.",
+    "location_preference": "HCMC or suitable remote work",
+    "seniority_preference": [
+      "Intern",
+      "Fresher",
+      "Junior",
+      "Associate"
+    ]
+  },
+  "rubric": {
+    "career_alignment": 35,
+    "technical_responsibilities": 25,
+    "seniority_alignment": 20,
+    "location_alignment": 10,
+    "qualification_evidence": 10,
+    "qualification_rules": "Do not treat information missing from this profile as a confirmed gap. Distinguish profile-confirmed gaps from unknown experience, tools, degree status, age, availability, portfolio and relocation willingness.",
+    "labels": [
+      "Apply",
+      "Consider",
+      "Skip",
+      "Needs Review"
+    ],
+    "evidence_rule": "Read full TinyFetch JD text for every fetched substantive page. Cite short responsibility and requirement evidence. If fetch failed, page is only a snippet, or JD is not substantive, label Needs Review or mark extraction unverifiable; do not score snippet text as a full JD.",
+    "score_range": "0–100; higher indicates stronger personalized relevance.",
+    "label_rule": "Apply generally requires 80+ and supported core eligibility; Consider is 60–79 or a strong fit with a manageable gap; Skip is below 60 or a clear exclusion such as a closed listing; Needs Review is used for failed or non-substantive fetches.",
+    "confirmed_gap_rule": "Only list contradictions supported by the supplied candidate profile; absent profile evidence is recorded as unknown."
+  },
+  "aggregate_counts": {
+    "total_urls": 70,
+    "scoreable_substantive_pages": 58,
+    "not_scoreable_pages": 12,
+    "by_fit_label": {
+      "Apply": 0,
+      "Consider": 12,
+      "Skip": 46,
+      "Needs Review": 12
+    }
+  },
+  "labels": [
+    {
+      "candidate_id": 1,
+      "url": "https://topcv.vn/viec-lam/ai-engineer-agentic-ai-llm-product-signing-bonus/2368140.html",
+      "title": "Tuyển AI Engineer (Agentic AI/LLM) – Product / Signing Bonus làm việc tại Công ty Cổ phần Công nghệ KiotViet",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 16392,
+      "scoreability": "scored",
+      "fit_score": 67,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 34,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 23,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Builds and ships production LLM/agent, RAG, OCR/document AI, NLP and MLOps systems.",
+        "The page places it in Hanoi and requires 3–5 years plus 2 years shipping AI features to production."
+      ],
+      "qualifications_matched": [
+        "Python, FastAPI/backend, LLM/agent, RAG, research and evaluation experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Exact years of professional and production experience; PyTorch/TensorFlow, OCR/CV and MLOps depth; degree completion."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": null
+    },
+    {
+      "candidate_id": 2,
+      "url": "https://topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-llm-model/2284624.html",
+      "title": "Tuyển Thực Tập Sinh Phát Triển AI/LLM MODEL làm việc tại CÔNG TY TNHH MEKONGAI",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15707,
+      "scoreability": "scored",
+      "fit_score": 88,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 9,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Intern work develops and evaluates RAG retrieval, LLM fine-tuning and cybersecurity document research.",
+        "Final-year CS students and basic Python/LLM foundations are eligible; the role is in Da Nang rather than the preferred HCMC/remote location."
+      ],
+      "qualifications_matched": [
+        "CS student nearing graduation; Python, LLM/RAG, research and evaluation experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Exact fine-tuning, PyTorch/Hugging Face, vector database, English and portfolio evidence; willingness to work in Da Nang."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 02/01/2027; internship, on-site in Da Nang, weekday schedule."
+    },
+    {
+      "candidate_id": 3,
+      "url": "https://topcv.vn/viec-lam/ai-engineer/2342094.html",
+      "title": "Tuyển AI Engineer làm việc tại Công Ty Cổ Phần FPT",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15796,
+      "scoreability": "scored",
+      "fit_score": 56,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 27,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 20,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Researches, fine-tunes and deploys OCR/LLM document-understanding and IDP models, including extraction, evaluation and inference optimization.",
+        "The listing requires 3 years of production OCR/LLM/ML work and is on-site in Hanoi."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/RAG-related work, research and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Production OCR/document AI, PyTorch/Hugging Face, multi-GPU fine-tuning and 3 years of experience; degree completion."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/01/2027; on-site in Hanoi, Monday–Friday."
+    },
+    {
+      "candidate_id": 4,
+      "url": "https://topcv.vn/viec-lam/ai-engineer-in-ai-video-production-automation-luong-tu-15-25-trieu-thang/2372717.html",
+      "title": "Tuyển AI Engineer In AI Video Production & Automation - Lương Từ 15 - 25 Triệu/Tháng làm việc tại CÔNG TY TNHH BORANET VN",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15766,
+      "scoreability": "scored",
+      "fit_score": 26,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 7,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 7,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 9,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Produces cinematic AI video, animation and social content; programming/AI APIs are supporting skills only.",
+        "Requires a video/animation portfolio and at least 1 year of creative production experience."
+      ],
+      "qualifications_matched": [
+        "AI technology research and automation are adjacent to the workflow component."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "AI video portfolio, video-editing tools and creative production experience; Python/JavaScript specifics."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 03/01/2027; full-time in Bắc Ninh."
+    },
+    {
+      "candidate_id": 5,
+      "url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-b2b-ai-phan-mem-tai-thu-duc-tp-ho-chi-minh/2310006.html",
+      "title": "Tuyển Nhân Viên Kinh Doanh B2B - AI & Phần Mềm, Tại Thủ Đức Tp Hồ Chí Minh làm việc tại CÔNG TY TNHH BAHA HOMES",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 17245,
+      "scoreability": "scored",
+      "fit_score": 29,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 3,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 8,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Finds, consults and closes B2B customers for AI/software services; no AI system development is assigned.",
+        "HCMC is a location match, but this is a sales/KPI role."
+      ],
+      "qualifications_matched": [
+        "Exposure to AI solutions and automation is adjacent, but not an engineering duty."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Sales/BDR, cold outreach, negotiation, CRM and KPI experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 02/01/2027; full-time in HCMC."
+    },
+    {
+      "candidate_id": 6,
+      "url": "https://topcv.vn/viec-lam/agentic-ai-expert/2353063.html",
+      "title": "Tuyển Agentic AI Expert làm việc tại Công ty Cổ phần Nghiên cứu, Phát triển và Ứng dụng Robot Hình người VinDynamics",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 14684,
+      "scoreability": "scored",
+      "fit_score": 56,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 32,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 0,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Designs LLM cognitive architectures, memory, planning and multimodal perception-action systems for humanoid robots.",
+        "Requires a Master’s or PhD and strong robotics/agent expertise; on-site in Hanoi."
+      ],
+      "qualifications_matched": [
+        "LLM, agent, research and evaluation experience are relevant to part of the work."
+      ],
+      "confirmed_gaps": [
+        "The role requires a Master’s or PhD, while the supplied profile is an approaching-graduation CS student."
+      ],
+      "unknowns": [
+        "Robotics/control, multimodal grounding, PyTorch, publication record, and exact LLM/agent research depth."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Deadline 09/12/2026; on-site Hanoi, including two Saturdays per month."
+    },
+    {
+      "candidate_id": 7,
+      "url": "https://tma.vn/tuyen-dung/chi-tiet/technical-architect-ai-first-platform-development-1088",
+      "title": "Chi tiết",
+      "source": "TMA Solutions",
+      "fetch_status": "fetched",
+      "jd_characters": 4104,
+      "scoreability": "scored",
+      "fit_score": 40,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 12,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 14,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Owns architecture for a large multi-product platform and reviews AI-assisted implementation; AI is a development workflow, not the product domain.",
+        "Requires 7 years of software development and 2 years in an architecture role."
+      ],
+      "qualifications_matched": [
+        "Backend/API development and use of AI coding tools are adjacent strengths."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Java/Kotlin/Spring, distributed systems and architecture tenure; 7 years of development and 2 years as architect."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "HCMC locations; one opening; deadline 31/12/2026."
+    },
+    {
+      "candidate_id": 8,
+      "url": "https://topcv.vn/viec-lam/bien-kich-phim-ngan-microdrama-ai/2370813.html",
+      "title": "Tuyển Biên Kịch Phim Ngắn Microdrama AI làm việc tại CÔNG TY CỔ PHẦN EVERY TECH",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 14630,
+      "scoreability": "scored",
+      "fit_score": 33,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 3,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 12,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Writes and edits short-form/microdrama scripts with AI prompts; no software or AI system engineering.",
+        "HCMC and hybrid work match location, but the role requires creative writing and entertainment-format experience."
+      ],
+      "qualifications_matched": [
+        "Prompting and evaluating AI output are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Screenwriting/short-form entertainment experience, Vietnamese writing portfolio and script-format knowledge."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 01/01/2027; hybrid in HCMC."
+    },
+    {
+      "candidate_id": 9,
+      "url": "https://topcv.vn/viec-lam/chuyen-gia-giai-phap-ha-tang-ai-ai-data-center/2368589.html",
+      "title": "Tuyển Chuyên Gia Giải Pháp Hạ Tầng AI (AI Data Center) làm việc tại Tập đoàn Sunshine - Sunshine Group",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 14714,
+      "scoreability": "scored",
+      "fit_score": 17,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 8,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 7,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 2,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Architects AI data-center compute, GPU clusters, networking and physical infrastructure; this is infrastructure solution architecture.",
+        "Requires 5+ years and multi-node infrastructure design; on-site in Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI technology interest is adjacent, but the core infrastructure work is outside the profile."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Data-center/HPC/GPU infrastructure sizing, cloud/network/storage architecture, technical presales and 5+ years."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; on-site in Hanoi."
+    },
+    {
+      "candidate_id": 10,
+      "url": "https://topcv.vn/viec-lam/chuyen-vien-it-ai-chuyen-doi-so-luong-thuong-hap-dan/2367468.html",
+      "title": "Tuyển Chuyên Viên IT - AI & Chuyển Đổi Số - Lương Thưởng Hấp Dẫn làm việc tại CÔNG TY CỔ PHẦN CÔNG NGHỆ THẾ HỆ MỚI HANEL PT",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 28981,
+      "scoreability": "scored",
+      "fit_score": 39,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 13,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 10,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Administers company networks, computers, servers, ERP/MES and office systems, then trains staff on AI and digitization.",
+        "The core work is IT support/system administration in Bắc Ninh, not AI application engineering."
+      ],
+      "qualifications_matched": [
+        "AI tools and automation experience are relevant to one smaller part of the role."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "IT administration, networking, Office 365, ERP/MES and 2 years in IT."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 27/12/2026; on-site Bắc Ninh, weekdays."
+    },
+    {
+      "candidate_id": 11,
+      "url": "https://topcv.vn/viec-lam/chuyen-vien-phat-trien-du-an-ai-data-center/2368466.html",
+      "title": "Tuyển Chuyên Viên Phát Triển Dự Án (AI Data Center) làm việc tại Tập đoàn Sunshine - Sunshine Group",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15309,
+      "scoreability": "scored",
+      "fit_score": 2,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 0,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 0,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 0,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Handles land, planning, permits, investment procedures and legal project documentation for a data-center project.",
+        "Requires a planning/construction/law/real-estate degree and 4 years of Vietnamese project legal work; on-site Hanoi."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Relevant degree, land/planning/permit experience, legal regulations and 4 years of project development."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; on-site Hanoi."
+    },
+    {
+      "candidate_id": 12,
+      "url": "https://topcv.vn/viec-lam/chuyen-vien-ung-dung-ai-tu-dong-hoa-doanh-nghiep-luong-tu-15-20-trieu/2364024.html",
+      "title": "Tuyển Chuyên Viên Ứng Dụng AI & Tự Động Hóa Doanh Nghiệp - Lương Từ 15 - 20 Triệu làm việc tại CÔNG TY TNHH VIỆT TUẤN QUỐC TẾ",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 14741,
+      "scoreability": "scored",
+      "fit_score": 70,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 31,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 20,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 12,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Researches enterprise processes and implements AI/no-code automation, reporting, internal assistants and document lookup.",
+        "Requires one year of enterprise AI/automation and practical projects; the location is Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI/LLM applications, automation, API/backend work, research and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "One year of enterprise deployment, n8n/Make/Power Automate, Excel/Sheets, webhooks, and portfolio evidence."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 23/12/2026; on-site Hanoi."
+    },
+    {
+      "candidate_id": 13,
+      "url": "https://topcv.vn/viec-lam/editor-ai-film/2371283.html",
+      "title": "Tuyển Editor (AI Film) làm việc tại CÔNG TY TNHH CÔNG NGHỆ TRUYỀN THÔNG SKYWARE",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 28640,
+      "scoreability": "scored",
+      "fit_score": 23,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 4,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 11,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Edits short-form ads from existing film material and develops hooks, captions and creative variants.",
+        "Requires a video-editing portfolio and CapCut/ad-video skills; the role is in Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI video and prompt work are only adjacent to content editing."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Video editing, short-form ad production, CapCut and creative portfolio."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 02/01/2027; on-site Hanoi."
+    },
+    {
+      "candidate_id": 14,
+      "url": "https://topcv.vn/viec-lam/nhan-vien-hanh-chinh-gan-nhan-du-lieu-hinh-anh-ai-khong-yeu-cau-kinh-nghiem/2309792.html",
+      "title": "Tuyển Nhân Viên Hành Chính: Gán Nhãn Dữ Liệu Hình Ảnh AI - Không Yêu Cầu Kinh Nghiệm làm việc tại CÔNG TY TNHH ALCHERA VIỆT NAM",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 14061,
+      "scoreability": "scored",
+      "fit_score": 41,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 2,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 2,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Performs image-data labeling using company software; the employer trains workers from scratch.",
+        "This is administrative data annotation, not AI engineering."
+      ],
+      "qualifications_matched": [
+        "CS student meets the stated education level; AI data exposure is adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Age 19–27 and availability without conflicting class schedule."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 26/12/2026; on-site HCMC."
+    },
+    {
+      "candidate_id": 15,
+      "url": "https://topcv.vn/viec-lam/nhan-vien-van-hanh-cong-nghe-ai/2371050.html",
+      "title": "Tuyển Nhân Viên Vận Hành Công Nghệ AI làm việc tại CÔNG TY CỔ PHẦN RYO MELLO",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15233,
+      "scoreability": "scored",
+      "fit_score": 65,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 28,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 19,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Implements AI and workflow automation for marketing, operations, chatbots, internal search and content; reviews effectiveness and proposes improvements.",
+        "Requires at least one year of AI/automation/technology experience and is in Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI applications, automation, research/evaluation and backend/API experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "One year of professional experience; exact automation platforms, project delivery and AI-content/video tools."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 02/01/2027; on-site Hanoi."
+    },
+    {
+      "candidate_id": 16,
+      "url": "https://topcv.vn/viec-lam/quan-ly-thiet-ke-xay-dung-ai-data-center/2368501.html",
+      "title": "Tuyển Quản Lý Thiết Kế Xây Dựng (AI Data Center) làm việc tại Tập đoàn Sunshine - Sunshine Group",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 30038,
+      "scoreability": "scored",
+      "fit_score": 0,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 0,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 0,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 0,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Coordinates building design, BIM, MEP/PCCC and construction commissioning for a data center.",
+        "Requires an architecture/construction degree, 5 years of design coordination and AutoCAD/Revit/BIM expertise; Hanoi."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Construction/design credentials, BIM/MEP coordination, commissioning and 5 years of experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; on-site Hanoi, Monday–Saturday."
+    },
+    {
+      "candidate_id": 17,
+      "url": "https://topcv.vn/viec-lam/sale-ai-luong-cung-12tr-linh-dong-thoi-gian-data-co-san-review-thang-tien-3-thang-startup-von-dau-tu-nuoc-ngoai/2365733.html",
+      "title": "Tuyển Sale AI - Lương Cứng 12tr, Linh Động Thời Gian, Data Có Sẵn, Review Thăng Tiến 3 Tháng, Startup Vốn Đầu Tư Nước Ngoài làm việc tại CÔNG TY CP VUCAR",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 18710,
+      "scoreability": "scored",
+      "fit_score": 40,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 2,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 18,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Handles vehicle-owner calls, pricing negotiation and closing used-car sales; AI and CRM tools support the sales process.",
+        "The role explicitly says no sales experience is needed, but daily persuasion, flexible responses and sales KPIs are core. HCMC is available."
+      ],
+      "qualifications_matched": [
+        "Comfort with AI tools and CRM/automation is adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Sales/cold-calling interest, age/year-of-birth eligibility, personal laptop and flexible hours/weekend availability."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 01/01/2027; HCMC or Hanoi options; customer responses may extend beyond fixed hours and weekends."
+    },
+    {
+      "candidate_id": 18,
+      "url": "https://topcv.vn/viec-lam/thuc-tap-sinh-ai-editor/2346693.html",
+      "title": "Tuyển Thực Tập Sinh AI Editor làm việc tại CÔNG TY CỔ PHẦN THỜI TRANG QUỐC TẾ GLAMOR",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 16065,
+      "scoreability": "scored",
+      "fit_score": 34,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 5,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Creates fashion images, lookbooks and social videos with generative AI and supports media production.",
+        "This is a creative visual-production internship in Hanoi, not AI engineering."
+      ],
+      "qualifications_matched": [
+        "AI tool research and experimentation are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Visual-design portfolio, fashion/media interest and image/video editing skills."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 01/01/2027; on-site Hanoi."
+    },
+    {
+      "candidate_id": 19,
+      "url": "https://topcv.vn/viec-lam/thuc-tap-sinh-phat-trien-ai-cho-co-khi-tu-dong-hoa/2371294.html",
+      "title": "Tuyển Thực Tập Sinh Phát Triển AI Cho Cơ Khí Tự Động Hóa làm việc tại CÔNG TY TNHH MEKONGAI",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 16156,
+      "scoreability": "scored",
+      "fit_score": 33,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 6,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 7,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 0,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Researches mechanical design, gasifier equipment, sensors, controls, prototypes and experimental testing; AI is a supporting tool.",
+        "Eligible majors are mechanical, mechatronics, thermal, control/automation or related engineering, while the profile is CS. Work is in Da Nang."
+      ],
+      "qualifications_matched": [
+        "Research, analysis and AI interest are adjacent."
+      ],
+      "confirmed_gaps": [
+        "The listed required study fields are mechanical/automation engineering; the supplied profile identifies Computer Science."
+      ],
+      "unknowns": [
+        "CAD/CAE software, mechanical design, fabrication, sensors/control and technical English."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 02/01/2027; internship in Da Nang."
+    },
+    {
+      "candidate_id": 20,
+      "url": "https://topcv.vn/viec-lam/tro-ly-ai-thu-nhap-hap-dan/2368639.html",
+      "title": "Tuyển Trợ Lý Ai - Thu Nhập Hấp Dẫn làm việc tại CÔNG TY TNHH FOTOBER MEDIA",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15004,
+      "scoreability": "scored",
+      "fit_score": 60,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 24,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 17,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 12,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Researches and evaluates AI image/video tools, reviews prototypes and automation workflows, and prepares implementation recommendations.",
+        "The work is an AI research/testing assistant in Hanoi, with no stated minimum experience or required degree."
+      ],
+      "qualifications_matched": [
+        "AI research, evaluation, automation and testing; Python/API are listed as preferred."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Direct Python/API/FFmpeg work, media-production knowledge and ability to report to the CEO."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; Hanoi, weekdays with alternate Saturdays remote."
+    },
+    {
+      "candidate_id": 21,
+      "url": "https://topcv.vn/viec-lam/ai-creative-design-manager-nha-thiet-ke-sang-tao-tphcm-luong-35tr-40tr-thuong-nop-cv-tieng-anh-va-portfolio/2354461.html",
+      "title": "Tuyển AI Creative Design Manager - Nhà Thiết Kế Sáng Tạo - TPHCM ( Lương 35Tr - 40Tr + Thưởng ) Nộp CV Tiếng Anh Và Portfolio làm việc tại CÔNG TY TNHH UKEY HARDWARE VIỆT NAM",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 14780,
+      "scoreability": "scored",
+      "fit_score": 27,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 8,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 2,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Directs design, branding, AI video, 3D event visuals and photography.",
+        "The post seeks an experienced creative lead with Adobe/3D/video production skills and a showreel; HCMC location matches."
+      ],
+      "qualifications_matched": [
+        "AI technology research is a minor adjacent component."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Creative-team leadership, Adobe/3D tools, photography/video portfolio, English and required video test."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "CV and English portfolio requested; AI-video test about 30 seconds; deadline 10/12/2026; HCMC."
+    },
+    {
+      "candidate_id": 22,
+      "url": "https://topcv.vn/viec-lam/content-creator-intern-ai-product/2371369.html",
+      "title": "Tuyển Content Creator Intern| AI Product làm việc tại INNOTECH VIETNAM CORPORATION",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 14778,
+      "scoreability": "scored",
+      "fit_score": 42,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 6,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 5,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 6,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Creates marketing copy and short videos for an AI product, tracks basic content metrics and coordinates with marketing/product teams.",
+        "This is a content internship near HCMC, not software/AI development."
+      ],
+      "qualifications_matched": [
+        "AI product context and basic AI tools are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Marketing/content writing, Vietnamese copy, video creation and schedule for at least 4 office days per week for 2 months."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/01/2027; on-site, at least 4 days/week for at least 2 months."
+    },
+    {
+      "candidate_id": 23,
+      "url": "https://topcv.vn/viec-lam/medical-expert-ai-trainer/2326476.html",
+      "title": "Tuyển Medical Expert-AI Trainer làm việc tại CÔNG TY TNHH APPEN DATA TECHNOLOGY VIỆT NAM",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 11131,
+      "scoreability": "scored",
+      "fit_score": 9,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 3,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 1,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 0,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Reviews and evaluates AI-generated medical content and writes prompts/rubrics for medical accuracy.",
+        "Requires a medical/nursing degree or background and 2 years in the medical sector; page lists Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI output evaluation and prompt assessment are adjacent."
+      ],
+      "confirmed_gaps": [
+        "The role requires medical education/professional background; the supplied profile is a CS student with AI internship experience."
+      ],
+      "unknowns": [
+        "Medical terminology, healthcare experience and ability to work in Hanoi."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; flexible work hours, Hanoi."
+    },
+    {
+      "candidate_id": 24,
+      "url": "https://topcv.vn/viec-lam/render-ai-imagery-lead-truong-nhom-render-ung-dung-ai-thu-nhap-hap-dan-kinh-nghiem-tu-2-nam-tieng-anh-thanh-thao-dong-nai/2360591.html",
+      "title": "Tuyển Render & AI Imagery Lead - Trưởng Nhóm Render & Ứng Dụng AI - Thu Nhập Hấp Dẫn - Kinh Nghiệm Từ 2 Năm -  Tiếng Anh Thành Thạo - Đồng Nai làm việc tại VĂN PHÒNG ĐẠI DIỆN MAXWOOD FURNITURE, INC. TẠI VIỆT NAM",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 17042,
+      "scoreability": "scored",
+      "fit_score": 14,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 5,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 2,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Leads a render team and migrates furniture imagery to AI-assisted 3D/image workflows with product-quality controls.",
+        "Requires senior creative/3D leadership and furniture-render expertise; the role is in Đồng Nai."
+      ],
+      "qualifications_matched": [
+        "AI workflow experimentation is adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "3D rendering, furniture/design expertise, team leadership, AI-image workflow and English."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 18/12/2026; on-site Đồng Nai, Monday–Saturday."
+    },
+    {
+      "candidate_id": 25,
+      "url": "https://topcv.vn/viec-lam/senior-data-analyst-ai-products/2370997.html",
+      "title": "Tuyển Senior Data Analyst (AI Products) làm việc tại CÔNG TY TNHH TORILAB",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15360,
+      "scoreability": "scored",
+      "fit_score": 17,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 7,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 6,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Analyzes cohorts, funnels, retention, campaigns and metrics for AI products; does not build AI systems.",
+        "Requires 5+ years in analytics and Looker; on-site Hanoi."
+      ],
+      "qualifications_matched": [
+        "Research, evaluation and data-driven analysis are broadly relevant."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "5+ years analytics, Looker, product/growth metrics, SQL and business-finance analysis."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 01/01/2027; on-site Hanoi."
+    },
+    {
+      "candidate_id": 26,
+      "url": "https://topcv.vn/viec-lam/social-media-ai-leader/2279176.html",
+      "title": "Tuyển Social Media AI Leader làm việc tại GEMS UNITED JOINT STOCK COMPANY",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15850,
+      "scoreability": "scored",
+      "fit_score": 12,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 4,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 2,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Manages a media team and produces/optimizes AI-generated video ads and social content.",
+        "Requires 2 years in the field, including 1 year of team leadership; based in Đà Nẵng."
+      ],
+      "qualifications_matched": [
+        "AI tools and prompt experimentation are adjacent, but the work is creative media leadership."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Video-ad production, editing, team management, English and 2 years of relevant experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 04/01/2027; on-site Đà Nẵng, includes Saturday morning."
+    },
+    {
+      "candidate_id": 27,
+      "url": "https://topcv.vn/viec-lam/truong-phong-he-audio-storytelling-ai-kenh-youtube/2345718.html",
+      "title": "Tuyển Trưởng Phòng HỆ AUDIO/STORYTELLING/AI Kênh Youtube làm việc tại CÔNG TY TNHH LEE CREATIVE MEDIA",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 13515,
+      "scoreability": "scored",
+      "fit_score": 11,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 3,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Runs YouTube storytelling/audio channels, writes scripts, creates AI voice/video and mentors content teammates.",
+        "Requires channel-growth and storytelling experience; this is a content manager position in Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI-assisted content research is adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Storytelling, YouTube analytics/channel portfolio, audio/video editing and team leadership."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 03/01/2027; on-site Hanoi with alternate Saturdays."
+    },
+    {
+      "candidate_id": 28,
+      "url": "https://topcv.vn/viec-lam/thiet-ke-video-ai-quan-7-ho-chi-minh-luong-co-ban-10-15-trieu-thuong-thu-nhap-upto-20-trieu-toi-thieu-1-nam-kinh-nghiem/2041183.html",
+      "title": "Tuyển Thiết Kế Video AI [Quận 7 - Hồ Chí Minh] - Lương Cơ Bản 10-15 Triệu + Thưởng, Thu Nhập Upto 20 Triệu, Tối Thiểu 1 Năm Kinh Nghiệm làm việc tại CÔNG TY TNHH QUẢNG CÁO HYPER MEDIA",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15092,
+      "scoreability": "scored",
+      "fit_score": 35,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 7,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Creates short AI-generated advertising videos from concept and script through image generation and editing.",
+        "HCMC is a location match, but the role is visual design/video production rather than engineering."
+      ],
+      "qualifications_matched": [
+        "AI tools and automation are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Visual-design fundamentals, AI-image/video prompt craft, editing and a creative portfolio; one year of experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/01/2027; on-site HCMC."
+    },
+    {
+      "candidate_id": 29,
+      "url": "https://topcv.vn/viec-lam/ai-marketing-remote/2368525.html",
+      "title": "Tuyển AI Marketing Remote làm việc tại FEELDX PTY LTD",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 39198,
+      "scoreability": "scored",
+      "fit_score": 36,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 10,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 12,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 1,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 8,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Creates B2B construction-marketing content and maintains n8n/Make/Zapier CRM workflows; performance analysis and AI content QA are included.",
+        "The posting requires 3+ years of B2B digital marketing and campaign/automation results; remote/region options include HCMC."
+      ],
+      "qualifications_matched": [
+        "AI automation, workflow design and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "3+ years B2B marketing, GA4/CRM, English technical writing and campaign portfolio/results."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 30/12/2026; weekday schedule shown as 05:30–15:30; remote role with HCMC among listed regions."
+    },
+    {
+      "candidate_id": 30,
+      "url": "https://topcv.vn/viec-lam/ai-content-production-chuyen-vien-san-xuat-noi-dung-ai-1-nam-kinh-nghiem-thu-nhap-tu-12-trieu-tro-len/2369348.html",
+      "title": null,
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 29402,
+      "scoreability": "scored",
+      "fit_score": 34,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 6,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Produces AI-assisted product images/videos, standardizes prompts/templates and supports internal content workflows.",
+        "This is creative production in HCMC; it requires video/AI-media experience and portfolio."
+      ],
+      "qualifications_matched": [
+        "AI tool evaluation, workflow automation and research."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "One year video/post-production plus one year applied AI media work; portfolio and editing software."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 01/01/2027; on-site HCMC."
+    },
+    {
+      "candidate_id": 31,
+      "url": "https://topcv.vn/viec-lam/ai-marketing/2368564.html",
+      "title": "Tuyển AI Marketing làm việc tại Công ty Cổ phần Vinno Việt Nam",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 29362,
+      "scoreability": "scored",
+      "fit_score": 35,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 7,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 5,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 18,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Plans social-video channels, produces content and develops creator/affiliate partnerships using AI agents as a helper.",
+        "The role is marketing/content work in Hanoi, not AI engineering."
+      ],
+      "qualifications_matched": [
+        "AI agents and content-performance evaluation are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Marketing/content writing, on-camera English, video/channel or affiliate experience and full-time availability."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/01/2027; on-site Hanoi, with Saturday work."
+    },
+    {
+      "candidate_id": 32,
+      "url": "https://topcv.vn/viec-lam/ai-video-editor-bien-tap-vien-video-ai/2370845.html",
+      "title": "Tuyển AI VIDEO EDITOR - Biên Tập Viên Video AI làm việc tại CÔNG TY TNHH WORLD WAVE CULTURE TECHNOLOGY",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 14549,
+      "scoreability": "scored",
+      "fit_score": 32,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 5,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Creates short AI films and social videos using image/video generation and post-production.",
+        "HCMC is a location match, but requires 2 years of creative video production."
+      ],
+      "qualifications_matched": [
+        "AI tool experimentation is adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Video editing, storytelling, AI media tools and 2 years of relevant production."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 01/01/2027; on-site HCMC, Monday–Saturday."
+    },
+    {
+      "candidate_id": 33,
+      "url": "https://topcv.vn/viec-lam/ai-visual-designer/2370859.html",
+      "title": "Tuyển AI Visual Designer làm việc tại CÔNG TY CỔ PHẦN TRUYỀN THÔNG VÀ GIẢI TRÍ HG MEDIA",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15177,
+      "scoreability": "scored",
+      "fit_score": 20,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 4,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 8,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Designs AI-generated YouTube thumbnails and manages visual prompts/templates and creative assets.",
+        "Requires design degree or related background, Photoshop/Illustrator, portfolio and 1 year; on-site Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI-tool research and automation are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Graphic-design portfolio, Adobe tools, visual design experience and Hanoi availability."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 01/01/2027; on-site Hanoi, Monday–Saturday."
+    },
+    {
+      "candidate_id": 34,
+      "url": "https://topcv.vn/viec-lam/business-product-owner-san-pham-ai-saas/2372478.html",
+      "title": "Tuyển Business Product Owner (Sản Phẩm AI / SaaS) làm việc tại Công ty cổ phần GMO-Z.com RUNSYSTEM",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 16065,
+      "scoreability": "scored",
+      "fit_score": 13,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 5,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 4,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Owns product strategy, SaaS growth, partnerships and revenue for an AI LegalTech product; engineering is performed by the AI/developer teams.",
+        "Requires 5 years product/business experience, including 3 years in product/growth or BD; on-site Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI product research and collaboration with engineering are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Product ownership, SaaS growth metrics, B2B partnerships, commercial negotiations and 5 years’ experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 03/01/2027; on-site Hanoi."
+    },
+    {
+      "candidate_id": 35,
+      "url": "https://topcv.vn/viec-lam/chinh-sua-hinh-anh-photo-retoucher-image-editor-photoshop-indesign-ai/2357380.html",
+      "title": "Tuyển Chỉnh Sửa Hình Ảnh - Photo Retoucher/Image Editor (Photoshop, InDesign, AI) làm việc tại CÔNG TY TNHH LAUDERT VIỆT NAM",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15832,
+      "scoreability": "scored",
+      "fit_score": 26,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 1,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 2,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Performs high-end image retouching, layout editing and print-ready media work; AI is a nice-to-have tool.",
+        "HCMC location matches, but the role is media production, not AI engineering."
+      ],
+      "qualifications_matched": [
+        "AI tools may support creative production."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Photoshop/InDesign retouching, color/layout skills and English communication."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Application deadline 16/12/2026; HCMC, weekdays plus Saturday."
+    },
+    {
+      "candidate_id": 36,
+      "url": "https://topcv.vn/viec-lam/chuyen-vien-san-xuat-video-ngan-noi-dung-ai/2366413.html",
+      "title": null,
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 13610,
+      "scoreability": "scored",
+      "fit_score": 28,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 3,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 3,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 2,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Produces short product videos/images with AI, manages an asset library and labels generated content.",
+        "HCMC is a location match, but the role is short-video production and requires Chinese plus 2 years of editing."
+      ],
+      "qualifications_matched": [
+        "AI image/video tools are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Chinese communication, video-editing portfolio and 2 years of short-form editing."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 30/12/2026; on-site HCMC."
+    },
+    {
+      "candidate_id": 37,
+      "url": "https://topcv.vn/viec-lam/chuyen-vien-video-editor-cho-social-ads-ai-app/2365490.html",
+      "title": "Tuyển Chuyên Viên Video Editor (Cho Social, Ads, AI App) làm việc tại CÔNG TY TNHH DEVNOVA",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 17249,
+      "scoreability": "scored",
+      "fit_score": 20,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 5,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 8,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Edits social ads and brand videos, researches creative direction, analyzes video performance and uses AI to improve production.",
+        "Requires 2 years of video editing and production; the role is in Hanoi."
+      ],
+      "qualifications_matched": [
+        "Research, evaluation and AI workflow use are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Video-editing/storytelling, post-production tools, livestream setup and 2 years of experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; on-site Hanoi."
+    },
+    {
+      "candidate_id": 38,
+      "url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-sales-b2b-giai-phap-ai-bdr-sdr/2347853.html",
+      "title": "Tuyển Nhân Viên Kinh Doanh / Sales B2B - Giải Pháp AI (BDR / SDR) làm việc tại CÔNG TY TNHH TECH APOLLO",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 16355,
+      "scoreability": "scored",
+      "fit_score": 31,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 2,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Prospects and qualifies B2B customers, conducts outreach and books demos for AI-agent sales software.",
+        "This is a sales role in HCMC, not AI agent development."
+      ],
+      "qualifications_matched": [
+        "AI product interest and customer research are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "At least 6 months B2B software sales or telesales, cold-calling and CRM skills."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 05/01/2027; HCMC, full-time."
+    },
+    {
+      "candidate_id": 39,
+      "url": "https://topcv.vn/viec-lam/nhan-vien-kinh-doanh-sales-giai-phap-ai-ban-hang-tuyen-nu-nghi-thu-7-chu-nhat-ha-noi/2369541.html",
+      "title": "Tuyển Nhân Viên Kinh Doanh/ Sales Giải Pháp AI Bán Hàng (Tuyển Nữ) - Nghỉ Thứ  7, Chủ Nhật - Hà Nội làm việc tại CÔNG TY CỔ PHẦN CÔNG NGHỆ AIBUS",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 15282,
+      "scoreability": "scored",
+      "fit_score": 29,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 2,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 18,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Consults and sells an AI chatbot solution, supports setup with technical staff and manages client accounts.",
+        "No engineering duties; on-site Hanoi. The page also restricts eligibility to women, which cannot be resolved from the supplied profile."
+      ],
+      "qualifications_matched": [
+        "AI solution familiarity and process analysis are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Gender eligibility, degree completion, sales/phone communication, laptop and Hanoi availability."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; on-site Hanoi, weekdays."
+    },
+    {
+      "candidate_id": 40,
+      "url": "https://topcv.vn/viec-lam/nhan-vien-sang-tao-noi-dung-video-anh-ai/2023628.html",
+      "title": "Tuyển Nhân Viên Sáng Tạo Nội Dung Video/Ảnh (AI) làm việc tại CÔNG TY TNHH TVGROUP MEDIA",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 28751,
+      "scoreability": "scored",
+      "fit_score": 33,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 4,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Creates Facebook video/image content with company AI tools and optimizes engagement.",
+        "The role is creative content production in Đắk Lắk, not software or AI engineering."
+      ],
+      "qualifications_matched": [
+        "AI tools and content evaluation are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Creative content/visual portfolio, local work availability and content-production skills."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "No start date or schedule details stated in the captured role text."
+    },
+    {
+      "candidate_id": 41,
+      "url": "https://topcv.vn/viec-lam/product-owner-meey-chat-meey-land-meey-ai/2370327.html",
+      "title": "Tuyển Product Owner (Meey Chat, Meey Land, Meey AI) làm việc tại Công ty Cổ phần Tập đoàn Meey Land",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 19349,
+      "scoreability": "scored",
+      "fit_score": 26,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 9,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 7,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 5,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Owns product strategy, discovery, backlog, delivery and metrics for Meey products including AI; it does not build AI systems.",
+        "Requires 2–3 years as a product owner/manager; on-site Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI product research, requirements analysis and cross-functional work are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Product management tenure, roadmap/backlog ownership, user research, Agile, PRDs and Hanoi availability."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/01/2027; on-site Hanoi, weekdays."
+    },
+    {
+      "candidate_id": 42,
+      "url": "https://topcv.vn/viec-lam/thuc-tap-sinh-thiet-ke-noi-dung-video-ai/2235286.html",
+      "title": "Tuyển Thực Tập Sinh Thiết Kế & Nội Dung Video AI làm việc tại CÔNG TY CỔ PHẦN TRAINFICIENT",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 13718,
+      "scoreability": "scored",
+      "fit_score": 41,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 3,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Creates training/microlearning videos with Canva/CapCut and AI media tools.",
+        "HCMC internship and early-career eligibility fit, but duties are design/content production rather than AI engineering."
+      ],
+      "qualifications_matched": [
+        "CS student and AI-tool familiarity are broadly relevant."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Design/video portfolio and at least one video-editing tool."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; HCMC, weekday schedule."
+    },
+    {
+      "candidate_id": 43,
+      "url": "https://topcv.vn/viec-lam/truong-nhom-san-xuat-video-ai/2370012.html",
+      "title": "Tuyển Trưởng Nhóm Sản Xuất Video AI làm việc tại CÔNG TY TNHH GOODSALE TECH VIỆT NAM",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 16020,
+      "scoreability": "scored",
+      "fit_score": 14,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 5,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 2,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 3,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Leads an AI-video production team, builds prompt libraries, and manages creative quality and ad performance.",
+        "Requires 2 years of media/video work and team coaching; based in Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI automation and evaluation are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Video production, AI creative tools, portfolio, team mentoring and 2 years of experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; on-site Hanoi."
+    },
+    {
+      "candidate_id": 44,
+      "url": "https://topcv.vn/viec-lam/video-editor-ai/2268608.html",
+      "title": "Tuyển Video Editor AI làm việc tại Công ty Cổ Phần KA Media",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 13744,
+      "scoreability": "scored",
+      "fit_score": 33,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 4,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 5,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 4,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Creates AI video storyboards, generates clips and edits social content; may optimize creative production workflows.",
+        "HCMC is an available location, but the work is video editing, not software/AI engineering."
+      ],
+      "qualifications_matched": [
+        "AI tools, research and workflow optimization are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "AI image/video production and editing portfolio; filmmaking/editing fundamentals."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 20/12/2026; HCMC or Hanoi."
+    },
+    {
+      "candidate_id": 45,
+      "url": "https://topcv.vn/viec-lam/product-owner-product-manager-ai-toan-kids-edtech/2372979.html",
+      "title": "Tuyển Product Owner/Product Manager AI Toán Kids_Edtech làm việc tại Step Up Education.,Jsc",
+      "source": "TopCV",
+      "fetch_status": "fetched",
+      "jd_characters": 17180,
+      "scoreability": "scored",
+      "fit_score": 25,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 8,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 6,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 6,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 5,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Owns user research, experiments, roadmap and delivery for an AI math-learning product; engineering execution is with AI/Dev teams.",
+        "Requires 1–2 years full-time product work and is on-site in Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI product context, research, evaluation and cross-functional work are adjacent."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Product ownership, user interviews, PRD/roadmap, analytics and full-time product experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/01/2027; full-time on-site Hanoi."
+    },
+    {
+      "candidate_id": 46,
+      "url": "https://linkedin.com/jobs/view/senior-ai-engineer-genai-at-masan-group-4463814587",
+      "title": "Masan Group hiring Senior AI Engineer (GenAI) in Ho Chi Minh City, Vietnam | LinkedIn",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 47,
+      "url": "https://careerportal.vinuni.edu.vn/job/dhl-ai-testing-intern-15759",
+      "title": "DHL | AI Testing Intern | Negotiable | HCMC | VinUniversity",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 104,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "No substantive responsibilities or qualifications were retrieved."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetched text only says the opening is unavailable/expired.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 48,
+      "url": "https://cv.talentnetwork.vn/viec-lam/project-cum-ai-internship.35ac1836.html",
+      "title": "Việc làm Project cum AI (Internship) - CÔNG TY CỔ PHẦN VIỆC LÀM CAREERVIET",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 533,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "No substantive responsibilities or qualifications were retrieved."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetched CareerViet page says the internship has expired and contains only a title, HCMC, salary/deadline fields and navigation.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 49,
+      "url": "https://facebook.com/groups/1740918506176255/posts/4462525007348911",
+      "title": "Junior/Middle LLM and Agentic Engineer job in Ho Chi Minh City",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 5327,
+      "scoreability": "scored",
+      "fit_score": 92,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 15,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Designs and deploys LLM agents for coding/system operations and UAVs, builds RAG and optimizes edge/cloud inference with R&D teams.",
+        "HCMC location and early-career title align; the posting still requires a bachelor’s degree and at least 1 year hands-on LLM work."
+      ],
+      "qualifications_matched": [
+        "Python, LLM applications, agents, RAG, backend/API and research."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Exact 1-year LLM experience, degree completion, embedded/UAV deployment and specific agent frameworks."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Full-time in HCMC; no start date stated."
+    },
+    {
+      "candidate_id": 50,
+      "url": "https://jobs.nvidia.com/careers/job/893392097259",
+      "title": "AI Research Intern, TAO Multi-Modal Model Development - 2026",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 127227,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "No substantive JD is available despite the “fetched” status."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetched text is an application/UI theme configuration dump; it contains no readable job duties or requirements.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 51,
+      "url": "https://jobsgo.vn/viec-lam/fresher-ai-engineer-29552724545.html",
+      "title": "Việc làm Fresher AI Engineer - FPT Software",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 52,
+      "url": "https://jobsgo.vn/viec-lam/junior-ai-engineer-29868286926.html",
+      "title": "Việc làm Junior AI Engineer - AVEPOINT VIETNAM COMPANY LTD.",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 53,
+      "url": "https://jobstore.com/vn/job/l25296698/ai-automation-engineer-job",
+      "title": "AI & Automation Engineer (up to ₫58,000,000) - Corsair in Ho Chi Minh City | Jobstore",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 54,
+      "url": "https://klerio.vn/en/jobs/ai-engineer",
+      "title": "AI/ML Engineer, NLP & On-device Models (Junior) · Klerio",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 2794,
+      "scoreability": "scored",
+      "fit_score": 70,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 25,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 17,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 18,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 4,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Trains, fine-tunes, distills and compresses small Vietnamese/English NLP models for browser/on-device deployment, with evaluation and latency work.",
+        "Early-career 0–2 years accepts research/internships; the captured page does not state a work location."
+      ],
+      "qualifications_matched": [
+        "Python, AI research, model evaluation and CS background."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "End-to-end model training, PyTorch/TensorFlow, NLP fundamentals, quantization/ONNX and location."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "The captured role gives application materials but no work location or schedule."
+    },
+    {
+      "candidate_id": 55,
+      "url": "https://linkedin.com/jobs/view/ai-engineer-internship-tech-startup-onsite-hcmc-only-at-edtronaut-ai-4437557354",
+      "title": "Edtronaut AI hiring AI Engineer Internship - Tech Startup, Onsite HCMC Only in Ho Chi Minh City, Vietnam | LinkedIn",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 56,
+      "url": "https://linkedin.com/jobs/view/back-end-developer-python-at-ant-tech-recruitment-4117486004",
+      "title": "Back End Developer (Python) at Ant-Tech Recruitment — Ho Chi Minh City, Vietnam | LinkedIn Jobs",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 57,
+      "url": "https://monster.com.vn/job/ai-engineer-intern-rag-docker-api-innotech-vietnam-corporation-ho-chi-minh-40424348",
+      "title": "AI Engineer Intern (RAG, Docker, API) with 1 - 3 Years of Experience at Innotech Vietnam Corporation in Ho Chi Minh,Vietnam | Position Closed",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 3432,
+      "scoreability": "scored",
+      "fit_score": 99,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 25,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 9,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Intern develops multi-agent/RAG workflows, LLM evaluation, FastAPI APIs, embeddings, Docker services and technical documentation.",
+        "Student eligibility and HCMC location are an excellent match; the fetched page says “Position Closed.”"
+      ],
+      "qualifications_matched": [
+        "CS student, Python/FastAPI, LLM/agents/RAG, backend/API, evaluation and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Exact 1–2 real project evidence, Docker/Linux/Git workflow and current availability."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "The fetched page labels the listing “Position Closed”; not actionable unless reopened."
+    },
+    {
+      "candidate_id": 58,
+      "url": "https://topcv.vn/viec-lam/ai-engineer-intern/1776897.html",
+      "title": "Tuyển AI Engineer Intern làm việc tại CÔNG TY TNHH AI POWER",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 28651,
+      "scoreability": "scored",
+      "fit_score": 97,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 20,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Intern supports multi-agent LLM systems, local model deployment, GPU pipelines, bilingual conversations and context/session memory.",
+        "Final-year CS/student eligibility and HCMC location fit; the page says the application period ended 31/08/2026."
+      ],
+      "qualifications_matched": [
+        "CS student; Python, LLM/agent work, research and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "ADK/A2A, finance domain, local GPU training/deployment depth and current availability."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "HCMC internship, but page says “Hết hạn ứng tuyển” and gives deadline 31/08/2026."
+    },
+    {
+      "candidate_id": 59,
+      "url": "https://vn.linkedin.com/jobs/view/ai-engineering-intern-speech-recognition-2026-ai-engineering-intern-speech-recognition-2026-at-nvidia-4339410219",
+      "title": "2026, AI Engineering Intern, Speech Recognition - 2026 tại NVIDIA — Ho Chi Minh City, Vietnam",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 60,
+      "url": "https://vn.linkedin.com/jobs/view/junior-middle-ai-engineer-cv-llm-at-htsc-4409774442",
+      "title": "Junior/Middle AI Engineer (CV/LLM) tại HTSC — Hanoi",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 61,
+      "url": "https://facebook.com/groups/miaigroup/posts/2275549236549669",
+      "title": "Tuyển dụng AI Engineer Middle tại HCM làm LLM và Computer Vision",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 1671,
+      "scoreability": "scored",
+      "fit_score": 80,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 33,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 23,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 7,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Builds and deploys LLM/VLM and computer-vision systems, OCR/document AI, AI backend APIs and end-to-end production services.",
+        "HCMC is a location match, but the listing requires 2 years of AI/ML work and production LLM delivery."
+      ],
+      "qualifications_matched": [
+        "Python, LLM applications, backend APIs, research and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "2 years of AI/ML experience, production delivery, PyTorch/TensorFlow/Keras and computer vision."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Full-time HCMC, weekday schedule; no deadline visible in the captured text."
+    },
+    {
+      "candidate_id": 62,
+      "url": "https://glints.com/id/en/opportunities/jobs/ai-augmented-product-engineer/5c7c73f8-ebf1-4028-b872-874a534a736a",
+      "title": "AI-Augmented Product Engineer Jobs at sapawoo, Quận Một | Glints",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 4956,
+      "scoreability": "scored",
+      "fit_score": 60,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 22,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 18,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Ships end-to-end mobile/web/backend product features using AI coding tools and takes architecture/product ownership.",
+        "HCMC and hybrid/async flexibility match, but the post requires 3–5 years building real products and independent technical judgment."
+      ],
+      "qualifications_matched": [
+        "Backend development and AI-assisted engineering."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "3–5 years of shipped product work, production architecture/security judgment, TypeScript/Next.js and English."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "The fetched page says “This job was closed”; async-friendly hours are described."
+    },
+    {
+      "candidate_id": 63,
+      "url": "https://glints.com/vn/en/opportunities/jobs/ai-agent/c8d3da53-f361-4a7d-ba18-a631d8db6795",
+      "title": "AI Agent Jobs at Penguin Secret Agency PTE, LTD, Quận Hai | Glints",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 3659,
+      "scoreability": "scored",
+      "fit_score": 77,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 34,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Builds multimodal tool-using e-commerce agents, computer-use behavior, data flywheels and production monitoring tied to business outcomes.",
+        "HCMC location matches, but the role seeks deep expertise in multimodal models, agent training/infrastructure or RL."
+      ],
+      "qualifications_matched": [
+        "LLM agents, automation, evaluation, Python/backend and research."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Deep expertise in multimodal models/RL/AI infrastructure, production scale and commerce economics."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "On-site HCMC Monday–Friday; Saturday morning is remote."
+    },
+    {
+      "candidate_id": 64,
+      "url": "https://glints.com/vn/en/opportunities/jobs/ai-engineer-junior-middle-level/9c049c49-5091-40eb-9166-c063cc5a5932",
+      "title": "AI Engineer (Junior-Middle Level) Jobs at BIN CORPORATION GROUP, Quận Bảy | Glints",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 6133,
+      "scoreability": "scored",
+      "fit_score": 85,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 34,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 23,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 10,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Maintains AI automation and builds/evaluates LLM agents, RAG and monitoring on Dify/Salesforce Agentforce for business workflows.",
+        "HCMC and junior path match, but eligibility requires 1 year professional programming and 3 months of real-world LLM work."
+      ],
+      "qualifications_matched": [
+        "Python/backend, LLM/agents, RAG, evaluation and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Exact 1-year programming and 3-month real-project duration, Dify/Salesforce, English and age 22–35."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Full-time HCMC; page does not show a start date."
+    },
+    {
+      "candidate_id": 65,
+      "url": "https://glints.com/vn/opportunities/jobs/ai-agent/c8d3da53-f361-4a7d-ba18-a631d8db6795",
+      "title": "Tuyển AI Agent tại Penguin Secret Agency PTE, LTD ở Quận Hai | Glints",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 3711,
+      "scoreability": "scored",
+      "fit_score": 78,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 34,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "evidence": [
+        "Builds multimodal autonomous commerce agents, computer-use abilities, training data flywheels and monitored production pipelines.",
+        "HCMC matches, but the listing shows 1–3 years and calls for deep expertise in agentic foundation models, scalable infrastructure or RL."
+      ],
+      "qualifications_matched": [
+        "LLM/agent applications, Python/backend, evaluation and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "1–3 years, deep specialist expertise, RL/post-training, multimodal model work and degree completion."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "On-site HCMC weekdays and Saturday morning remote."
+    },
+    {
+      "candidate_id": 66,
+      "url": "https://jobsgo.vn/viec-lam/ky-su-ai-ai-engineer-29690456342.html",
+      "title": "Việc làm KỸ SƯ AI (AI ENGINEER) - Organ Việt Nam",
+      "source": null,
+      "fetch_status": "failed",
+      "jd_characters": 0,
+      "scoreability": "not_scoreable",
+      "fit_score": null,
+      "sub_scores": null,
+      "fit_label": "Needs Review",
+      "evidence": [
+        "Failed fetch; no JD responsibilities or requirements to assess."
+      ],
+      "qualifications_matched": [],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Actual JD duties and eligibility cannot be assessed from the fetched text."
+      ],
+      "not_scoreable_reason": "Fetch failed; no page text was returned.",
+      "availability_caveat": "Any availability text is insufficient to establish a current substantive posting."
+    },
+    {
+      "candidate_id": 67,
+      "url": "https://manpower.com.vn/en/jobs/informationandcommunicationstechnologyict/ai-power-automation-engineer/21840",
+      "title": "AI-power Automation Engineer | Manpower Vietnam",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 4432,
+      "scoreability": "scored",
+      "fit_score": 70,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 29,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 21,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 12,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Builds AI-assisted scripts and workflows for messy files, data joins, ERP migration, sales research and internal process automation.",
+        "This is a strong automation match but the page says the job is no longer available and locates it in Hanoi."
+      ],
+      "qualifications_matched": [
+        "AI automation, research, Python/backend and business-process problem solving."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Evidence of a shipped end-to-end AI coding-agent tool; English/Korean working conversation; Hanoi relocation."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "The fetched page says “Sorry, but this job is no longer available”; location Hanoi."
+    },
+    {
+      "candidate_id": 68,
+      "url": "https://monster.com.vn/job/back-end-developer-galaxyjoy-ho-chi-minh-52618185",
+      "title": "Back End Developer with 3 - 5 Years of Experience at galaxyjoy in Ho Chi Minh,Vietnam | Position Closed",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 4524,
+      "scoreability": "scored",
+      "fit_score": 53,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 15,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 18,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 3,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Builds Node.js backend services, APIs and microservices for high-traffic fintech/loyalty products; AI coding tools are optional productivity aids.",
+        "HCMC location matches, but this is a 3+ year backend role requiring 2–3 years of production Node.js and the page says “Position Closed.”"
+      ],
+      "qualifications_matched": [
+        "Backend/API development and AI-assisted coding familiarity."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "3+ years backend, 2–3 years Node.js production, distributed systems, SQL/NoSQL and cloud."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "The page title says “Position Closed”; HCMC location."
+    },
+    {
+      "candidate_id": 69,
+      "url": "https://topcv.vn/viec-lam/ai-engineer-ai-agent-llm/2355370.html",
+      "title": "Tuyển AI Engineer (AI Agent/ LLM) làm việc tại CÔNG TY TNHH MỘT THÀNH VIÊN AN NINH MẠNG VIETTEL",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 16713,
+      "scoreability": "scored",
+      "fit_score": 56,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 30,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 20,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 0,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 0,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Builds and productionizes LLM agents, RAG with citations, tool/function calling, eval/monitoring and security workflows.",
+        "The technical match is strong, but the posting requires 4 years of software/AI-ML work and is on-site in Hanoi."
+      ],
+      "qualifications_matched": [
+        "Python, LLM/agents/RAG, backend APIs, evaluation and automation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "4 years’ experience, agentic-AI production deployment, framework/LLMOps specifics, degree completion and Hanoi availability."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Apply by 31/12/2026; on-site Hanoi, weekdays."
+    },
+    {
+      "candidate_id": 70,
+      "url": "https://topcv.vn/viec-lam/ai-engineer/1252535.html",
+      "title": "Tuyển AI Engineer làm việc tại CÔNG TY TNHH PHẦN MỀM FPT",
+      "source": null,
+      "fetch_status": "fetched",
+      "jd_characters": 13575,
+      "scoreability": "scored",
+      "fit_score": 68,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 28,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 18,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 6,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 6,
+          "max": 10
+        }
+      },
+      "fit_label": "Skip",
+      "evidence": [
+        "Researches and fine-tunes LLMs, evaluates model behavior, monitors drift and maintains model governance.",
+        "HCMC is listed as an option, but the page says the deadline was 31/03/2025 and is expired; its header also lists 4 years’ experience."
+      ],
+      "qualifications_matched": [
+        "Python, AI research and evaluation."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Model fine-tuning/training, PyTorch/TensorFlow/Hugging Face, MLOps and 4 years’ experience."
+      ],
+      "not_scoreable_reason": null,
+      "availability_caveat": "Page says “Hết hạn ứng tuyển”; deadline 31/03/2025 (expired). HCMC and Hanoi were listed."
+    }
+  ]
+}

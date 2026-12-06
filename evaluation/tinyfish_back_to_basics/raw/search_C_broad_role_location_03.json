@@ -1,0 +1,87 @@
+{
+  "captured_at": "2026-12-06T06:53:37.790998+00:00",
+  "strategy": "C_broad_role_location",
+  "request": {
+    "query": "Software Engineer HCMC",
+    "language": "en"
+  },
+  "latency_ms": 1794,
+  "response": {
+    "query": "Software Engineer HCMC",
+    "results": [
+      {
+        "position": 1,
+        "site_name": "skylinkstudio.com",
+        "snippet": "###### CAREER\n## Software Engineer (SIGN-ON BONUS)\n#### Location: HCMC\nEmployment Type: Fulltime Contract\n## UP TO 3500$\n## Welcome to Skylink Studio\n## Skylink Studio was researched and",
+        "title": "SKYLINK STUDIO | Careers | Software Engineer",
+        "url": "https://skylinkstudio.com/software-engineer"
+      },
+      {
+        "date": "2026-11-16T03:29:06Z",
+        "position": 2,
+        "site_name": "jobs.smartrecruiters.com",
+        "snippet": "services, APIs, and automation workflows that power Help Centre and related support platforms.\nYou will report to Software Engineering Manager II and work onsite at CMC Creative Space, HCMC, Vietnam.",
+        "title": "Senior Software Engineer, Fullstack",
+        "url": "https://jobs.smartrecruiters.com/Grab/744000161722604-senior-software-engineer-fullstack"
+      },
+      {
+        "position": 3,
+        "site_name": "job-boards.greenhouse.io",
+        "snippet": "Ho Chi Minh City\n## **Senior Software Engineer**\n**Product Technology (Sourcing & Production)**\n**Location:** HCMC\n### **In Short**\nOur internal Operations in Sourcing and Material Management",
+        "title": "Senior Software Engineer (1 year contract)",
+        "url": "https://job-boards.greenhouse.io/onrunning/jobs/7377076?gh_jid=7377076?utm_source%3Dfindatechjob.dev"
+      },
+      {
+        "position": 4,
+        "site_name": "vietnamdevs.com",
+        "snippet": "Find 69 jobs in Ho Chi Minh City, Vietnam. Software developer roles at modern tech companies hiring in Vietnam. Software Engineer Ho Chi Minh City",
+        "title": "Tech Jobs for English speakers in Ho Chi Minh City, Vietnam",
+        "url": "https://vietnamdevs.com/jobs/ho-chi-minh"
+      },
+      {
+        "position": 5,
+        "site_name": "monster.com.vn",
+        "snippet": "If you enjoy turning attack techniques into real-world tools – this role is for you.\nLocation: **HCMC**\n**What You'll Do**\n- Develop R&D/ Red Team/ Reverse security tools & adversary emulation",
+        "title": "Senior Software Engineer, RnD Security product with 5 - 9 Years of Experience at vinsoc in Ho Chi Minh,Vietnam",
+        "url": "https://monster.com.vn/job/senior-software-engineer-rnd-security-product-vinsoc-ho-chi-minh-69805448"
+      },
+      {
+        "position": 6,
+        "site_name": "dataxight.com",
+        "snippet": "{Department}\nEngineering\nType: Full-time Contract\nLocation: District 2, HCMC, Vietnam\nWorking mode: On-site\n\n- **8+ years of professional experience in Software Engineering**, including at",
+        "title": "Staff Node.js Software Engineer (HCM)",
+        "url": "https://dataxight.com/careers/staff-node-js-software-engineer-hcm-887226369"
+      },
+      {
+        "position": 7,
+        "site_name": "www.vietnamworks.com",
+        "snippet": "Hơn 341 việc làm software engineer mới cập nhật từ các công ty hàng đầu, phúc lợi tốt, đi làm ngay. Tìm việc lương cao nhanh chóng, hiệu quả, ...",
+        "title": "Tuyển dụng 341 việc làm software engineer lương cao, phúc lợi tốt, mới ...",
+        "url": "https://www.vietnamworks.com/software-engineer-kv"
+      },
+      {
+        "position": 8,
+        "site_name": "www.topcv.vn",
+        "snippet": "Tuyển dụng 57 việc làm Software Engineer tại Hồ Chí Minh [Update 05/12/2026] · Frontend Engineer ·.NET Developer (Backend/Frontend) · Senior Cocos Creater ( Front ...",
+        "title": "Tuyển dụng 57 việc làm Software Engineer tại Hồ Chí Minh [Update 05/ ...",
+        "url": "https://www.topcv.vn/tim-viec-lam-software-engineer-tai-ho-chi-minh-kl2"
+      },
+      {
+        "position": 9,
+        "site_name": "grab.careers",
+        "snippet": "that is secure, reliable, testable, maintainable, extensible, and well-tested.\nYou will work onsite at Grab Vietnam office (CMC Creative Space) in HCMC and report to Senior Data Engineering Manager,",
+        "title": "Senior Software Engineer, Streaming Platform",
+        "url": "https://grab.careers/en/jobs/744000161211059/senior-software-engineer-streaming-platform"
+      },
+      {
+        "position": 10,
+        "site_name": "levels.fyi",
+        "snippet": "Introducing the most powerful way to search for a job. We've designed our Jobs page from the ground up to make it easy for you to find interesting roles. Some highlights:",
+        "title": "Senior Software Engineer, Fullstack | Grab | Levels.fyi",
+        "url": "https://levels.fyi/jobs?jobId=3cq8wg9gtwodk"
+      }
+    ],
+    "total_results": 10,
+    "page": 0
+  }
+}

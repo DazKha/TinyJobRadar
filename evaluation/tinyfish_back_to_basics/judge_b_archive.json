@@ -1,0 +1,124 @@
+{
+  "judge": "Judge B — personalized relevance (archive-reference pass)",
+  "reviewed_at": "2026-12-06",
+  "profile": {
+    "candidate": "Cande",
+    "summary": "Computer Science student approaching graduation with AI engineering internship experience; Python, LLM applications, AI agents, RAG, FastAPI, backend development, research, evaluation and automation.",
+    "location_preference": "HCMC or suitable remote",
+    "seniority_preference": [
+      "Intern",
+      "Fresher",
+      "Junior",
+      "Associate"
+    ]
+  },
+  "rubric": {
+    "career_alignment": 35,
+    "technical_responsibilities": 25,
+    "seniority_alignment": 20,
+    "location_alignment": 10,
+    "qualification_evidence": 10,
+    "score_range": "0–100; higher indicates stronger personalized relevance.",
+    "assessment_rule": "Score responsibilities and stated qualifications from each full archived JD. Missing profile details are unknown, not confirmed gaps. Apply is generally 80+ when core eligibility is supported; Consider is 60–79 or a strong fit with a manageable gap; Skip is below 60 or clearly excluded; Needs Review is for unreliable JD, eligibility or location evidence.",
+    "confirmed_gaps_rule": "List only qualification contradictions supported by the supplied profile. Keep unverified years, credentials, tools, portfolio, availability and relocation status in unknowns.",
+    "archive_caveat": "These are prior TinyFish page captures, not live-rechecked postings in this experiment. Availability notes are historical page text only; this assessment is not hiring ground truth."
+  },
+  "labels": [
+    {
+      "candidate_id": 1,
+      "title": "AI Developer (Full-Stack | Ai/Agent Applications)",
+      "company": "VIETNAM Investments Group",
+      "source": "VietnamWorks",
+      "url": "https://www.vietnamworks.com/ai-developer-full-stack-ai-agent-applications-1795674985249999531-2135279-jv",
+      "record_status": "archived_reference_not_live_rechecked",
+      "fit_score": 78,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 29,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 20,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 12,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 7,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "The job combines Python/FastAPI backend work with React interfaces, AI/agent integration and AI research, so it overlaps with the profile while allocating substantial time to general full-stack development.",
+        "HCMC is a strong location match; the stated requirement for at least 1 year across Python backend and React work is not established by the profile summary."
+      ],
+      "qualifications_matched": [
+        "Python and FastAPI/backend development.",
+        "AI/LLM and agent application work, research and automation.",
+        "HCMC location preference."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Whether the profile meets the 1-year backend-and-React experience requirement.",
+        "React, TypeScript, cloud services, Docker and English documentation proficiency are not specified in the supplied profile.",
+        "Bachelor’s degree completion and full-time availability are not confirmed."
+      ],
+      "availability_caveat": "The archived capture said “Hết hạn trong 21 ngày”; this was not live-rechecked and is not a current availability check. The role is full-time at the HCMC office."
+    },
+    {
+      "candidate_id": 2,
+      "title": "AI Developer",
+      "company": "CÔNG TY CỔ PHẦN SUNTEK",
+      "source": "VietnamWorks",
+      "url": "https://www.vietnamworks.com/ai-developer-1795684799384775452-2135404-jv",
+      "record_status": "archived_reference_not_live_rechecked",
+      "fit_score": 91,
+      "sub_scores": {
+        "career_alignment": {
+          "score": 35,
+          "max": 35
+        },
+        "technical_responsibilities": {
+          "score": 24,
+          "max": 25
+        },
+        "seniority_alignment": {
+          "score": 14,
+          "max": 20
+        },
+        "location_alignment": {
+          "score": 10,
+          "max": 10
+        },
+        "qualification_evidence": {
+          "score": 8,
+          "max": 10
+        }
+      },
+      "fit_label": "Consider",
+      "reasons": [
+        "The responsibilities cover game AI features such as NPCs, assistants, personalized recommendations and generated content, then integrate and evaluate those features in production with game, backend and product teams.",
+        "This closely matches LLM/agent applications, APIs, evaluation and AI research in HCMC; degree completion and the stated 1–4 years of experience are not established by the profile summary."
+      ],
+      "qualifications_matched": [
+        "Python; LLM and Generative AI applications; agents, prompts and RAG.",
+        "REST API/backend integration, evaluation and research.",
+        "HCMC location preference and early-career AI engineering internship experience."
+      ],
+      "confirmed_gaps": [],
+      "unknowns": [
+        "Whether internship and other experience reach the stated 1–4 years; bachelor’s degree completion.",
+        "Git evidence, specific game-development tools (Unity, Unreal, JavaScript/TypeScript or WebGL), and production feature delivery are not specified.",
+        "Availability for full-time work is not confirmed."
+      ],
+      "availability_caveat": "The archived capture said “Hết hạn trong 21 ngày”; this was not live-rechecked and is not a current availability check. The page lists HCMC and Saturday–Sunday off."
+    }
+  ]
+}
