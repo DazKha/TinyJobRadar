@@ -18,6 +18,7 @@ from db import connect, init_db, json_load
 from models import CVTextUpdate, JobExplanation, JobStatusUpdate, Preferences, SourceInput, SourceUpdate
 from scheduler import daily_scheduler_loop
 from services.identity import relative_freshness, validate_public_url
+from services.discovery import _individual_job_url
 from services.location import location_from_verified_description
 from services.matching import evaluation_fingerprint, explanation_fingerprint, invalidate_cv_cache, sanitize_cv
 from services.sync import CURRENT_PROGRESS, SYNC_LOCK, discover_now, explain_saved_job, load_preferences, now_iso, now_utc, refresh
@@ -260,6 +261,7 @@ def list_jobs(tab: str = "all", sort: str = "posted", q: str = ""):
             job for job in payloads
             if (job.get("evaluation") or {}).get("recommendation_group") in wanted
             and (job.get("lifecycle_status") or "").casefold() not in {"closed", "expired"}
+            and _individual_job_url(job.get("job_url") or "", job.get("title") or "")
         ]
     if sort == "fit":
         order = {"apply": 0, "consider": 1, "needs_review": 2, "skip": 3}

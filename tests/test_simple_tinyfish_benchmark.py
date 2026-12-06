@@ -31,6 +31,14 @@ def test_individual_posting_url_accepts_topcv_detail_and_rejects_listing():
     assert not individual_posting_url("https://www.topcv.vn/viec-lam")
 
 
+def test_lever_board_filters_are_not_vacancy_urls():
+    from services.discovery import _individual_job_url
+
+    assert not _individual_job_url("https://jobs.lever.co/geocomply-2?team=Engineering", "Geocomply 2")
+    assert not _individual_job_url("https://jobs.lever.co/geocomply-2?location=Ho+Chi+Minh%2C+Vietnam", "Geocomply 2")
+    assert _individual_job_url("https://jobs.lever.co/geocomply-2/4e25633d-46b5-4d0b-982a-49d75de27e3d", "Software Engineer Intern")
+
+
 def test_listing_candidates_keep_relevant_job_links_and_exclude_profiles_and_banned_hosts():
     listing = {"source": "TopCV"}
     page = {"links": [

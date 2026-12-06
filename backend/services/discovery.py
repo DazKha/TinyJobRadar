@@ -208,6 +208,11 @@ def _individual_job_url(url: str, title: str = "") -> bool:
         return False
     if host.endswith("linkedin.com"):
         return len(segments) >= 3 and segments[:2] == ["jobs", "view"]
+    if host.endswith("lever.co"):
+        # Lever board roots (often with team/location query filters) are listings.
+        # Individual Lever vacancies use /{company}/{uuid} routes.
+        if len(segments) < 2 or not re.fullmatch(r"[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}", segments[1]):
+            return False
     if host.endswith("vietnamworks.com") and len(segments) == 1:
         slug = segments[0].casefold()
         if slug.isdigit() or re.search(r"(?:-kv|-v\d+-vn)$", slug):
