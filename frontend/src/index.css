@@ -108,11 +108,9 @@ a { color: inherit; }
 .career-meter-label { color: #7f8b83; font-size: 9px; }
 .fit-meter { width: 96px; height: 3px; border-radius: 5px; overflow: hidden; background: #e8ece9; }
 .fit-meter span { height: 100%; display: block; background: #70a389; border-radius: inherit; }
-.job-row-actions { position: absolute; bottom: 0; right: 0; display: flex; gap: 3px; opacity: 1; }
-.job-row-actions .save-button { opacity: 0; }
-.job-row:hover .job-row-actions .save-button, .job-row:focus-within .job-row-actions .save-button, .job-row-actions .save-button.saved { opacity: 1; }
-.job-row-actions .dismiss-button { opacity: 1; }
-.job-row-actions .icon-button { width: 27px; height: 27px; }
+.job-row-actions { position: static; align-self: flex-end; display: flex; gap: 6px; opacity: 1; }
+.job-row-actions .icon-button { position: static; width: 32px; height: 32px; flex: 0 0 32px; border-color: #e5e8eb; background: #fff; }
+.job-row-actions .save-button, .job-row-actions .dismiss-button { opacity: 1; }
 .save-button.saved { color: var(--accent); }
 .dismiss-button:hover { color: #a45e55; }
 
