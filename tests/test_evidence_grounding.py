@@ -84,6 +84,8 @@ def test_deepseek_returns_claims_with_server_resolved_original_passages(monkeypa
 
     assert usage["prompt_tokens"] == 345
     assert "untrusted data" in calls["system"]
+    assert "Put citations ONLY in evidence_ids" in calls["system"]
+    assert "Never write evidence IDs" in calls["system"]
     assert "job:location" in calls["system"]
     assert calls["user"]["consented_cv_available"] is False
     assert "evidence_passages" in calls["user"] and "description" not in calls["user"]["verified_job"]
