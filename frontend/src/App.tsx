@@ -232,7 +232,7 @@ function App() {
       </nav>
 
       {selectedJob && <JobDrawer job={selectedJob} loading={loadingJob} onClose={() => setSelectedJob(null)} onSave={() => updateJob(selectedJob, { saved: !selectedJob.saved })} onApplied={() => updateJob(selectedJob, { applied: !selectedJob.applied })} onExplain={async () => {
-        try { setSelectedJob(await api.explainJob(selectedJob.id)) }
+        try { const updated = await api.explainJob(selectedJob.id); setSelectedJob(updated); if (updated.explanation_error) setToast(updated.explanation_error) }
         catch (error) { setToast(error instanceof Error ? error.message : 'Could not generate explanation') }
       }} />}
     </div>

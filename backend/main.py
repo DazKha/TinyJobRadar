@@ -289,7 +289,7 @@ def get_job(job_id: str):
 @app.post("/api/jobs/{job_id}/explanation")
 async def generate_job_explanation(job_id: str):
     try:
-        await explain_saved_job(job_id)
+        summary = await explain_saved_job(job_id)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
     except RuntimeError as exc:
@@ -298,7 +298,10 @@ async def generate_job_explanation(job_id: str):
         row = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
         if not row:
             raise HTTPException(404, "Job not found")
-    return _job_payload(row, _latest_sync_start(), include_description=True, profile=_current_matching_profile())
+    payload = _job_payload(row, _latest_sync_start(), include_description=True, profile=_current_matching_profile())
+    if (payload.get("explanation") or {}).get("fallback") and summary.get("errors"):
+        payload["explanation_error"] = summary["errors"][-1]
+    return payload
 
 
 @app.put("/api/jobs/{job_id}/status")

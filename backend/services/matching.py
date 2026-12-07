@@ -9,8 +9,8 @@ JEV_PROMPT_VERSION = "jev-application-suitability-v1"
 EVALUATION_FINGERPRINT_VERSION = "evaluation-v4-full-cv"
 RECOMMENDATION_POLICY_VERSION = "recommendation-policy-v1-direct-jev"
 CV_SELECTION_VERSION = "full-consented-cv-v1"
-EXPLANATION_PROMPT_VERSION = "deepseek-explanation-v8-no-inline-citations"
-EXPLANATION_FINGERPRINT_VERSION = "explanation-v9-no-inline-citations"
+EXPLANATION_PROMPT_VERSION = "deepseek-explanation-v10-bounded-citations"
+EXPLANATION_FINGERPRINT_VERSION = "explanation-v11-bounded-citations"
 PLANNER_PROMPT_VERSION = "search-plan-v1"
 
 

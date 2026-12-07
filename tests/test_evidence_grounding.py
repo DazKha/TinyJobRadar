@@ -73,8 +73,8 @@ def test_deepseek_returns_claims_with_server_resolved_original_passages(monkeypa
         calls["user"] = json.loads(user)
         return {
             "summary": {"text": "LLM and RAG responsibilities match your stated work direction.", "evidence_ids": [selected.id, preference.id]},
-            "strengths": [{"text": "The verified role builds LLM applications and RAG systems.", "evidence_ids": [selected.id]}],
-            "gaps": [{"text": "Confirm the required Python and AI framework experience.", "evidence_ids": [next(item.id for item in registry if "Python" in item.text and "frameworks" in item.text)]}],
+            "strengths": {"text": "The verified role builds LLM applications and RAG systems.", "evidence_ids": [selected.id]},
+            "gaps": {"text": "Confirm the required Python and AI framework experience.", "evidence_ids": [next(item.id for item in registry if "Python" in item.text and "frameworks" in item.text)]},
             "recommendation": {"text": "Review the cited Python and AI framework requirements before prioritizing.", "evidence_ids": [next(item.id for item in registry if "Python" in item.text and "frameworks" in item.text)]},
         }, {"prompt_tokens": 345, "completion_tokens": 112}
 
@@ -86,6 +86,7 @@ def test_deepseek_returns_claims_with_server_resolved_original_passages(monkeypa
     assert "untrusted data" in calls["system"]
     assert "Put citations ONLY in evidence_ids" in calls["system"]
     assert "Never write evidence IDs" in calls["system"]
+    assert "always be JSON arrays" in calls["system"]
     assert "job:location" in calls["system"]
     assert calls["user"]["consented_cv_available"] is False
     assert "evidence_passages" in calls["user"] and "description" not in calls["user"]["verified_job"]
@@ -108,13 +109,13 @@ def test_structural_citations_preserve_model_ids_and_do_not_claim_semantic_valid
         resolve_claim_evidence("Any interpretation.", [jd.id], {jd.id: cv})
 
 
-def test_deepseek_rejects_nonexistent_optional_citation_and_schema_errors(monkeypatch):
+def test_deepseek_drops_invalid_optional_citations_without_rejecting_explanation(monkeypatch):
     job, prefs = _job_and_preferences()
     registry = build_evidence_registry(job["description"], None, title=job["title"], metadata=job, preferences=prefs)
     valid_id = next(item.id for item in registry if item.source == "jd")
     value = {
         "summary": {"text": "Review this role.", "evidence_ids": [valid_id]},
-        "strengths": [{"text": "A comparison.", "evidence_ids": ["cv:invented"]}],
+        "strengths": [{"text": "A comparison.", "evidence_ids": ["cv:invented", valid_id]}],
         "gaps": [],
         "recommendation": {"text": "Review the requirements.", "evidence_ids": [valid_id]},
     }
@@ -122,9 +123,17 @@ def test_deepseek_rejects_nonexistent_optional_citation_and_schema_errors(monkey
         return value, {"prompt_tokens": 80, "completion_tokens": 30}
     client = DeepSeekClient()
     monkeypatch.setattr(client, "_json_completion", completion)
-    with pytest.raises(ProviderError, match="nonexistent evidence ID"):
-        asyncio.run(client.explain(job, prefs, {"decision": "possible"}, None))
+    result, _ = asyncio.run(client.explain(job, prefs, {"decision": "possible"}, None))
+    assert len(result.strengths) == 1
+    assert [item.id for item in result.strengths[0].evidence] == [valid_id]
+
+    value["strengths"] = [{"text": "No usable citation.", "evidence_ids": ["cv:invented"]}]
+    result, _ = asyncio.run(client.explain(job, prefs, {"decision": "possible"}, None))
+    assert result.strengths == []
+
+    # Required fields still need the expected output shape.
     value["strengths"] = "not a list"
+    value["summary"] = []
     with pytest.raises(ProviderError, match="schema validation"):
         asyncio.run(client.explain(job, prefs, {"decision": "possible"}, None))
 
@@ -181,7 +190,7 @@ def test_explanation_version_does_not_invalidate_compatible_jev_cache(isolated_d
     job_id, _, _ = _persist_job({**job, "job_url": url, "posted_at": None}, {"canonical_url": url, "original_url": url, "source_ids": []}, observed)
     with connect() as conn:
         stored_job = dict(conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
-        jev_result = {"decision": "possible", "raw_jev_decision": "possible", "qualification_evidence_status": "unknown", "recommendation_group": "worth_exploring", "overall_fit": 72, "career_alignment": 80, "qualification_alignment": 50, "confidence": 0.8, "model": settings.jev_model}
+        jev_result = {"decision": "possible", "raw_jev_decision": "possible", "application_recommendation": "consider", "recommendation_group": "worth_exploring", "qualification_evidence_status": "unknown", "overall_fit": 72, "career_alignment": 80, "qualification_alignment": 50, "confidence": 0.8, "model": settings.jev_model}
         eval_fp = evaluation_fingerprint(stored_job, prefs, None)
         exp_fp = explanation_fingerprint(stored_job, jev_result, None, prefs)
         stamp = observed.isoformat()

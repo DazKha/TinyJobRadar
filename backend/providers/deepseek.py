@@ -57,7 +57,18 @@ class DeepSeekClient:
     @staticmethod
     def _resolve_claim(claim, registry: dict[str, EvidenceSegment]) -> GroundedClaim:
         text = claim.text
-        evidence_ids = list(dict.fromkeys(claim.evidence_ids))
+        # Ignore unknown or malformed IDs so one bad citation cannot invalidate
+        # otherwise useful prose. Only IDs resolved against this request's
+        # registry are ever returned to the UI.
+        evidence_ids = list(dict.fromkeys(
+            evidence_id for evidence_id in claim.evidence_ids
+            if (segment := registry.get(evidence_id)) is not None
+            and segment.id == evidence_id
+            and evidence_id.startswith(segment.source + ":")
+            and segment.source in {"jd", "cv", "profile", "jev", "preferences", "job"}
+        ))
+        if not evidence_ids:
+            raise ProviderError("DeepSeek claim had no valid evidence IDs")
         try:
             evidence = resolve_claim_evidence(text, evidence_ids, registry)
         except ValueError as exc:
@@ -97,7 +108,7 @@ class DeepSeekClient:
             "Jev application recommendation is apply, consider, skip or needs_review; seniority alignment is aligned, reasonable_stretch, mismatch or unknown. Treat these as inputs, explain the recommendation in context, and never let technical overlap erase a mismatch. Jev remains authoritative for scores; do not invent scores or probabilities. "
             "Recommend prioritizing, considering as adjacent, or approaching cautiously, with specific application and interview advice supported by evidence. Compare current degree enrollment with current enrollment requirements, not degree completion. State explicitly when prior professional, production or DevOps experience is not required. Treat a CV skill list as familiarity, not proof of production deployment or testing experience. "
             "If no consented CV is available, do not claim personal skills are present or absent; state qualification evidence is unknown. Do not claim a vacancy is active without evidence. "
-            "Return JSON with only these keys: summary:{text,evidence_ids}, strengths:[{text,evidence_ids}], gaps:[{text,evidence_ids}], recommendation:{text,evidence_ids}. "
+            "Return JSON with only these keys: summary:{text,evidence_ids}, strengths:[{text,evidence_ids}], gaps:[{text,evidence_ids}], recommendation:{text,evidence_ids}. Strengths and gaps must always be JSON arrays, even when there is only one claim or none. Use at most 12 evidence IDs per claim. "
             "Put citations ONLY in evidence_ids. Never write evidence IDs, source labels, or parenthetical source markers such as (preferences:desired_work), (jd:...), or (cv:...) in any claim text; the interface displays citations separately. Use only supplied evidence IDs; Jev IDs support only statements about Jev. Every claim must cite the actual source for every fact stated. Write concise, substantive claims that compare relevant facts; do not impose artificial short claim limits. Summary should compare core duties with career preference only, citing both. Include a separate seniority or internship eligibility claim when the JD provides evidence, with its JD citation. Use JD and CV citations together for candidate-to-role comparisons and application advice. Do not name employers unless the cited CV passage names them. Put concrete application and interview advice in the recommendation.text field itself, not in any other field. Identify which specific projects to highlight and what to prepare or confirm, citing each relevant JD, CV or preference passage. Never recommend solely or primarily because of Jev. Cover location and working arrangement, eligibility and material uncertainty in separate strengths or gaps where supported. Do not describe a preferred location as a gap when it matches. Never infer that a hybrid role is fully remote. Provide 3–6 strengths and 2–4 gaps when supported, fewer when evidence is sparse. "
             "Cite all relevant original runtime IDs for each factual comparison, including preferences; never include placeholder IDs. Verify named skills and employers appear in the cited CV passage. Avoid claims that a skill is absent from the full CV when excerpts are partial. "
             "Illustrative examples only: never copy these example IDs into runtime output. "
@@ -113,6 +124,17 @@ class DeepSeekClient:
         value, usage = await self._json_completion(system, user, 2600, "deepseek_explanations")
         if settings.live_validation_mode and cv_text is None:
             self.last_explanation_diagnostic = {"model_output": value}
+        # Optional sections are useful content, not a reason to discard the
+        # whole explanation when DeepSeek varies their JSON shape.
+        if isinstance(value, dict):
+            for key in ("strengths", "gaps"):
+                if isinstance(value.get(key), dict):
+                    value[key] = [value[key]]
+                elif not isinstance(value.get(key), list):
+                    value[key] = []
+            for claim in [value.get("summary"), value.get("recommendation"), *(value.get("strengths") or []), *(value.get("gaps") or [])]:
+                if isinstance(claim, dict) and isinstance(claim.get("evidence_ids"), list):
+                    claim["evidence_ids"] = list(dict.fromkeys(claim["evidence_ids"]))[:12]
         try:
             draft = ExplanationDraft.model_validate(value)
         except ValidationError as exc:

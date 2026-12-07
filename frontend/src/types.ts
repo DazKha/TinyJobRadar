@@ -64,6 +64,7 @@ export type Job = {
   freshness: string
   evaluation?: Evaluation | null
   explanation?: Explanation | null
+  explanation_error?: string
   publication_history?: { posted_at?: string | null; posted_at_raw?: string | null; evidence_source?: string | null; confidence: string; observed_at: string; event_type: string }[]
   lifecycle_status?: 'active' | 'possibly_unavailable' | 'closed' | 'unknown'
 }
